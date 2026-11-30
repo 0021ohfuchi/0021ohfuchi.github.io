@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "ktviSeBcUPw",
+  "title": "【太鼓の達人】神っぽいな（裏譜面）【キーボード打鍵音付き】",
+  "desc": "★×9 699コンボ",
+  "title_en": "[Taiko no Tatsujin] God-ish (Ura) [Keyboard Sound]",
+  "desc_en": "★×9 699 combo",
+  "date": "2026/11/30",
+  "short": true
+ },
+ {
   "id": "8ihDAAC2CkY",
   "title": "【太鼓の達人】或ル不和 / aran【キーボード打鍵音付き】",
   "desc": "★×10 996コンボ 前回のプレイ動画 https://youtu.be/2_IxsjpE3to 打鍵音を復活！、というより打鍵音だけになりました 環境を普段から見直しているのですが、太鼓のSE音よりマイクで撮った打鍵音をモニターした方が遅延がないことにいまさら（！）気づき、ここにきてプレイスタイルが変わることに… ",
@@ -97,15 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "Kimi wa doko? / GOLDEN BOMBER (Oni) [Taiko no Tatsujin: Rhythm Festival] #keyboard #shorts",
   "desc_en": "",
   "date": "2026/11/19",
-  "short": true
- },
- {
-  "id": "h0Mc9op2RF0",
-  "title": "Tank! (表＆裏譜面) 全良【太鼓の達人 ドンダフルフェスティバル】#キーボード #asmr #太鼓の達人 #shorts",
-  "desc": "",
-  "title_en": "Tank! (Oni＆Ura) [Taiko no Tatsujin: Rhythm Festival] #keyboard #shorts",
-  "desc_en": "",
-  "date": "2026/11/18",
   "short": true
  }
 ];

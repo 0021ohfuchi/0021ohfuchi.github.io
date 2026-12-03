@@ -1,6 +1,24 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "2WhLcTxdkBY",
+  "title": "【太鼓の達人ドンフェス】Shadexis / lapix 全良【キーボードプレイ】",
+  "desc": "★×10 983コンボ 2026年12月3日に追加された楽曲 付和ライドオン以来のドンフェスのナムオリ新曲 まさかlapixさんの曲が太鼓の達人で聴けるとは...！ 太鼓の達人にはあまりないタイプの曲で、他の音ゲーをやっているような感覚になります 曲も譜面もめちゃくちゃ好みです",
+  "title_en": "[Taiko no Tatsujin] Shadexis / lapix [Keyboard Play] #shorts",
+  "desc_en": "★×10 983 combo Songs Added on December 3, 2026 I never thought I’d play lapix’s song in Taiko no Tatsujin...! This is a type of song pretty rare in Taiko no Tat",
+  "date": "2026/12/02",
+  "short": true
+ },
+ {
+  "id": "GKiJnmZAi-8",
+  "title": "【太鼓の達人ドンフェス】Shadexis / lapix 全良【キーボードプレイ】",
+  "desc": "★×10 983コンボ 2026年12月3日に追加された楽曲 付和ライドオン以来のドンフェスのナムオリ新曲 まさかlapixさんの曲が太鼓の達人で聴けるとは...！ 太鼓の達人にはあまりないタイプの曲で、他の音ゲーをやっているような感覚になります 曲も譜面もめちゃくちゃ好みです",
+  "title_en": "[Taiko no Tatsujin] Shadexis / lapix [Keyboard Play]",
+  "desc_en": "★×10 983 combo Songs Added on December 3, 2026 I never thought I’d play lapix’s song in Taiko no Tatsujin...! This is a type of song pretty rare in Taiko no Tat",
+  "date": "2026/12/02",
+  "short": false
+ },
+ {
   "id": "ktviSeBcUPw",
   "title": "【太鼓の達人】神っぽいな（裏譜面）【キーボード打鍵音付き】",
   "desc": "★×9 699コンボ",
@@ -11,9 +29,9 @@ window.LATEST_VIDEOS=[
  },
  {
   "id": "8ihDAAC2CkY",
-  "title": "【太鼓の達人】或ル不和 / aran【キーボード打鍵音付き】",
+  "title": "【太鼓の達人ドンフェス】或ル不和 / aran【キーボードプレイ】",
   "desc": "★×10 996コンボ 前回のプレイ動画 https://youtu.be/2_IxsjpE3to 打鍵音を復活！、というより打鍵音だけになりました 環境を普段から見直しているのですが、太鼓のSE音よりマイクで撮った打鍵音をモニターした方が遅延がないことにいまさら（！）気づき、ここにきてプレイスタイルが変わることに… ",
-  "title_en": "[Taiko no Tatsujin] ARUFUWA / aran [Keyboard Sound]",
+  "title_en": "[Taiko no Tatsujin] ARUFUWA / aran [Keyboard Play]",
   "desc_en": "★×10 996 combo My previous gameplay video https://youtu.be/2_IxsjpE3to I’ve switched back to using keyboard sounds! Or rather, now it’s only keyboard sounds I’v",
   "date": "2026/11/29",
   "short": false
@@ -55,15 +73,6 @@ window.LATEST_VIDEOS=[
   "short": false
  },
  {
-  "id": "XOYA39v0rIY",
-  "title": "【Muse Dash × Friday Night Funkin'】Dadbattle Erect (Kawai Sprite Remix) AP100%【キーボード打鍵音付き】",
-  "desc": "★×10 628コンボ",
-  "title_en": "[Muse Dash × Friday Night Funkin'] Dadbattle Erect (Kawai Sprite Remix) AP100% [Keyboard Sound]",
-  "desc_en": "★×10 945 combo",
-  "date": "2026/11/28",
-  "short": false
- },
- {
   "id": "mvr-RHJWVQY",
   "title": "アンパンマンたいそう (裏譜面) 全良【太鼓の達人 ドンダフルフェスティバル】#キーボード #太鼓の達人 #shorts",
   "desc": "",
@@ -97,15 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "KURU KURU KUROKKURU (Oni) [Taiko no Tatsujin: Rhythm Festival] #keyboard #shorts",
   "desc_en": "",
   "date": "2026/11/20",
-  "short": true
- },
- {
-  "id": "o-pglY10RE4",
-  "title": "君はドコ？ / ゴールデンボンバー 全良【太鼓の達人 ドンダフルフェスティバル】#キーボード #太鼓の達人 #shorts",
-  "desc": "",
-  "title_en": "Kimi wa doko? / GOLDEN BOMBER (Oni) [Taiko no Tatsujin: Rhythm Festival] #keyboard #shorts",
-  "desc_en": "",
-  "date": "2026/11/19",
   "short": true
  }
 ];

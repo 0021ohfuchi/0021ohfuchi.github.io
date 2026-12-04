@@ -2,7 +2,7 @@
 window.LATEST_VIDEOS=[
  {
   "id": "2WhLcTxdkBY",
-  "title": "【太鼓の達人ドンフェス】Shadexis / lapix 全良【キーボードプレイ】",
+  "title": "【太鼓の達人】Shadexis / lapix 全良【キーボードプレイ】",
   "desc": "★×10 983コンボ 2026年12月3日に追加された楽曲 付和ライドオン以来のドンフェスのナムオリ新曲 まさかlapixさんの曲が太鼓の達人で聴けるとは...！ 太鼓の達人にはあまりないタイプの曲で、他の音ゲーをやっているような感覚になります 曲も譜面もめちゃくちゃ好みです",
   "title_en": "[Taiko no Tatsujin] Shadexis / lapix [Keyboard Play] #shorts",
   "desc_en": "★×10 983 combo Songs Added on December 3, 2026 I never thought I’d play lapix’s song in Taiko no Tatsujin...! This is a type of song pretty rare in Taiko no Tat",
@@ -11,8 +11,8 @@ window.LATEST_VIDEOS=[
  },
  {
   "id": "GKiJnmZAi-8",
-  "title": "【太鼓の達人ドンフェス】Shadexis / lapix 全良【キーボードプレイ】",
-  "desc": "★×10 983コンボ 2026年12月3日に追加された楽曲 付和ライドオン以来のドンフェスのナムオリ新曲 まさかlapixさんの曲が太鼓の達人で聴けるとは...！ 太鼓の達人にはあまりないタイプの曲で、他の音ゲーをやっているような感覚になります 曲も譜面もめちゃくちゃ好みです",
+  "title": "【太鼓の達人】Shadexis / lapix 全良【キーボードプレイ】",
+  "desc": "★×10 983コンボ 2026年12月3日に追加された楽曲 付和ライドオン以来のドンダフルフェスティバル ナムオリ新曲 まさかlapixさんの曲が太鼓の達人で聴けるとは...！ 太鼓の達人にはあまりないタイプの曲で、他の音ゲーをやっているような気分になります 曲も譜面もめちゃくちゃ好みです",
   "title_en": "[Taiko no Tatsujin] Shadexis / lapix [Keyboard Play]",
   "desc_en": "★×10 983 combo Songs Added on December 3, 2026 I never thought I’d play lapix’s song in Taiko no Tatsujin...! This is a type of song pretty rare in Taiko no Tat",
   "date": "2026/12/02",
@@ -29,7 +29,7 @@ window.LATEST_VIDEOS=[
  },
  {
   "id": "8ihDAAC2CkY",
-  "title": "【太鼓の達人ドンフェス】或ル不和 / aran【キーボードプレイ】",
+  "title": "【太鼓の達人】或ル不和 / aran 全良【キーボードプレイ】",
   "desc": "★×10 996コンボ 前回のプレイ動画 https://youtu.be/2_IxsjpE3to 打鍵音を復活！、というより打鍵音だけになりました 環境を普段から見直しているのですが、太鼓のSE音よりマイクで撮った打鍵音をモニターした方が遅延がないことにいまさら（！）気づき、ここにきてプレイスタイルが変わることに… ",
   "title_en": "[Taiko no Tatsujin] ARUFUWA / aran [Keyboard Play]",
   "desc_en": "★×10 996 combo My previous gameplay video https://youtu.be/2_IxsjpE3to I’ve switched back to using keyboard sounds! Or rather, now it’s only keyboard sounds I’v",

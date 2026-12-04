@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "hdKvmSCQ7sI",
+  "title": "キーボードで「段位道場2021 超人」に挑戦してみた【キーボードプレイ】",
+  "desc": "最近UFO Swingin' がドンダフルフェスティバルに追加され、2021年超人課題曲の3曲が全て揃いました 段位道場のようなモードはないので、疑似的に3曲連奏して挑戦！ 前2曲はわりと得意なので、完全に魑魅魍魎ゲーです 2箇所の発狂地帯がとにかく安定せず、この1曲だけで余裕で可が15以上出て落ちます 今回は低速地帯",
+  "title_en": "[Taiko no Tatsujin] Challenge \"Dan-i Dojo 2021 Choujin” with Keyboard",
+  "desc_en": "UFO Swingin' has been added to Rhythm Festival, completing the set of all three Dan-i Dojo 2021 Choujin songs There’s no mode like the Rank Dojo, so I tried pla",
+  "date": "2026/12/04",
+  "short": false
+ },
+ {
   "id": "2WhLcTxdkBY",
   "title": "【太鼓の達人】Shadexis / lapix 全良【キーボードプレイ】",
   "desc": "★×10 983コンボ 2026年12月3日に追加された楽曲 付和ライドオン以来のドンフェスのナムオリ新曲 まさかlapixさんの曲が太鼓の達人で聴けるとは...！ 太鼓の達人にはあまりないタイプの曲で、他の音ゲーをやっているような感覚になります 曲も譜面もめちゃくちゃ好みです",
@@ -60,15 +69,6 @@ window.LATEST_VIDEOS=[
   "desc": "★×10 728コンボ",
   "title_en": "[Muse Dash × Friday Night Funkin'] Satin Panties Erect (Kawai Sprite Remix) AP100% [Keyboard Sound]",
   "desc_en": "★×10 728 combo",
-  "date": "2026/11/28",
-  "short": false
- },
- {
-  "id": "ewj2BGvep5g",
-  "title": "【Muse Dash × Friday Night Funkin'】 M.I.L.F AP100%【キーボード打鍵音付き】",
-  "desc": "★×10 807コンボ",
-  "title_en": "[Muse Dash × Friday Night Funkin'] M.I.L.F AP100% [Keyboard Sound]",
-  "desc_en": "★×10 807 combo",
   "date": "2026/11/28",
   "short": false
  },

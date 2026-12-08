@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "suhJfrescns",
+  "title": "【太鼓の達人】KAGEKIYO 源平討魔伝メドレー (裏譜面) 全良【キーボードプレイ】",
+  "desc": "★×10 999コンボ 久しぶりのゲームミュージック新規全良 ★×10逆詐称ともいわれたりしていますが、低速、BPM変化、24分音符＆16分音符長複合、シャッフルと全良難易度はそこら辺の★×10とは比にならないレベルで難しいです Wii決定版が初プレイでしたが、ようやく全良出来ました…",
+  "title_en": "[Taiko no Tatsujin] KAGEKIYO (Ura) [Keyboard Play]",
+  "desc_en": "★×10 999 combo",
+  "date": "2026/12/08",
+  "short": false
+ },
+ {
   "id": "XJ1JVvde6xA",
   "title": "【太鼓の達人】或ル不和 / aran【キーボード打鍵音付き】#shorts",
   "desc": "★×10 996コンボ 前回のプレイ動画 https://youtu.be/2_IxsjpE3to 打鍵音を復活！、というより打鍵音だけになりました 環境を普段から見直しているのですが、太鼓のSE音よりマイクで撮った打鍵音をモニターした方が遅延がないことにいまさら（！）気づき、ここにきてプレイスタイルが変わることに… ",
@@ -69,15 +78,6 @@ window.LATEST_VIDEOS=[
   "desc": "★×9 531コンボ",
   "title_en": "[Muse Dash × Friday Night Funkin'] High Erect (Kohta Takahashi & Kawai Sprite Remix) AP100%",
   "desc_en": "★×9 531 combo",
-  "date": "2026/11/28",
-  "short": false
- },
- {
-  "id": "mA5xIdb8ooE",
-  "title": "【Muse Dash × Friday Night Funkin'】 Satin Panties Erect (Kawai Sprite Remix) AP100%【キーボード打鍵音付き】",
-  "desc": "★×10 728コンボ",
-  "title_en": "[Muse Dash × Friday Night Funkin'] Satin Panties Erect (Kawai Sprite Remix) AP100% [Keyboard Sound]",
-  "desc_en": "★×10 728 combo",
   "date": "2026/11/28",
   "short": false
  },

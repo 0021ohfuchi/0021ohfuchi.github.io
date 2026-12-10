@@ -1,6 +1,24 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "7cXVmi7J-Ik",
+  "title": "【太鼓の達人】モンストロ / 映画「ブルーロック」 主題歌 全良【キーボードプレイ】",
+  "desc": "★×8 394コンボ 2026年12月10日に追加された楽曲 想像以上にテクニカルな譜面でした ポップスジャンルのこのコンボ数でこのタイプの譜面はかなり珍しく感じます",
+  "title_en": "[Taiko no Tatsujin] Monstruo / The Movie \"BLUE LOCK\" Theme Song [Keyboard Play]",
+  "desc_en": "★×8 394 combo Songs added on December 10, 2026 The chart was more technical than I expected I find this type of chart to be quite rare in the pop genre, given t",
+  "date": "2026/12/09",
+  "short": false
+ },
+ {
+  "id": "SF0ES-PTd14",
+  "title": "【太鼓の達人】響け！太鼓の達人【キーボードプレイ】#shorts",
+  "desc": "",
+  "title_en": "[Taiko no Tatsujin] HIBIKE! Taiko No Tatsujin [Keyboard Play]",
+  "desc_en": "★×8 567 combo",
+  "date": "2026/12/09",
+  "short": true
+ },
+ {
   "id": "suhJfrescns",
   "title": "【太鼓の達人】KAGEKIYO 源平討魔伝メドレー (裏譜面) 全良【キーボードプレイ】",
   "desc": "★×10 999コンボ 久しぶりのゲームミュージック新規全良 ★×10逆詐称ともいわれたりしていますが、低速、BPM変化、24分音符＆16分音符長複合、シャッフルと全良難易度はそこら辺の★×10とは比にならないレベルで難しいです Wii決定版が初プレイでしたが、ようやく全良出来ました…",
@@ -73,15 +91,6 @@ window.LATEST_VIDEOS=[
   "short": false
  },
  {
-  "id": "7wO2iZTRmfc",
-  "title": "【Muse Dash × Friday Night Funkin'】High Erect (Kohta Takahashi & Kawai Sprite Remix) AP100%",
-  "desc": "★×9 531コンボ",
-  "title_en": "[Muse Dash × Friday Night Funkin'] High Erect (Kohta Takahashi & Kawai Sprite Remix) AP100%",
-  "desc_en": "★×9 531 combo",
-  "date": "2026/11/28",
-  "short": false
- },
- {
   "id": "mvr-RHJWVQY",
   "title": "アンパンマンたいそう (裏譜面) 全良【太鼓の達人 ドンダフルフェスティバル】#キーボード #太鼓の達人 #shorts",
   "desc": "",
@@ -97,15 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "Let's Contribute: Imprisonment of Love for 1,000,000 years [Taiko no Tatsujin: V Version] #shorts",
   "desc_en": "",
   "date": "2026/11/25",
-  "short": true
- },
- {
-  "id": "IuDVXVa2weM",
-  "title": "はたラク2000 全良【太鼓の達人 ドンダフルフェスティバル】#キーボード #太鼓の達人 #shorts",
-  "desc": "",
-  "title_en": "HATARAKU 2000 (Oni) [Taiko no Tatsujin: Rhythm Festival] #keyboard #shorts",
-  "desc_en": "",
-  "date": "2026/11/23",
   "short": true
  }
 ];

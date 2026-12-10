@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "dgO8KV_EL8Q",
+  "title": "【太鼓の達人】モンストロ / 映画「ブルーロック」 主題歌 全良【キーボードプレイ】",
+  "desc": "★×8 394コンボ 2026年12月10日に追加された楽曲 想像以上にテクニカルな譜面でした ポップスジャンルのこのコンボ数でこのタイプの譜面はかなり珍しく感じます",
+  "title_en": "[Taiko no Tatsujin] Monstruo / The Movie \"BLUE LOCK\" Theme Song [Keyboard Play] #shorts",
+  "desc_en": "★×8 394 combo Songs added on December 10, 2026 The chart was more technical than I expected I find this type of chart to be quite rare in the pop genre, given t",
+  "date": "2026/12/10",
+  "short": true
+ },
+ {
   "id": "7cXVmi7J-Ik",
   "title": "【太鼓の達人】モンストロ / 映画「ブルーロック」 主題歌 全良【キーボードプレイ】",
   "desc": "★×8 394コンボ 2026年12月10日に追加された楽曲 想像以上にテクニカルな譜面でした ポップスジャンルのこのコンボ数でこのタイプの譜面はかなり珍しく感じます",
@@ -97,15 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "Anpanman Exercise (Ura) / From \"Anpanman\" [Taiko no Tatsujin: Rhythm Festival] #keyboard #shorts",
   "desc_en": "",
   "date": "2026/11/27",
-  "short": true
- },
- {
-  "id": "JDAgOFssqvI",
-  "title": "Let's貢献! ～恋の懲役は1,000,000年～ （裏譜面） 全良【太鼓の達人 Vバージョン】",
-  "desc": "",
-  "title_en": "Let's Contribute: Imprisonment of Love for 1,000,000 years [Taiko no Tatsujin: V Version] #shorts",
-  "desc_en": "",
-  "date": "2026/11/25",
   "short": true
  }
 ];

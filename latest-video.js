@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "r-hA_QzmVWI",
+  "title": "【太鼓の達人】幕末維新譚 全良【キーボードプレイ】",
+  "desc": "★×10 1109コンボ 初全良 前半の不規則な配置を覚えるのが面倒くさく、今までろくに練習してませんでした… ちゃんと研究すれば安定するので、超人課題曲に選ばれるのも納得です",
+  "title_en": "[Taiko no Tatsujin] BAKUMATSU ISHINTAN [Keyboard Play]",
+  "desc_en": "★×10 1109 combo",
+  "date": "2026/12/12",
+  "short": false
+ },
+ {
   "id": "dgO8KV_EL8Q",
   "title": "【太鼓の達人】モンストロ / 映画「ブルーロック」 主題歌 全良【キーボードプレイ】",
   "desc": "★×8 394コンボ 2026年12月10日に追加された楽曲 想像以上にテクニカルな譜面でした ポップスジャンルのこのコンボ数でこのタイプの譜面はかなり珍しく感じます",
@@ -88,15 +97,6 @@ window.LATEST_VIDEOS=[
   "title_en": "[Taiko no Tatsujin] ARUFUWA / aran [Keyboard Play]",
   "desc_en": "★×10 996 combo My previous gameplay video https://youtu.be/2_IxsjpE3to I’ve switched back to using keyboard sounds! Or rather, now it’s only keyboard sounds I’v",
   "date": "2026/11/29",
-  "short": false
- },
- {
-  "id": "Psx7rBgrhL4",
-  "title": "【Muse Dash × Friday Night Funkin'】 Ugh AP100%【キーボード打鍵音付き】",
-  "desc": "★×10 628コンボ",
-  "title_en": "[Muse Dash × Friday Night Funkin'] Ugh AP100% [Keyboard Sound]",
-  "desc_en": "★×10 628 combo",
-  "date": "2026/11/28",
   "short": false
  },
  {

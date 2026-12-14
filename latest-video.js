@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "H2O8xhH3aNc",
+  "title": "【太鼓の達人】Beat Again (裏譜面) 全良【キーボードプレイ】",
+  "desc": "",
+  "title_en": "[Taiko no Tatsujin] Beat Again (Ura) [Keyboard Play]",
+  "desc_en": "",
+  "date": "2026/12/14",
+  "short": true
+ },
+ {
   "id": "cgslqVo9heg",
   "title": "【太鼓の達人】幕末維新譚 全良【キーボードプレイ】",
   "desc": "★×10 1109コンボ 初全良 前半の不規則な配置を覚えるのが面倒くさく、今までろくに練習してませんでした… ちゃんと研究すれば安定するので、超人課題曲に選ばれるのも納得です",
@@ -89,15 +98,6 @@ window.LATEST_VIDEOS=[
   "desc_en": "★×10 983 combo Songs Added on December 3, 2026 I never thought I’d play lapix’s song in Taiko no Tatsujin...! This is a type of song pretty rare in Taiko no Tat",
   "date": "2026/12/02",
   "short": false
- },
- {
-  "id": "ktviSeBcUPw",
-  "title": "【太鼓の達人】神っぽいな（裏譜面）【キーボード打鍵音付き】",
-  "desc": "★×9 699コンボ",
-  "title_en": "[Taiko no Tatsujin] God-ish (Ura) [Keyboard Sound]",
-  "desc_en": "★×9 699 combo",
-  "date": "2026/11/30",
-  "short": true
  },
  {
   "id": "8ihDAAC2CkY",

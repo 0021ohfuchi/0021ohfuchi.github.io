@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "cgslqVo9heg",
+  "title": "【太鼓の達人】幕末維新譚 全良【キーボードプレイ】",
+  "desc": "★×10 1109コンボ 初全良 前半の不規則な配置を覚えるのが面倒くさく、今までろくに練習してませんでした… ちゃんと研究すれば安定するので、超人課題曲に選ばれるのも納得です",
+  "title_en": "[Taiko no Tatsujin] BAKUMATSU ISHINTAN [Keyboard Play] #shorts",
+  "desc_en": "★×10 1109 combo",
+  "date": "2026/12/13",
+  "short": true
+ },
+ {
   "id": "r-hA_QzmVWI",
   "title": "【太鼓の達人】幕末維新譚 全良【キーボードプレイ】",
   "desc": "★×10 1109コンボ 初全良 前半の不規則な配置を覚えるのが面倒くさく、今までろくに練習してませんでした… ちゃんと研究すれば安定するので、超人課題曲に選ばれるのも納得です",
@@ -98,14 +107,5 @@ window.LATEST_VIDEOS=[
   "desc_en": "★×10 996 combo My previous gameplay video https://youtu.be/2_IxsjpE3to I’ve switched back to using keyboard sounds! Or rather, now it’s only keyboard sounds I’v",
   "date": "2026/11/29",
   "short": false
- },
- {
-  "id": "mvr-RHJWVQY",
-  "title": "アンパンマンたいそう (裏譜面) 全良【太鼓の達人 ドンダフルフェスティバル】#キーボード #太鼓の達人 #shorts",
-  "desc": "",
-  "title_en": "Anpanman Exercise (Ura) / From \"Anpanman\" [Taiko no Tatsujin: Rhythm Festival] #keyboard #shorts",
-  "desc_en": "",
-  "date": "2026/11/27",
-  "short": true
  }
 ];

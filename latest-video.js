@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "EavWmm8r9Ks",
+  "title": "【太鼓の達人】Venomous (裏譜面) 全良【PS Vita Vバージョン】",
+  "desc": "★×10 765コンボ CSではDLCまたはサ終したスマホ版のみの収録で、意外にも新規プレイが不可能な譜面 ソフランが多く終盤はHSによって見切りづらくなりますが、Vバージョンはなぜか(見た目上)HS0.92がかかっているので割と簡単に見切れます",
+  "title_en": "[Taiko no Tatsujin] Venomous (Ura) [PS Vita V Version]",
+  "desc_en": "★×10 765 combo",
+  "date": "2026/12/15",
+  "short": false
+ },
+ {
   "id": "H2O8xhH3aNc",
   "title": "【太鼓の達人】Beat Again (裏譜面) 全良【キーボードプレイ】",
   "desc": "",
@@ -97,15 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "[Taiko no Tatsujin] Shadexis / lapix [Keyboard Play]",
   "desc_en": "★×10 983 combo Songs Added on December 3, 2026 I never thought I’d play lapix’s song in Taiko no Tatsujin...! This is a type of song pretty rare in Taiko no Tat",
   "date": "2026/12/02",
-  "short": false
- },
- {
-  "id": "8ihDAAC2CkY",
-  "title": "【太鼓の達人】或ル不和 / aran 全良【キーボードプレイ】",
-  "desc": "★×10 996コンボ 前回のプレイ動画 https://youtu.be/2_IxsjpE3to 打鍵音を復活！、というより打鍵音だけになりました 環境を普段から見直しているのですが、太鼓のSE音よりマイクで撮った打鍵音をモニターした方が遅延がないことにいまさら（！）気づき、ここにきてプレイスタイルが変わることに… ",
-  "title_en": "[Taiko no Tatsujin] ARUFUWA / aran [Keyboard Play]",
-  "desc_en": "★×10 996 combo My previous gameplay video https://youtu.be/2_IxsjpE3to I’ve switched back to using keyboard sounds! Or rather, now it’s only keyboard sounds I’v",
-  "date": "2026/11/29",
   "short": false
  }
 ];

@@ -1,6 +1,42 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "-R-5pLKdujk",
+  "title": "【太鼓の達人】Dimensional Restoration (裏譜面) 初見プレイ【キーボードプレイ】",
+  "desc": "初日直後の通常プレイ動画はこちら↓ https://youtu.be/Q-w3w_EJslo",
+  "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) First Play [Keyboard Play]",
+  "desc_en": "",
+  "date": "2026/12/16",
+  "short": false
+ },
+ {
+  "id": "Q-w3w_EJslo",
+  "title": "【太鼓の達人】Dimensional Restoration (裏譜面) フルコンボ【キーボードプレイ】",
+  "desc": "★×10 1082コンボ 2026年12月17日に追加された楽曲 ムズい... とりあえず初日の真夜中でこれくらいまで詰められました（フルコンだけでもめちゃくちゃムズい） 後半16分、20分、24分、32分が入り乱れて全然精度が取れない… シングルの要求速度的にはギリギリキーボードでも追いつけるので、あとは終盤のリズム",
+  "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) Full Combo [Keyboard Play]",
+  "desc_en": "★×10 1082 combo Song added on December 17, 2026 This is hard! Anyway, by midnight on the first day, I managed to get this far. In the second half, 16th, 20th, 2",
+  "date": "2026/12/16",
+  "short": false
+ },
+ {
+  "id": "fA6-6TtwBsw",
+  "title": "【太鼓の達人】Dimensional Restoration 全良【キーボードプレイ】",
+  "desc": "★×9 879コンボ 2026年12月17日に追加された楽曲 これで★×9か… ふつうに20分音符が出てくるのでなかなか精度が取りづらいです",
+  "title_en": "[Taiko no Tatsujin] Dimensional Restoration [Keyboard Play]",
+  "desc_en": "★×9 879 combo",
+  "date": "2026/12/16",
+  "short": false
+ },
+ {
+  "id": "IQ6nJiino0U",
+  "title": "【太鼓の達人】Surges (裏譜面) 全良【キーボードプレイ】#shorts",
+  "desc": "",
+  "title_en": "[Taiko no Tatsujin] Surges (Ura) [Keyboard Play] #shorts",
+  "desc_en": "★×10 768 combo",
+  "date": "2026/12/16",
+  "short": true
+ },
+ {
   "id": "EavWmm8r9Ks",
   "title": "【太鼓の達人】Venomous (裏譜面) 全良【PS Vita Vバージョン】",
   "desc": "★×10 765コンボ CSではDLCまたはサ終したスマホ版のみの収録で、意外にも新規プレイが不可能な譜面 ソフランが多く終盤はHSによって見切りづらくなりますが、Vバージョンはなぜか(見た目上)HS0.92がかかっているので割と簡単に見切れます",
@@ -64,15 +100,6 @@ window.LATEST_VIDEOS=[
   "short": true
  },
  {
-  "id": "suhJfrescns",
-  "title": "【太鼓の達人】KAGEKIYO 源平討魔伝メドレー (裏譜面) 全良【キーボードプレイ】",
-  "desc": "★×10 999コンボ 久しぶりのゲームミュージック新規全良 ★×10逆詐称ともいわれたりしていますが、低速、BPM変化、24分音符＆16分音符長複合、シャッフルと全良難易度はそこら辺の★×10とは比にならないレベルで難しいです Wii決定版が初プレイでしたが、ようやく全良出来ました…",
-  "title_en": "[Taiko no Tatsujin] KAGEKIYO (Ura) [Keyboard Play]",
-  "desc_en": "★×10 999 combo",
-  "date": "2026/12/08",
-  "short": false
- },
- {
   "id": "XJ1JVvde6xA",
   "title": "【太鼓の達人】或ル不和 / aran【キーボード打鍵音付き】#shorts",
   "desc": "★×10 996コンボ 前回のプレイ動画 https://youtu.be/2_IxsjpE3to 打鍵音を復活！、というより打鍵音だけになりました 環境を普段から見直しているのですが、太鼓のSE音よりマイクで撮った打鍵音をモニターした方が遅延がないことにいまさら（！）気づき、ここにきてプレイスタイルが変わることに… ",
@@ -80,32 +107,5 @@ window.LATEST_VIDEOS=[
   "desc_en": "",
   "date": "2026/12/07",
   "short": true
- },
- {
-  "id": "hdKvmSCQ7sI",
-  "title": "キーボードで「段位道場2021 超人」に挑戦してみた【キーボードプレイ】",
-  "desc": "最近UFO Swingin' がドンダフルフェスティバルに追加され、2021年超人課題曲の3曲が全て揃いました 段位道場のようなモードはないので、疑似的に3曲連奏して挑戦！ 前2曲はわりと得意なので、完全に魑魅魍魎ゲーです 2箇所の発狂地帯がとにかく安定せず、この1曲だけで余裕で可が15以上出て落ちます 今回は低速地帯",
-  "title_en": "[Taiko no Tatsujin] Challenge \"Dan-i Dojo 2021 Choujin” with Keyboard",
-  "desc_en": "UFO Swingin' has been added to Rhythm Festival, completing the set of all three Dan-i Dojo 2021 Choujin songs There’s no mode like the Rank Dojo, so I tried pla",
-  "date": "2026/12/04",
-  "short": false
- },
- {
-  "id": "2WhLcTxdkBY",
-  "title": "【太鼓の達人】Shadexis / lapix 全良【キーボードプレイ】",
-  "desc": "★×10 983コンボ 2026年12月3日に追加された楽曲 付和ライドオン以来のドンフェスのナムオリ新曲 まさかlapixさんの曲が太鼓の達人で聴けるとは...！ 太鼓の達人にはあまりないタイプの曲で、他の音ゲーをやっているような感覚になります 曲も譜面もめちゃくちゃ好みです",
-  "title_en": "[Taiko no Tatsujin] Shadexis / lapix [Keyboard Play] #shorts",
-  "desc_en": "★×10 983 combo Songs Added on December 3, 2026 I never thought I’d play lapix’s song in Taiko no Tatsujin...! This is a type of song pretty rare in Taiko no Tat",
-  "date": "2026/12/02",
-  "short": true
- },
- {
-  "id": "GKiJnmZAi-8",
-  "title": "【太鼓の達人】Shadexis / lapix 全良【キーボードプレイ】",
-  "desc": "★×10 983コンボ 2026年12月3日に追加された楽曲 付和ライドオン以来のドンダフルフェスティバル ナムオリ新曲 まさかlapixさんの曲が太鼓の達人で聴けるとは...！ 太鼓の達人にはあまりないタイプの曲で、他の音ゲーをやっているような気分になります 曲も譜面もめちゃくちゃ好みです",
-  "title_en": "[Taiko no Tatsujin] Shadexis / lapix [Keyboard Play]",
-  "desc_en": "★×10 983 combo Songs Added on December 3, 2026 I never thought I’d play lapix’s song in Taiko no Tatsujin...! This is a type of song pretty rare in Taiko no Tat",
-  "date": "2026/12/02",
-  "short": false
  }
 ];

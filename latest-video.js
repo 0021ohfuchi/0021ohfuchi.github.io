@@ -1,20 +1,29 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "BDR7BsxJafc",
+  "title": "【太鼓の達人】Dimensional Restoration (裏) 全良【キーボードプレイ】",
+  "desc": "★×10 1082コンボ 2026年12月17日に追加された楽曲 ※1.5倍速オプション使用 前回のプレイ動画↓ https://youtu.be/Q-w3w_EJslo 初見プレイ動画↓ https://youtu.be/-R-5pLKdujk 配信直後は無理でしたが、初日になんとか全良達成！ 最初はこれは無理…と思",
+  "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) [Keyboard Play]",
+  "desc_en": "★×10 1082 combo *Using 1.5x speed option Previous playthrough video↓ https://youtu.be/Q-w3w_EJslo First-play video↓ https://youtu.be/-R-5pLKdujk I couldn’t pull",
+  "date": "2026/12/17",
+  "short": false
+ },
+ {
   "id": "-R-5pLKdujk",
   "title": "【太鼓の達人】Dimensional Restoration (裏譜面) 初見プレイ【キーボードプレイ】",
-  "desc": "初日直後の通常プレイ動画はこちら↓ https://youtu.be/Q-w3w_EJslo",
+  "desc": "全良動画はこちら↓ https://youtu.be/BDR7BsxJafc",
   "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) First Play [Keyboard Play]",
-  "desc_en": "",
+  "desc_en": "Donderful Combo playthrough video↓ https://youtu.be/BDR7BsxJafc",
   "date": "2026/12/16",
   "short": false
  },
  {
   "id": "Q-w3w_EJslo",
   "title": "【太鼓の達人】Dimensional Restoration (裏譜面) フルコンボ【キーボードプレイ】",
-  "desc": "★×10 1082コンボ 2026年12月17日に追加された楽曲 ムズい... とりあえず初日の真夜中でこれくらいまで詰められました（フルコンだけでもめちゃくちゃムズい） 後半16分、20分、24分、32分が入り乱れて全然精度が取れない… シングルの要求速度的にはギリギリキーボードでも追いつけるので、あとは終盤のリズム",
+  "desc": "★×10 1082コンボ 2026年12月17日に追加された楽曲 全良動画はこちら↓ https://youtu.be/BDR7BsxJafc ムズい... とりあえず初日の真夜中でこれくらいまで詰められました（フルコンだけでもめちゃくちゃムズい） 後半16分、20分、24分、32分が入り乱れて全然精度が取れない… シ",
   "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) Full Combo [Keyboard Play]",
-  "desc_en": "★×10 1082 combo Song added on December 17, 2026 This is hard! Anyway, by midnight on the first day, I managed to get this far. In the second half, 16th, 20th, 2",
+  "desc_en": "★×10 1082 combo Song added on December 17, 2026 Donderful Combo playthrough video↓ https://youtu.be/BDR7BsxJafc This is hard! Anyway, by midnight on the first d",
   "date": "2026/12/16",
   "short": false
  },
@@ -80,15 +89,6 @@ window.LATEST_VIDEOS=[
   "desc_en": "★×8 394 combo Songs added on December 10, 2026 The chart was more technical than I expected I find this type of chart to be quite rare in the pop genre, given t",
   "date": "2026/12/10",
   "short": true
- },
- {
-  "id": "7cXVmi7J-Ik",
-  "title": "【太鼓の達人】モンストロ / 映画「ブルーロック」 主題歌 全良【キーボードプレイ】",
-  "desc": "★×8 394コンボ 2026年12月10日に追加された楽曲 想像以上にテクニカルな譜面でした ポップスジャンルのこのコンボ数でこのタイプの譜面はかなり珍しく感じます",
-  "title_en": "[Taiko no Tatsujin] Monstruo / The Movie \"BLUE LOCK\" Theme Song [Keyboard Play]",
-  "desc_en": "★×8 394 combo Songs added on December 10, 2026 The chart was more technical than I expected I find this type of chart to be quite rare in the pop genre, given t",
-  "date": "2026/12/09",
-  "short": false
  },
  {
   "id": "SF0ES-PTd14",

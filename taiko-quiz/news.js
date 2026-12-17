@@ -2,6 +2,11 @@
 // en: トップページを英語で見たときに出す文（無ければ日本語の t を出す）
 window.QUIZ_NEWS=[
  {
+  "d": "2026/12/17",
+  "t": "2曲を追加しました: Dimensional Restoration、KAИNABI",
+  "en": "Added 2 songs: Dimensional Restoration, KAИNABI"
+ },
+ {
   "d": "2026/12/16",
   "t": "3曲を追加しました: One Shot、よ～い！スターと！トビダスクール、キュートなキューたい",
   "en": "Added 3 songs: One Shot, よ～い！スターと！トビダスクール, キュートなキューたい"

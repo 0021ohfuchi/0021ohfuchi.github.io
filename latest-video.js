@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "TYG6kllo_1o",
+  "title": "【太鼓の達人】Dimensional Restoration (裏) 全良【キーボードプレイ】#shorts",
+  "desc": "★×10 1082コンボ ジャンル：ナムコオリジナル / BPM：160 / 初出日：2026/12/17",
+  "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) [Keyboard Play] #shorts",
+  "desc_en": "★×10 1082 combo Genre: NAMCO Original / BPM: 160 / First appearance: 2026/12/17",
+  "date": "2026/12/18",
+  "short": true
+ },
+ {
   "id": "BDR7BsxJafc",
   "title": "【太鼓の達人】Dimensional Restoration (裏) 全良【キーボードプレイ】",
   "desc": "★×10 1082コンボ 2026年12月17日に追加された楽曲 ※1.5倍速オプション使用 前回のプレイ動画↓ https://youtu.be/Q-w3w_EJslo 初見プレイ動画↓ https://youtu.be/-R-5pLKdujk 配信直後は無理でしたが、初日になんとか全良達成！ 最初はこれは無理…と思",
@@ -97,15 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "[Taiko no Tatsujin] HIBIKE! Taiko No Tatsujin [Keyboard Play]",
   "desc_en": "★×8 567 combo",
   "date": "2026/12/09",
-  "short": true
- },
- {
-  "id": "XJ1JVvde6xA",
-  "title": "【太鼓の達人】或ル不和 / aran【キーボード打鍵音付き】#shorts",
-  "desc": "★×10 996コンボ 前回のプレイ動画 https://youtu.be/2_IxsjpE3to 打鍵音を復活！、というより打鍵音だけになりました 環境を普段から見直しているのですが、太鼓のSE音よりマイクで撮った打鍵音をモニターした方が遅延がないことにいまさら（！）気づき、ここにきてプレイスタイルが変わることに… ",
-  "title_en": "[Taiko no Tatsujin] ARUFUWA / aran [Keyboard Sound] #shorts",
-  "desc_en": "",
-  "date": "2026/12/07",
   "short": true
  }
 ];

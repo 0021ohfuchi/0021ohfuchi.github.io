@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "gRA0FLh2so0",
+  "title": "【太鼓の達人】XY&Z 全良【キーボードプレイ】#shorts",
+  "desc": "★×9 550コンボ ジャンル：アニメ / BPM：254 / 初出日：2016/1/28",
+  "title_en": "[Taiko no Tatsujin] XY&Z [Keyboard Play] #shorts",
+  "desc_en": "★×9 550 combo Genre: Anime / BPM: 254 / First appearance: 2016/1/28",
+  "date": "2026/12/20",
+  "short": true
+ },
+ {
   "id": "TYG6kllo_1o",
   "title": "【太鼓の達人】Dimensional Restoration (裏) 全良【キーボードプレイ】#shorts",
   "desc": "★×10 1082コンボ ジャンル：ナムコオリジナル / BPM：160 / 初出日：2026/12/17",
@@ -97,15 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "[Taiko no Tatsujin] Monstruo / The Movie \"BLUE LOCK\" Theme Song [Keyboard Play] #shorts",
   "desc_en": "★×8 394 combo Songs added on December 10, 2026 The chart was more technical than I expected I find this type of chart to be quite rare in the pop genre, given t",
   "date": "2026/12/10",
-  "short": true
- },
- {
-  "id": "SF0ES-PTd14",
-  "title": "【太鼓の達人】響け！太鼓の達人【キーボードプレイ】#shorts",
-  "desc": "",
-  "title_en": "[Taiko no Tatsujin] HIBIKE! Taiko No Tatsujin [Keyboard Play]",
-  "desc_en": "★×8 567 combo",
-  "date": "2026/12/09",
   "short": true
  }
 ];

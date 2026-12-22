@@ -1,6 +1,24 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "9b3b8YCZ-Y0",
+  "title": "【太鼓の達人】旋風ノ舞【天】 (裏/DP譜面)【キーボードプレイ】",
+  "desc": "★×10 599コンボ 1P：ELECOM VK720AL 2P：Haute42 B16 2P側はキーボードが使えない仕様のため、キーボード型のコントローラーでプレイ どちらの譜面も表譜面よりコンボ数は少ないものの、長複合中に表にはない🔵🔵🔵🔴がでてくるので、個人的には裏の方がムズいです",
+  "title_en": "[Taiko no Tatsujin] SENPU NO MAI【TEN】(Ura/DP) [Keyboard Play]",
+  "desc_en": "★×10 599 combo",
+  "date": "2026/12/22",
+  "short": false
+ },
+ {
+  "id": "cAsNMf_yzJI",
+  "title": "【太鼓の達人】EZ DO DANCE 全良【キーボードプレイ】#shorts",
+  "desc": "★×8 543コンボ ジャンル：ポップス / BPM：140 / 初出日：2007/7/26",
+  "title_en": "[Taiko no Tatsujin] EZ DO DANCE [Keyboard Play] #shorts",
+  "desc_en": "★×8 543 combo Genre: Pop / BPM: 140 / First appearance: 2007/7/26",
+  "date": "2026/12/22",
+  "short": true
+ },
+ {
   "id": "gRA0FLh2so0",
   "title": "【太鼓の達人】XY&Z 全良【キーボードプレイ】#shorts",
   "desc": "★×9 550コンボ ジャンル：アニメ / BPM：254 / 初出日：2016/1/28",
@@ -88,24 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "[Taiko no Tatsujin] BAKUMATSU ISHINTAN [Keyboard Play] #shorts",
   "desc_en": "★×10 1109 combo",
   "date": "2026/12/13",
-  "short": true
- },
- {
-  "id": "r-hA_QzmVWI",
-  "title": "【太鼓の達人】幕末維新譚 全良【キーボードプレイ】",
-  "desc": "★×10 1109コンボ 初全良 前半の不規則な配置を覚えるのが面倒くさく、今までろくに練習してませんでした… ちゃんと研究すれば安定するので、超人課題曲に選ばれるのも納得です",
-  "title_en": "[Taiko no Tatsujin] BAKUMATSU ISHINTAN [Keyboard Play]",
-  "desc_en": "★×10 1109 combo",
-  "date": "2026/12/12",
-  "short": false
- },
- {
-  "id": "dgO8KV_EL8Q",
-  "title": "【太鼓の達人】モンストロ / 映画「ブルーロック」 主題歌 全良【キーボードプレイ】",
-  "desc": "★×8 394コンボ 2026年12月10日に追加された楽曲 想像以上にテクニカルな譜面でした ポップスジャンルのこのコンボ数でこのタイプの譜面はかなり珍しく感じます",
-  "title_en": "[Taiko no Tatsujin] Monstruo / The Movie \"BLUE LOCK\" Theme Song [Keyboard Play] #shorts",
-  "desc_en": "★×8 394 combo Songs added on December 10, 2026 The chart was more technical than I expected I find this type of chart to be quite rare in the pop genre, given t",
-  "date": "2026/12/10",
   "short": true
  }
 ];

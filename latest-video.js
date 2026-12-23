@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "FAs0XjHJNDM",
+  "title": "【太鼓の達人】爆裂愛してる 全良【キーボードプレイ】",
+  "desc": "★×7 338コンボ 2026年12月24日に追加された楽曲",
+  "title_en": "[Taiko no Tatsujin] Bakuretsu Aishiteru [Keyboard Play]",
+  "desc_en": "★×7 338 combo",
+  "date": "2026/12/23",
+  "short": false
+ },
+ {
   "id": "9b3b8YCZ-Y0",
   "title": "【太鼓の達人】旋風ノ舞【天】 (裏/DP譜面)【キーボードプレイ】",
   "desc": "★×10 599コンボ 1P：ELECOM VK720AL 2P：Haute42 B16 2P側はキーボードが使えない仕様のため、キーボード型のコントローラーでプレイ どちらの譜面も表譜面よりコンボ数は少ないものの、長複合中に表にはない🔵🔵🔵🔴がでてくるので、個人的には裏の方がムズいです",
@@ -80,15 +89,6 @@ window.LATEST_VIDEOS=[
   "desc_en": "★×10 768 combo",
   "date": "2026/12/16",
   "short": true
- },
- {
-  "id": "EavWmm8r9Ks",
-  "title": "【太鼓の達人】Venomous (裏譜面) 全良【PS Vita Vバージョン】",
-  "desc": "★×10 765コンボ CSではDLCまたはサ終したスマホ版のみの収録で、意外にも新規プレイが不可能な譜面 ソフランが多く終盤はHSによって見切りづらくなりますが、Vバージョンはなぜか(見た目上)HS0.92がかかっているので割と簡単に見切れます",
-  "title_en": "[Taiko no Tatsujin] Venomous (Ura) [PS Vita V Version]",
-  "desc_en": "★×10 765 combo",
-  "date": "2026/12/15",
-  "short": false
  },
  {
   "id": "H2O8xhH3aNc",

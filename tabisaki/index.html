@@ -104,7 +104,7 @@ button,.btn{font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;c
 <details id="cred" class="wrap"><summary>写真の撮影者とライセンス</summary><p>写真はすべてWikimedia Commonsから。「発見」の写真は、各カードに撮影者名を載せています。説明文はWikipedia(CC BY-SA 4.0)の冒頭を短くしたものです。サイズと切り抜きを変えています。実際の景色は季節や工事などで変わります。</p><ul id="cl"></ul></details>
 </main>
 <div id="toast" role="status" hidden><span></span><button type="button">元に戻す</button></div>
-<script src="discover.js"></script>
+<script src="discover.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -421,7 +421,7 @@ const saveHash=()=>{if(!st.shared){const c=code(st.a,st.v,packW());mine(c);histo
 let D=[],job=0;const known=new Set;
 const blank=()=>[0,1,2,3].map(()=>({state:'load',show:[],queue:[]}));
 function opts(){
- const u=R.p,axes=Object.keys(AX).sort((x,y)=>u[y]-u[x]);
+ const u=R.p,axes=Object.keys(AX).filter(x=>u[x]>.1).sort((x,y)=>u[y]-u[x]);
  return{home:st.a[0],season:st.a[1],area:st.a[2],axes,quiet:R.quiet,T:R.T,OUT,skip:new Set([...known,...seenW().map(o=>o.id),...seenW().map(o=>o.name),...S.map(s=>s.name)])}}
 async function fill(i,me){
  const d=D[i];

@@ -141,8 +141,8 @@ const Discover=(()=>{
  // 好みごとに、名前の終わりで観光地を見分ける
  const KJ={n:'滝|渓谷|峡|岬|湖|高原|海岸|砂丘|湿原|山|岳|千枚田',h:'城|神社|大社|神宮|八幡宮|天満宮|寺|宿|古墳',f:'市場|商店街|横丁|中華街|ワイナリー|門前町',o:'温泉|温泉郷',c:'美術館|博物館|文学館|記念館|庭園|タワー',a:'動物園|水族館|植物園|牧場|スキー場|ロープウェイ|吊橋|吊り橋|鍾乳洞|パーク'};
  const KW={n:'公園|滝|山|湖|ビーチ|渓谷|庭園|島',h:'宮殿|城|寺院|寺|教会|大聖堂|聖堂|修道院|モスク|神殿|門|遺跡|廟|宮',f:'市場|マーケット|通り|夜市|広場',o:'温泉|ビーチ|庭園|公園|島',c:'美術館|博物館|劇場|歌劇場|オペラハウス|広場|タワー|橋|図書館',a:'動物園|水族館|植物園|遊園地|国立公園|パーク|ディズニーランド'};
- const BAD=/病院|大学|学校|学院|高校|駅$|事件|会社|一覧|城郭|計画|ダム$|自衛隊|刑務所|霊園|体育館|競技場|野球場/;
- const GONE=/閉館|閉園|閉鎖|廃止|廃業|休館中|休園中|休業中|解体|焼失|取り壊|構想|建設中|計画中|未成|かつて(存在|営業|運営)|にあった|していた(美術館|博物館|温泉|施設|動物園|水族館|遊園地|スキー場)|架空/;
+ const BAD=/病院|大学|学校|学院|高校|駅$|事件|会社|一覧|城郭|計画|ダム$|自衛隊|刑務所|霊園|体育館|競技場|野球場|[鉱銅銀]山$|護国神社|護國神社/;
+ const GONE=/閉館|閉園|閉鎖|廃止|廃業|休館中|休園中|休業中|解体|焼失|取り壊|構想|建設中|計画中|未成|かつて(存在|営業|運営)|にあった|していた(美術館|博物館|温泉|施設|動物園|水族館|遊園地|スキー場)|架空|卸売市場|企業である/;
  const NOPIC=/map|地図|location|logo|ロゴ|aerial|gsi|mlit|survey|\.(svg|png|gif|tiff?|webp)$/i;
  const rad=x=>x*Math.PI/180;
  const km=(a,b,c,d)=>{const s=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(s))};
@@ -193,25 +193,32 @@ const Discover=(()=>{
   let H=hubs(i,home,area).filter(([k])=>{const h=HUB[k];if(!h.land)return true;const c=h.base+OUT[home];return c>T[i][2]&&c<=T[i][3]});
   if(area===2&&i===3){const w=H.filter(([k])=>HUB[k].land),j=H.filter(([k])=>!HUB[k].land);H=Math.random()<.5&&j.length?j:w}
   if(!H.length)return[];
-  const found=[],ids=new Set;let err=null,ok=false;
-  for(let n=0;n<4&&found.length<4;n++){
-   const[k]=H[rnd(H.length)],h=HUB[k],K=h.land?KW:KJ;
-   const ax=n<3?axes[Math.min(axes.length-1,Math.random()<.6?0:rnd(3))]:null,words=ax?K[ax]:K.n+'|'+K.h+'|'+K.c;
-   // 有名な順に並べ、毎回ちがう位置から取る。静かな場所が好みなら少し下の順位から
-   const off=n===3?0:rnd(h.land?12:quiet?45:25);
-   try{
-    const j=await call({...PROP,generator:'search',gsrnamespace:0,gsrlimit:20,gsroffset:off,gsrsort:'incoming_links_desc',gsrsearch:`nearcoord:${h.land?40:i===0?75:50}km,${h.lat},${h.lon} intitle:/(${words})$/`});ok=true;
-    const tail=new RegExp(`(${words})$`),got=[];
-    for(const p of j.query?.pages||[]){
-     const name=plainName(p.title),c=p.coordinates?.[0],id='w'+p.pageid;
-     if(ids.has(id)||skip.has(id)||skip.has(name)||!c||!p.pageimage||!p.extract||!tail.test(name)||BAD.test(name)||NOPIC.test(p.pageimage)||GONE.test((p.description||'')+p.extract))continue;
-     if(season===3&&/(山|岳|高原|湿原|ビーチ|千枚田)$/.test(name))continue;
-     if(season<3&&/スキー場$/.test(name))continue;
-     const pl=h.land?[h.base+OUT[home],h.nt]:plan(i,km(...HOME[home],c.lat,c.lon));if(!pl)continue;
-     got.push(toSpot(p,k,pl[0],pl[1],ax||Object.keys(K).find(x=>new RegExp(`(${K[x]})$`).test(name))))}
-    got.sort(()=>Math.random()-.5);
-    for(const o of await credit(got.slice(0,6))){ids.add(o.s.id);found.push(o)}
-   }catch(e){err=e;await wait(600)}}
+  const found=[],ids=new Set,used=new Set;let err=null,ok=false,n=0;
+  // 1周で2回、ちがう町と好みで探し、写真の確認はまとめて1回
+  for(let lap=0;lap<3&&found.length<2;lap++){
+   const cand=[];
+   for(let t=0;t<2;t++,n++){
+    let pool=H.filter(([k])=>!used.has(k));if(!pool.length)pool=H;
+    const[k]=pool[rnd(pool.length)],h=HUB[k],K=h.land?KW:KJ;used.add(k);
+    const ax=n<axes.length&&n<3?axes[n]:null,words=ax?K[ax]:K.n+'|'+K.h+'|'+K.c;
+    try{
+     // 国内は「観光」に触れている記事だけにして、よく引用される順に見る
+     const j=await call({...PROP,generator:'search',gsrnamespace:0,gsrlimit:20,gsroffset:H.length<3&&lap?20*lap:0,gsrsort:'incoming_links_desc',gsrsearch:`nearcoord:${h.land?40:i===0?75:60}km,${h.lat},${h.lon} ${h.land?'':'"観光" '}intitle:/(${words})$/`});ok=true;
+     const tail=new RegExp(`(${words})$`),got=[];
+     for(const p of(j.query?.pages||[]).sort((a,b)=>a.index-b.index)){
+      const name=plainName(p.title),c=p.coordinates?.[0],id='w'+p.pageid;
+      if(ids.has(id)||skip.has(id)||skip.has(name)||!c||!p.pageimage||!p.extract||!tail.test(name)||BAD.test(name)||NOPIC.test(p.pageimage)||GONE.test((p.description||'')+p.extract))continue;
+      if(season===3&&/(山|岳|高原|湿原|ビーチ|千枚田)$/.test(name))continue;
+      if(season<3&&/スキー場$/.test(name))continue;
+      const pl=h.land?[h.base+OUT[home],h.nt]:plan(i,km(...HOME[home],c.lat,c.lon));if(!pl)continue;
+      got.push(toSpot(p,k,pl[0],pl[1],ax||Object.keys(K).find(x=>new RegExp(`(${K[x]})$`).test(name))))}
+     // 上位から選ぶ。静かな場所が好みなら、もう少し下まで見る
+     const top=got.slice(0,quiet?12:7).sort(()=>Math.random()-.5).slice(0,3);
+     for(const o of top)ids.add(o.s.id);cand.push(top);
+    }catch(e){err=e;await wait(600)}}
+   // 2つの町を交互に並べる
+   const mix=[];for(let q=0;q<3;q++)for(const c of cand)if(c[q])mix.push(c[q]);
+   try{found.push(...await credit(mix))}catch(e){err=e}}
   if(!ok&&err)throw err;
   return found}
  // シェア用リンクから同じ場所を読み直す

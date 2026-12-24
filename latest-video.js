@@ -1,10 +1,19 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "RY_sReiSRgU",
+  "title": "【太鼓の達人】フライングゲット (裏) 全良【キーボードプレイ】",
+  "desc": "★×9 585コンボ 2026年12月24日に追加された楽曲 唐突に追加された感のある裏譜面ですが、譜面はやりごたえのある難易度です",
+  "title_en": "[Taiko no Tatsujin] Flying Get (Ura) [Keyboard Play]",
+  "desc_en": "★×9 585 combo",
+  "date": "2026/12/24",
+  "short": false
+ },
+ {
   "id": "WvRUkCtaRWk",
   "title": "【太鼓の達人】爆裂愛してる 全良【キーボードプレイ】#shorts",
   "desc": "★×7 338コンボ ジャンル：ポップス / BPM：152 / 初出日：2026/12/24",
-  "title_en": "[Taiko no Tatsujin] 爆裂愛してる [Keyboard Play] #shorts",
+  "title_en": "[Taiko no Tatsujin] Bakuretsu Aishiteru [Keyboard Play] #shorts",
   "desc_en": "★×7 338 combo Genre: Pop / BPM: 152 / First appearance: 2026/12/24",
   "date": "2026/12/24",
   "short": true
@@ -78,15 +87,6 @@ window.LATEST_VIDEOS=[
   "desc": "★×10 1082コンボ 2026年12月17日に追加された楽曲 全良動画はこちら↓ https://youtu.be/BDR7BsxJafc ムズい... とりあえず初日の真夜中でこれくらいまで詰められました（フルコンだけでもめちゃくちゃムズい） 後半16分、20分、24分、32分が入り乱れて全然精度が取れない… シ",
   "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) Full Combo [Keyboard Play]",
   "desc_en": "★×10 1082 combo Song added on December 17, 2026 Donderful Combo playthrough video↓ https://youtu.be/BDR7BsxJafc This is hard! Anyway, by midnight on the first d",
-  "date": "2026/12/16",
-  "short": false
- },
- {
-  "id": "fA6-6TtwBsw",
-  "title": "【太鼓の達人】Dimensional Restoration 全良【キーボードプレイ】",
-  "desc": "★×9 879コンボ 2026年12月17日に追加された楽曲 これで★×9か… ふつうに20分音符が出てくるのでなかなか精度が取りづらいです",
-  "title_en": "[Taiko no Tatsujin] Dimensional Restoration [Keyboard Play]",
-  "desc_en": "★×9 879 combo",
   "date": "2026/12/16",
   "short": false
  },

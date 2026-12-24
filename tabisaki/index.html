@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旅さき診断</title>
+<meta name="description" content="10個の質問に答えると、あなたに合いそうな観光地を写真つきで予算別に紹介します。定番のほか、ネットからも探します。">
+<link rel="canonical" href="https://0021ohfuchi.github.io/tabisaki/">
+<meta name="theme-color" content="#a6e3fa">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0021ohfuchi.github.io/tabisaki/">
+<meta property="og:site_name" content="0021ohfuchi">
+<meta property="og:title" content="旅さき診断">
+<meta property="og:description" content="10個の質問で、予算別に行きたい場所が見つかる">
+<meta property="og:image" content="https://0021ohfuchi.github.io/tabisaki/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://ja.wikipedia.org">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0c3a44;--sub:#4a6a70;--line:#0c3a4426;--teal:#0a7c8c;--hot:#ff6b4a;--hotink:#c8371a;--sun:#ffd84a;--opt:#e6f7fd;--sky:#a6e3fa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,.big{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;line-height:1.25}
+.wrap{max-width:960px;margin-inline:auto;padding-inline:max(5vw,16px)}
+button,.btn{font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;color:inherit;cursor:pointer;min-height:48px;border:0;border-radius:10px;padding:10px 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#win{background:var(--sky);position:relative}
+#win .top{position:absolute;inset:14px 0 auto;z-index:1}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:clamp(24px,6vw,36px)}.top span{font-weight:700;background:#ffffffd9;border-radius:20px;padding:4px 14px}
+#view{display:block;width:100%;height:clamp(210px,36vh,340px)}
+#view g{transition:transform .9s cubic-bezier(.3,.7,.3,1)}#sky,#sea,#sun{transition:all .9s}
+#dots{display:flex;gap:5px;padding-top:14px}#dots i{flex:1;height:7px;border-radius:4px;background:#d9eef4}#dots i.on{background:var(--hot)}
+</style>
+<header id="win">
+<div class="top"><div class="wrap"><h1>旅さき診断</h1><span id="count">1 / 10</span></div></div>
+<svg id="view" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="海と山と鳥居の明るい景色">
+<rect id="sky" width="800" height="300"/><circle id="sun" r="34" cx="150"/>
+<g id="L0" fill="#fff"></g><g id="L1"></g><rect id="sea" y="205" width="800" height="95"/><g id="L2"></g><g id="L3"></g>
+</svg></header>
+<div class="wrap" id="dots" aria-hidden="true"></div>
+<style>
+#quiz{padding-block:24px 48px}
+#quiz h2{font-size:clamp(22px,5.6vw,32px);margin-bottom:18px;text-wrap:balance;word-break:auto-phrase}
+#opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#opts.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+#opts button{background:var(--opt);justify-content:flex-start;text-align:start;min-height:56px;border:2px solid transparent}
+#opts button:hover{border-color:var(--teal)}#opts button.on{border-color:var(--hot)}
+#back{background:none;padding-inline:0;margin-top:12px;color:var(--sub)}
+</style>
+<main id="quiz" class="wrap" aria-live="polite"><h2 id="q" tabindex="-1"></h2><div id="opts"></div><button id="back" type="button">1つ前にもどる</button></main>
+
+<style>
+#head{background:linear-gradient(#8edcf8,#dff6ff);padding-block:26px 30px}
+#ticket{background:#fff;border-radius:16px;padding:22px clamp(18px,4vw,36px) 24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 36px}
+#ticket h2{font-size:clamp(28px,7.6vw,46px);margin:4px 0 10px;word-break:auto-phrase}
+#ticket .k{font-weight:700;color:var(--sub)}
+#bars{display:grid;gap:7px;align-content:center}#bars div{display:grid;grid-template-columns:5.4em 1fr;align-items:center;font-size:14px;font-weight:700}
+#bars b{display:block;height:12px;border-radius:6px;background:#4cc3de}#bars div.m b{background:var(--hot)}
+#from{font-weight:700;margin-bottom:12px}
+.share{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.share .btn,.share button{flex:1 1 130px;background:#fff}
+.share .main{background:var(--sun)}
+#msg{min-height:1.65em;margin-top:8px;font-size:14px}
+#area{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:26px}#area p{font-weight:700}
+#seg{display:flex;background:var(--opt);border-radius:12px;padding:4px}#seg button{min-height:44px;background:none}#seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+.tier{padding-block:28px 32px}.tier:nth-child(even){background:#eaf9ff}
+.tier h2{font-size:30px;display:inline;background:linear-gradient(#0000 62%,var(--sun) 62%)}.tier .lead{color:var(--sub);margin:8px 0 16px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.spot{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 14px #0a5a6b26;display:flex;flex-direction:column}
+.spot img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--opt)}
+.spot .b{padding:14px 16px 12px;display:flex;flex-direction:column;flex:1}
+.spot h3{font-size:19px;line-height:1.4;font-weight:900;word-break:auto-phrase}.spot h3 small{font-size:14px;font-weight:700;color:var(--sub);margin-inline-start:8px;white-space:nowrap}
+.spot .c{font-weight:700;color:var(--hotink)}.spot .w{font-size:14px;color:var(--sub);margin-top:4px}
+.spot .f{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.spot .f>*{flex:1 1 auto;min-height:44px;font-size:14px;padding:8px 10px;background:var(--opt)}
+.spot .pw{position:relative}.tag{position:absolute;left:10px;top:10px;background:var(--sun);font-size:13px;font-weight:700;border-radius:8px;padding:2px 10px}.tag.d{background:var(--teal);color:#fff}
+.spot .cr{font-size:13px;color:var(--sub);line-height:1.4;margin-top:6px;overflow-wrap:anywhere}.spot .cr a{color:inherit}
+.wait{min-height:320px;border-radius:14px;background:var(--opt);display:grid;place-items:center;text-align:center;padding:16px;font-weight:700;color:var(--sub);animation:pulse 1.4s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.55}}
+.more{margin-top:16px;background:var(--sun)}.ng{margin-top:14px;font-size:14px;color:var(--sub)}
+.none{padding:16px;border-radius:14px;background:var(--opt)}
+@media(max-width:700px){#ticket{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}}
+#seen{padding-block:26px 4px}#seen h2{font-size:22px;margin-bottom:6px}#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#chips button{background:var(--opt);min-height:44px;font-size:14px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;margin-inline:auto;background:var(--ink);color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;z-index:5}#toast span{flex:1}#toast button{background:var(--sun);color:var(--ink);min-height:44px}
+#card{padding-block:32px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px 36px;align-items:center}
+#card img{width:100%;border-radius:12px;display:block;border:1px solid var(--line);aspect-ratio:4/5}#card h2{font-size:26px;margin-bottom:8px}
+#card button{background:var(--teal);color:#fff;margin-top:14px}#card #again{background:var(--sun);color:var(--ink)}
+@media(max-width:640px){#card{grid-template-columns:minmax(0,1fr)}}
+#note a{color:inherit}#note,#cred{font-size:14px;color:var(--sub);padding-bottom:20px}#cred{padding-bottom:48px}#cred summary{cursor:pointer;min-height:44px;font-weight:700}#cred ul{padding-inline-start:1.2em;margin:0}#cred a{color:inherit;overflow-wrap:anywhere}
+</style>
+<main id="res" hidden>
+<div id="head"><div class="wrap">
+<p id="from" hidden>シェアされた診断結果です</p>
+<section id="ticket"><div><p class="k">あなたの旅タイプは</p><h2 id="type" tabindex="-1"></h2><p id="desc"></p></div><div id="bars"></div></section>
+<div class="share"><button type="button" class="main" id="own" hidden>自分も診断する</button><a class="btn main" id="x" target="_blank" rel="noopener">Xでシェア</a><a class="btn" id="ln" target="_blank" rel="noopener">LINEで送る</a><button type="button" id="cp">リンクをコピー</button><button type="button" id="ws" hidden>ほかのアプリ</button></div>
+<p id="msg" role="status"></p>
+</div></div>
+<div id="area" class="wrap"><p>行き先</p><div id="seg" role="group" aria-label="行き先を選ぶ"><button type="button" data-a="0">国内</button><button type="button" data-a="1">国外</button><button type="button" data-a="2">どちらも</button></div></div>
+<div id="tiers"></div>
+<section id="seen" class="wrap" hidden><h2>行ったことがある場所</h2><p>押すと候補に戻ります。</p><div id="chips"></div></section>
+<div id="card" class="wrap"><img id="img" alt="診断結果の画像"><div><h2>結果の画像</h2><p>InstagramやXの投稿に添えられます。スマホでは画像を長押ししても保存できます。</p><button type="button" id="dl" hidden>画像を保存</button> <button type="button" id="again">もう一度診断する</button></div></div>
+<p id="note" class="wrap">「発見」はWikipediaからその場で探した場所です。閉館や通行止めの場所が混ざることがあります。費用は、各地域の中心都市(札幌・仙台・東京・名古屋・大阪・広島・福岡・那覇)から出発する1人あたりの目安です(交通費・宿泊費・食事・体験の概算)。時期や予約のタイミングで大きく変わります。営業日、料金、道路や交通の状況は、出かける前に公式サイトで確認してください。国外は外務省の<a href="https://www.anzen.mofa.go.jp/" target="_blank" rel="noopener">海外安全ホームページ</a>もあわせて確認を。</p>
+<details id="cred" class="wrap"><summary>写真の撮影者とライセンス</summary><p>写真はすべてWikimedia Commonsから。「発見」の写真は、各カードに撮影者名を載せています。説明文はWikipedia(CC BY-SA 4.0)の冒頭を短くしたものです。サイズと切り抜きを変えています。実際の景色は季節や工事などで変わります。</p><ul id="cl"></ul></details>
+</main>
+<div id="toast" role="status" hidden><span></span><button type="button">元に戻す</button></div>
+<script src="discover.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const AX={n:'自然・絶景',h:'歴史・文化',f:'グルメ',o:'温泉・癒し',c:'街・アート',a:'体験'};
+const Q=[
+['どこから出発する?',[['北海道'],['東北'],['関東'],['中部・北陸'],['近畿'],['中国・四国'],['九州'],['沖縄']]],
+['いつ行きたい?',[['春'],['夏'],['秋'],['冬'],['まだ決めていない']]],
+['国内と国外、どっちに行きたい?',[['国内'],['国外'],['どちらも見たい']]],
+['旅先の朝、最初にしたいのは?',[['市場や食堂で朝ごはん',{f:3}],['早起きして朝日を見る',{n:3}],['ゆっくり朝風呂',{o:3}],['人が少ない街を散歩',{c:2,h:1}]]],
+['スマホの写真で多いのは?',[['空、海、山',{n:3}],['料理やスイーツ',{f:3}],['建物や街並み',{h:2,c:2}],['友だちや思い出',{a:2,q:-1}]]],
+['旅先で3時間空いた。どうする?',[['地元の路地で食べ歩き',{f:2,q:1}],['美術館や雑貨屋へ',{c:3}],['足湯やカフェでのんびり',{o:3}],['気になる体験に飛び込む',{a:3}]]],
+['つい見てしまう番組は?',[['歴史や城の話',{h:3}],['グルメ番組',{f:3}],['大自然の映像',{n:3}],['街歩きや建築、アート',{c:3}]]],
+['海と山、どっちの気分?',[['海',{s:1,n:1}],['山',{s:-1,n:1}],['どちらかといえば街',{c:2}]]],
+['人の多さはどれくらいがいい?',[['にぎやかなほうが楽しい',{q:-3}],['ほどほど',{}],['静かなほうが落ち着く',{q:3}]]],
+['「来てよかった」と思うのはどんなとき?',[['絶景に息をのんだとき',{n:3}],['疲れがすっかり取れたとき',{o:3}],['知らない歴史にふれたとき',{h:3}],['初めてのことに挑戦できたとき',{a:3}]]]
+];
+const MAX={n:13,h:9,f:11,o:9,c:13,a:8};
+const TYPES={
+n:[['絶景ハンター','広い空と大きな景色があれば満足。見たい一枚のためなら、早起きも遠回りも苦になりません。'],['星と森のひとりじめ派','人の少ない場所で景色とじっくり向き合いたい人。音のない時間がいちばんのごちそうです。']],
+h:[['城下町の案内役','歴史の話を聞くと、つい誰かに教えたくなる人。にぎわう名所ほど見どころを見つけます。'],['古道をゆく旅人','古い道、古い建物、古い物語。静かな場所で昔の人の暮らしを想像するのが好きな人です。']],
+f:[['市場の食いしんぼう','旅の予定は食事から決まる人。市場、屋台、行列の店、気になったら全部食べます。'],['路地裏の名店さがし','地図に星がついていない店ほど気になる人。土地の味を静かに味わうのが旅の目的です。']],
+o:[['湯めぐりの達人','湯けむりと浴衣とおまんじゅう。にぎやかな温泉街を歩くだけで元気になる人です。'],['ひなびた宿の常連客','何もしない予定を立てられる人。静かな宿と湯があれば、観光地は少なめで十分です。']],
+c:[['街歩きの目利き','建物、店、看板、人の流れ。街の空気そのものを楽しみ、歩数計がよく回る人です。'],['静かな美術館の住人','気に入った作品の前で長く立ち止まる人。余白のある場所を選ぶのが上手です。']],
+a:[['とりあえずやってみる隊長','迷ったらやる。みんなを巻きこんで、旅の思い出をいちばん多く作る人です。'],['ひそかな冒険家','静かな場所でこっそり本気を出す人。カヌーも登山道も、自分のペースで楽しみます。']]};
+// 名前|都道府県|地域|n h f o c a|静けさ(-3〜3)|海1 山-1|地元からの日帰り(千円,0=なし)|現地費(千円)|泊数|良い季節|避けたい季節|説明
+// 地域: 0北海道 1東北 2関東 3中部 4近畿 5中四国 6九州 7沖縄 8海外 / 季節: 0春 1夏 2秋 3冬
+const S=`小樽運河と堺町通り|北海道|0|1 2 3 0 3 1|-2|1|7|18|1|13||石造りの倉庫が並ぶ運河沿いを歩き、寿司とガラス細工の店をはしごできます。
+支笏湖|北海道|0|3 0 1 2 0 2|2|-1|7|19|1|12||透明度の高い湖でカヌーに乗り、湖畔の温泉で温まれます。
+モエレ沼公園|北海道|0|2 0 0 0 3 2|1|0|4|14|1|01||イサム・ノグチが基本設計を手がけた、公園まるごと彫刻のような場所です。
+登別温泉と地獄谷|北海道|0|2 0 1 3 0 0|-1|-1|9|22|1|23||湯気の立つ谷を歩いてから、泉質のちがう湯を楽しめます。
+札幌の二条市場と大通|北海道|0|0 1 3 0 2 0|-3|0|5|17|1|13||朝は海鮮丼、夜はジンギスカンとラーメン。食べる予定だけで一日が埋まります。
+函館山と元町|北海道|0|3 2 3 1 3 0|-2|1|0|24|1|0123||坂の上に教会が並ぶ街。夜景と朝市の両方を楽しめます。
+美瑛と富良野の丘|北海道|0|3 0 2 1 1 1|0|-1|0|26|1|1||花畑と丘の道が続きます。ラベンダーは例年7月ごろが見ごろです。
+知床|北海道|0|3 0 1 2 0 3|2|1|0|42|2|13||夏は野生動物を船から、冬は流氷の上を歩いて楽しめる世界遺産です。
+礼文島|北海道|0|3 0 2 1 0 2|3|1|0|46|2|1|3|高山植物の咲く道を、海を見下ろしながら歩ける島です。
+松島|宮城県|1|3 2 2 1 0 1|-1|1|6|18|1|023||湾に浮かぶ島々を船でめぐり、瑞巌寺と牡蠣も楽しめます。
+山寺(立石寺)|山形県|1|2 3 1 0 0 2|1|-1|6|17|1|12||およそ1000段の石段を登った先に、谷を見わたすお堂があります。
+角館の武家屋敷通り|秋田県|1|1 3 1 0 2 0|1|0|8|18|1|02||黒塀としだれ桜の通り。いまも武家屋敷の中を見学できます。
+中尊寺と平泉|岩手県|1|1 3 1 0 1 0|2|-1|8|18|1|02||金色堂で知られる世界遺産。杉並木の坂を静かに歩けます。
+弘前公園とレトロ建築|青森県|1|2 3 2 0 3 0|0|0|8|18|1|0||桜とお城、明治から大正の洋館、りんごのお菓子がそろう街です。
+八戸の館鼻岸壁朝市|青森県|1|0 0 3 1 1 1|-3|1|7|16|1|012|3|日曜の朝に港へ数百の店が並ぶ朝市。冬は休みなので時期に注意です。
+銀山温泉|山形県|1|1 2 1 3 1 0|0|-1|9|27|1|3||川の両岸に木造旅館が並ぶ温泉街。雪とガス灯の夜が人気です。
+乳頭温泉郷|秋田県|1|2 0 1 3 0 0|3|-1|0|24|1|23||ブナの森に湯宿が点在し、湯めぐりができます。
+奥入瀬渓流と十和田湖|青森県|1|3 0 1 1 0 2|2|-1|0|24|1|12|3|流れのすぐ横を歩ける渓流。新緑と紅葉の時期が特にきれいです。
+鎌倉と江の島|神奈川県|2|2 3 2 0 1 1|-2|1|5|17|1|012||大仏とお寺をめぐり、江ノ電で海へ。夕方の江の島まで一日で回れます。
+川越の蔵造りの町並み|埼玉県|2|0 3 3 0 2 0|-2|0|4|15|1|02||蔵の通りと時の鐘、さつまいもの菓子。食べ歩きしやすい町です。
+高尾山|東京都|2|3 1 2 1 0 3|-1|-1|4|15|1|02||都心から約1時間で登れる山。下りたら駅前の温泉とそばが待っています。
+箱根|神奈川県|2|2 0 1 3 3 1|-1|-1|9|25|1|023||温泉と彫刻の森美術館。ロープウェイや船で山と湖を移動できます。
+笠間の陶芸の町|茨城県|2|1 2 1 0 3 3|2|0|8|16|1|02||焼きものの町で、ろくろ体験とギャラリーめぐりができます。
+谷中・根津・千駄木|東京都|2|0 2 3 0 3 0|0|0|3|18|1|0123||古い民家を使った店やギャラリーが路地に点在する下町です。
+鋸山|千葉県|2|3 2 2 0 0 3|1|1|7|16|1|023||切り立った「地獄のぞき」と大仏、帰りは港で魚の定食を。
+日光|栃木県|2|3 3 1 2 0 1|-1|-1|9|22|1|12||東照宮の彫刻と中禅寺湖、華厳の滝を一度に楽しめます。
+草津温泉|群馬県|2|1 1 2 3 0 0|-2|-1|0|22|1|023||湯畑を囲む温泉街。湯もみのショーと食べ歩きが楽しい町です。
+四万温泉|群馬県|2|2 1 1 3 0 1|3|-1|0|21|1|0123||川沿いの静かな温泉地。青く澄んだ奥四万湖も近くにあります。
+みなかみ|群馬県|2|3 0 1 2 0 3|0|-1|0|24|1|01||利根川のラフティングや谷川岳の散策を、温泉とセットで楽しめます。
+白川郷|岐阜県|3|2 3 1 0 1 0|0|-1|9|20|1|123||合掌造りの家が並ぶ世界遺産の村。展望台からの眺めが見どころです。
+金沢の兼六園と21世紀美術館|石川県|3|1 3 3 0 3 0|-1|0|9|21|1|0123||庭園、茶屋街、現代美術、近江町市場が歩ける範囲にそろいます。
+犬山城と城下町|愛知県|3|1 3 3 0 1 0|-2|0|4|16|1|02||国宝の天守から木曽川を見わたし、城下町で串グルメを食べ歩けます。
+馬籠宿と妻籠宿|岐阜県・長野県|3|2 3 1 1 0 2|2|-1|8|18|1|02||中山道の宿場町どうしを結ぶ、約8kmの峠道を歩けます。
+松本城と松本の街|長野県|3|2 3 2 1 3 0|0|-1|9|19|1|02||黒い天守と北アルプス、民芸の店とカフェが似合う城下町です。
+勝山の恐竜博物館|福井県|3|0 2 1 0 2 3|-1|-1|8|17|1|0123||全身骨格がずらりと並ぶ恐竜博物館。化石発掘の体験もあります。
+熱海|静岡県|3|2 0 3 3 1 0|-2|1|8|21|1|013||海の見える温泉と、海鮮、プリン、レトロな商店街の街です。
+寸又峡の夢の吊橋|静岡県|3|3 0 1 2 0 2|2|-1|8|18|1|02||青い湖面の上をゆれながら渡る吊橋と、山あいの湯の里です。
+上高地|長野県|3|3 0 1 1 0 3|1|-1|0|26|1|12|3|河童橋から穂高連峰を望む散策路。冬の間はバスも宿も閉まります。
+奥飛騨温泉郷|岐阜県|3|3 0 1 3 0 1|2|-1|0|22|1|23||露天風呂の多い温泉地。ロープウェイで北アルプスの展望台へ。
+京都の東山|京都府|4|1 3 2 0 2 1|-3|0|5|20|1|02||清水寺から祇園へ続く石畳の道。早朝なら静かに歩けます。
+奈良公園と東大寺|奈良県|4|2 3 1 0 0 1|-1|0|4|17|1|02||大仏と鹿と原生林。広い公園を一日かけて歩けます。
+大阪の新世界と道頓堀|大阪府|4|0 1 3 0 2 1|-3|0|5|19|1|0123||串かつ、たこ焼き、通天閣。にぎやかさごと味わう街です。
+姫路城|兵庫県|4|1 3 1 0 1 0|-1|0|6|17|1|02||白い天守が美しい国宝で世界遺産。隣の庭園もゆっくり歩けます。
+貴船と鞍馬|京都府|4|3 3 1 1 0 2|1|-1|6|19|1|12||水の神様をまつる神社から、木の根の道を越えて鞍馬寺へ歩けます。
+有馬温泉|兵庫県|4|1 2 1 3 0 0|0|-1|7|24|1|0123||茶褐色の金泉と透明な銀泉。坂の多い温泉街を浴衣で歩けます。
+信楽とMIHO MUSEUM|滋賀県|4|2 1 1 0 3 2|2|-1|8|17|1|02|3|山の中の美術館と焼きものの町。美術館は冬季休館があるので確認を。
+神戸の北野と港|兵庫県|4|1 2 3 0 3 0|-1|1|6|20|1|0123||洋館の坂道、南京町、海辺の夜景まで歩いて回れます。
+熊野古道と那智の滝|和歌山県|4|3 3 1 2 0 3|2|-1|0|25|1|02||苔むした石段を歩いて、日本有数の大滝へ向かう巡礼の道です。
+城崎温泉|兵庫県|4|1 2 2 3 1 0|-1|1|0|24|1|23||七つの外湯を浴衣でめぐる温泉街。冬はカニの季節です。
+伊根の舟屋|京都府|4|2 2 2 1 1 1|2|1|0|23|1|012||海ぎりぎりに建つ舟屋の集落。小さな船で湾をめぐれます。
+宮島の厳島神社|広島県|5|3 3 2 0 0 1|-2|1|6|19|1|02||海に立つ大鳥居と弥山の山歩き。牡蠣ともみじ饅頭もお忘れなく。
+尾道|広島県|5|2 2 3 0 3 1|0|1|5|17|1|02||坂と寺と猫の町。古い建物を直したカフェや宿が増えています。
+倉敷美観地区|岡山県|5|0 2 2 0 3 0|-1|0|5|17|1|02||白壁の通りと川舟、大原美術館。小さな店をのぞくのが楽しい街です。
+道後温泉と松山城|愛媛県|5|1 3 2 3 1 0|-1|0|7|19|1|023||歴史ある共同浴場と、山の上のお城を路面電車で回れます。
+祖谷のかずら橋|徳島県|5|3 1 1 2 0 3|2|-1|9|20|1|12||つるで編んだ橋と深い谷。吉野川ではラフティングもできます。
+高知のひろめ市場|高知県|5|0 1 3 0 1 0|-3|0|7|17|1|0123||藁焼きのかつおを、大きなテーブルで相席しながら食べられます。
+秋芳洞と秋吉台|山口県|5|3 0 1 0 0 2|1|-1|7|17|1|02||大きな鍾乳洞の真上に、石灰岩の草原が広がっています。
+足立美術館と玉造温泉|島根県|5|1 1 1 3 3 0|1|0|8|21|1|023||額縁のような窓から庭園を眺め、美肌の湯で一泊できます。
+直島|香川県|5|2 0 1 1 3 1|1|1|9|24|1|02||島じゅうに現代アートが点在する島。美術館は予約制が多めです。
+しまなみ海道|広島県・愛媛県|5|3 1 2 1 0 3|1|1|8|20|1|02||瀬戸内海の橋を自転車で渡る道。短い区間だけでも十分楽しめます。
+別府温泉|大分県|6|1 0 2 3 0 1|-2|1|7|18|1|23||湯気の色がちがう「地獄」めぐりと、地獄蒸し料理、砂湯の街です。
+太宰府天満宮|福岡県|6|1 3 2 0 2 0|-2|0|4|18|1|03||梅ヶ枝餅の並ぶ参道の先に天満宮、隣に九州国立博物館があります。
+糸島|福岡県|6|3 0 3 0 2 1|0|1|5|18|1|01||海沿いの道にカフェと工房。冬は牡蠣小屋も開きます。
+福岡の屋台と中洲|福岡県|6|0 0 3 0 2 1|-3|0|6|18|1|0123||もつ鍋、明太子、屋台のラーメン。夜の食べ歩きが主役です。
+長崎の坂と教会|長崎県|6|1 3 3 0 3 0|0|1|9|20|1|0123||異国の文化が混ざる坂の街。ちゃんぽんと稲佐山の夜景も有名です。
+阿蘇の草千里|熊本県|6|3 0 2 2 0 3|0|-1|8|19|1|012||火山のふもとに広がる草原。乗馬とあか牛丼が楽しめます。
+唐津と呼子|佐賀県|6|2 2 3 0 1 1|1|1|6|17|1|01||透き通ったいかの活き造りと、唐津城、焼きものの町です。
+由布院|大分県|6|2 0 2 3 2 0|0|-1|8|25|1|023||由布岳を眺めながら、湖までの道で雑貨とお菓子をめぐれます。
+黒川温泉|熊本県|6|1 1 1 3 0 0|2|-1|0|26|1|23||山あいの小さな温泉地。入湯手形で露天風呂を回れます。
+高千穂峡|宮崎県|6|3 3 1 0 0 2|0|-1|0|21|1|12||柱状節理の谷に滝が落ちる峡谷。夜は神楽も見られます。
+屋久島|鹿児島県|6|3 0 1 1 0 3|2|-1|0|45|2|02||巨大な杉と苔の森を、ガイドと一緒に歩ける世界遺産の島です。
+首里の城下町|沖縄県|7|1 3 1 0 2 0|0|0|3|16|1|023||首里城公園から、石畳道と赤瓦の家をたどって歩けます。
+那覇の国際通りとやちむん通り|沖縄県|7|0 1 3 0 3 1|-3|0|4|18|1|0123||市場の食堂で沖縄料理を食べ、焼きものの通りで器を探せます。
+美ら海水族館と備瀬のフクギ並木|沖縄県|7|3 1 1 0 1 1|-2|1|7|20|1|0123||大水槽のジンベエザメと、海へ続く緑の並木道を楽しめます。
+やんばるの森|沖縄県|7|3 0 1 1 0 3|3|-1|8|20|1|02||マングローブのカヌーや滝歩きができる、世界自然遺産の森です。
+座間味島|沖縄県|7|3 0 1 1 0 3|1|1|9|24|1|013||那覇から船で行ける青い海。冬から春はホエールウォッチングも。
+斎場御嶽と南城の海カフェ|沖縄県|7|2 3 2 1 1 0|2|1|5|17|1|023||琉球の祈りの場を静かに訪ね、海の見えるカフェでひと休みできます。
+瀬長島と豊見城の温泉|沖縄県|7|1 0 2 3 1 0|0|1|5|20|1|0123||海と飛行機を眺めながら温泉に入れる、空港近くの小さな島です。
+竹富島と石垣島|沖縄県|7|3 2 2 1 0 2|1|1|0|45|2|012||赤瓦の集落と白い砂の道。石垣島を拠点に島めぐりができます。
+宮古島|沖縄県|7|3 0 2 1 0 3|0|1|0|46|2|01||長い橋を渡って青い海へ。シュノーケルが人気です。
+台北と九份|台湾|8|1 2 3 1 3 0|-3|0|0|85|2|023||夜市の食べ歩きと、山の斜面に提灯が灯る古い町を楽しめます。
+ソウル|韓国|8|0 2 3 1 3 1|-3|0|0|78|2|02||市場と古宮とカフェの街。短い休みでも行きやすい距離です。
+バンコク|タイ|8|0 3 3 2 2 1|-3|0|0|130|3|3||黄金の寺院、屋台、マッサージ。乾季の冬が過ごしやすい時期です。
+アンコール遺跡|カンボジア|8|2 3 1 1 0 2|0|0|0|170|3|3||森の中の巨大な石の寺院。朝日の時間が特に人気です。
+バリ島のウブド|インドネシア|8|3 2 1 3 2 1|1|-1|0|180|4|1||棚田と寺院とスパ。ヨガや料理の教室にも参加できます。
+ハワイ島|アメリカ|8|3 0 1 1 0 3|1|1|0|330|4|0123||火山と星空と海。ひとつの島でまったくちがう景色に出会えます。
+パリ|フランス|8|0 3 3 0 3 0|-2|0|0|360|5|02||美術館と街歩きの定番。パン屋とカフェめぐりだけでも楽しめます。
+アイスランド|北欧|8|3 0 0 3 0 3|3|-1|0|480|5|3||滝と氷河と大きな温泉。冬はオーロラを待つ夜もあります。
+釜山|韓国|8|1 1 3 1 2 1|-2|1|0|65|2|02||港町の市場で海鮮を食べ、斜面にカラフルな家が並ぶ甘川文化村を歩けます。
+済州島|韓国|8|3 1 2 1 0 2|1|1|0|72|2|02||火山が作った島。朝日で有名な城山日出峰や、海沿いの散歩道があります。
+高雄|台湾|8|1 2 3 0 2 1|-1|1|0|78|2|03||龍と虎の塔が立つ蓮池潭と、港の倉庫街アート、夜市をめぐれます。
+香港|香港|8|2 1 3 0 3 1|-3|1|0|110|2|23||ビクトリアピークからの夜景と飲茶。街の密度を楽しむ旅です。
+ホイアンとダナン|ベトナム|8|1 3 3 2 2 1|0|1|0|125|3|0||川沿いに黄色い壁の古い町。夜はランタンが灯り、近くにビーチもあります。
+セブ島|フィリピン|8|3 0 1 2 0 3|0|1|0|120|3|03||海で泳ぎ、カワサン滝の青い水にも足をのばせる南の島です。
+シンガポール|シンガポール|8|1 0 3 0 3 2|-2|1|0|165|3|0123||近未来の夜景、屋台街、植物園。短い日程でも回りやすい街です。
+グアム|アメリカ|8|3 0 1 2 0 3|0|1|0|150|3|03||飛行機で約4時間の海。浅く青い湾でのんびり泳げます。
+シドニー|オーストラリア|8|2 1 2 0 3 2|-1|1|0|290|4|023||オペラハウスと港の散歩。電車やフェリーで海辺にも出られます。
+ニューヨーク|アメリカ|8|0 1 3 0 3 2|-3|0|0|430|5|02||橋を歩いて渡り、美術館とミュージカルへ。街全体が見どころです。
+ローマ|イタリア|8|0 3 3 0 3 0|-2|0|0|340|5|02||コロッセオから噴水や広場まで、古代の街をそのまま歩けます。
+バルセロナ|スペイン|8|1 2 3 0 3 1|-2|1|0|350|5|02||ガウディの建築と市場とバル。海も街のすぐそばです。
+イスタンブール|トルコ|8|1 3 3 1 2 0|-2|1|0|260|4|02||モスクと市場と海峡の船。東西の文化が重なる街です。
+プラハ|チェコ|8|1 3 2 0 3 0|0|0|0|310|5|02||赤い屋根と石の橋。朝早いカレル橋は静かに歩けます。
+ツェルマット|スイス|8|3 0 1 2 0 3|2|-1|0|460|5|13||マッターホルンを望む車のない村。夏は散策、冬はスキーができます。
+ウユニ塩湖|ボリビア|8|3 0 0 0 0 3|3|-1|0|600|7|3||地平線まで白い塩の大地。雨季には空を映す鏡のようになります。
+マチュピチュ|ペルー|8|3 3 1 0 0 3|1|-1|0|580|7|1||急な山の上に残るインカの遺跡。鉄道とバスで登っていきます。
+フィンランドのラップランド|フィンランド|8|3 0 1 3 0 2|3|-1|0|420|5|3||オーロラを待つ夜とサウナ。冬の森の静けさを味わえます。
+ロンドン|イギリス|8|0 3 1 0 3 1|-2|0|0|410|5|01||タワーブリッジと無料で入れる大きな博物館、劇場の街です。`.split('\n').map((l,id)=>{const p=l.split('|'),v=p[3].split(' ').map(Number);return{id,name:p[0],pref:p[1],r:+p[2],v:{n:v[0],h:v[1],f:v[2],o:v[3],c:v[4],a:v[5]},q:+p[4],s:+p[5],day:+p[6],stay:+p[7],nt:+p[8],good:p[9],bad:p[10],text:p[11]}});
+// 写真の出典: ファイル名|撮影者|ライセンス(番号はスポットの並び順)
+const C=["Otaru Hokkaido Japan.jpg|Chi ing|CC BY 2.0",
+"Lake Shikotsu Mt Eniwa-dake03n4272.jpg|663highland|CC BY 2.5",
+"MoereYama.jpg|Route275|CC BY-SA 3.0",
+"Noboribetsu hot spring jigokudani.JPG|欅|CC BY-SA 3.0",
+"Nijo fish Market 2014.jpg|Wing1990hk|CC BY 3.0",
+"Wide view of Mount Hakodate from Mashu-Maru.jpg|掬茶|CC BY-SA 4.0",
+"四季彩の丘-01.JPG|Captain76|パブリックドメイン",
+"140829 Ichiko of Shiretoko Goko Lakes Hokkaido Japan02s5.jpg|663highland|CC BY 2.5",
+"Rebun's Momoiwa (52357581315).jpg|Raita Futo|CC BY 2.0",
+"Matsushima miyagi z.JPG|Chensiyuan|CC BY-SA 4.0",
+"Risshaku-ji konponchudo.jpg|Cp9asngf|CC BY-SA 4.0",
+"Bukeyashiki Street in Kakunodate 20180428b.jpg|掬茶|CC BY-SA 4.0",
+"230728 Chusonji Hiraizumi Iwate pref Japan01s3.jpg|663highland|CC BY-SA 4.0",
+"Hirosaki-castle Aomori with Sakura blossoms.jpg|Si-take.|CC BY-SA 3.0",
+"館鼻岸壁朝市（八戸市）20250928-P1073542.jpg|くろふね|CC BY 4.0",
+"Evening twilight in Ginzan Onsen town January 2022 A.jpg|さかおり|CC BY-SA 4.0",
+"乳頭温泉郷-鶴の湯 - panoramio.jpg|SpringField1967|CC BY-SA 3.0",
+"Oirase-keiryu.jpg|MaedaAkihiko|CC BY-SA 4.0",
+"Templo Kōtoku-in, Kamakura - 2026 - 05.jpg|ProtoplasmaKid|CC BY 4.0",
+"TokiNoKane Kawagoe 2013Feb.JPG|Kentagon|CC BY-SA 4.0",
+"高尾山薬王院有喜寺 本堂.jpg|Stanislaus|パブリックドメイン",
+"Lake Ashi & Mt Fuji & Hakone Shrine.jpg|Charlie fong|CC BY-SA 4.0",
+"Haiden of Kasama Inari Shrine01.jpg|On-chan|CC BY-SA 3.0",
+"Yanaka Ginza Street from Yuyake Dandan (Oct 2024).jpg|SuFlyer|CC0",
+"Hanging rock observation deck on Nokogiriyama.jpg|Dandy1022|CC BY-SA 4.0",
+"Nikko Toshogu Yomeimon Gate 2024.jpg|Jpatokal|CC BY-SA 4.0",
+"Yubatake (Kusatsu Onsen).jpg|おにく|CC0",
+"四万温泉 中之条 2013 (9993444756).jpg|Kentaro Ohno|CC BY 2.0",
+"Tanigawadake.jpg|New Japan|CC BY 3.0",
+"Shirakawa-go (2017-07-22).jpg|Alpsdake|CC BY-SA 4.0",
+"Kenrokuen10-r.jpg|Oilstreet|CC BY 2.5",
+"Inuyama Castle (1), Kitakoken Inuyama Inuyama City 2023.jpg|Tomio344456|CC BY-SA 4.0",
+"1 magome juku 2024.jpg|Chensiyuan|CC BY-SA 4.0",
+"Matsumoto Castle 1-1.jpg|柑橘類|CC BY-SA 3.0",
+"福井県立恐竜博物館.jpg|GIGA146587|CC BY 4.0",
+"Atami 20170211-1.jpg|Suicasmo|CC BY-SA 4.0",
+"夢の吊り橋.jpg|makke|CC BY-SA 3.0",
+"秋の上高地 (Kamikochi in autumn) 24 Oct, 2011 - panoramio.jpg|Hiroaki Kaneko|CC BY-SA 3.0",
+"Shinhotaka ropeway01s3200.jpg|663highland|CC BY 2.5",
+"Kiyomizu-dera, Kyoto, November 2016 -02.jpg|Martin Falbisoner|CC BY-SA 4.0",
+"東大寺 大仏殿（2024年）.jpg|Mont Blank rich|CC0",
+"Osaka Dotonbori Ebisu Bridge.jpg|Type specimen|CC BY-SA 3.0",
+"Himeji castle in may 2015.jpg|Nikos Kitsakis|CC BY-SA 4.0",
+"Kibune Shinto Shrine001.jpg|東京特許許可局|CC BY-SA 3.0",
+"Narrow road in Arima Hot Spring.jpg|そらみみ|CC BY-SA 4.0",
+"Miho museum02n3872.jpg|663highland|CC BY-SA 4.0",
+"Kitano Street Kobe02s3s4272.jpg|663highland|CC BY 2.5",
+"Nachi Falls 2025-10-13.jpg|Alpsdake|CC0",
+"Kinosaki onsen02 1920.jpg|663highland|CC BY 2.5",
+"Funaya in Ine Town, Yosa District, Kyoto Prefecture 003.jpg|Naokijp|CC BY-SA 4.0",
+"Itsukushima Shrine Torii Gate (13890465459).jpg|redlegsfan21|CC BY-SA 2.0",
+"Onomichi Jodoji 05.JPG|Reggaeman|CC BY-SA 3.0",
+"Kurasiki morning01.JPG|Miya.m|CC BY-SA 4.0",
+"Dōgo Onsen.jpg|Arnaud Malon|CC BY 2.0",
+"Iya Valley a.jpeg|Yamato|CC BY-SA 3.0",
+"Hirome Market Entrance.jpg|Tzu-hsun, Hsu|CC BY-SA 4.0",
+"Akiyoshi-do-entrance.jpg|Thomas Stepleton|パブリックドメイン",
+"Adachi Museum of Art10st3200.jpg|663highland|CC BY 2.5",
+"Beachside Torii, Naoshima.jpg|Japanexperterna.se|CC BY-SA 3.0",
+"Kurushimakaikyou ohashi01.jpg|Nkns|CC BY-SA 3.0",
+"Beppu Umi-jigoku04n4272.jpg|663highland|CC BY 2.5",
+"20100719 Dazaifu Tenmangu Shrine 3328.jpg|Jakub Hałun|CC BY-SA 4.0",
+"Futamigaura Beach from observation deck of Futamigaura Cemetery 1.JPG|そらみみ|CC BY-SA 4.0",
+"Seiryū Park Fukuoka Hakata Yatai along Naka River Nakasu 1-chōme Hakata-ku Fukuoka 20250401 180028.jpg|Hirho|CC BY-SA 4.0",
+"Oura Cathedral 20180623.jpg|Houjyou-Minori|CC0",
+"Kusasenrigahama in Aso City 2007 0811 03.jpg|Project Kei|CC BY-SA 4.0",
+"唐津城 - panoramio.jpg|mahlervv|CC BY 3.0",
+"Lake Kinrin.JPG|Reggaeman|CC BY-SA 3.0",
+"Kurokawa Onsen -温泉街.jpg|hiroooooki|CC BY 2.0",
+"Takachiho-kyo(Gorge) - River - 川.jpg|TANAKA Juuyoh|CC BY 2.0",
+"Shiratani Unsui Gorge 18.jpg|Σ64|CC BY 4.0",
+"Naha Okinawa Japan Shuri-Castle-01.jpg|CEphoto, Uwe Aranas|CC BY-SA 3.0",
+"Kokusai-dori08s3s4440.jpg|663highland|CC BY 2.5",
+"Okinawa Aquarium.jpg|Jordy Meow|CC BY-SA 3.0",
+"Mangroves at Gesashi Bay 202310.jpg|Kugel~commonswiki|CC BY-SA 4.0",
+"Furuzamami beach Okinawa Zamami.jpg|Hashi photo|CC BY 3.0",
+"Sangui (Triangle Rock) of Sefa-Utaki.jpg|そらみみ|CC BY-SA 4.0",
+"Umikaji Terrace Senagajima.jpg|Kugel~commonswiki|CC BY-SA 4.0",
+"Village in Taketomi Island - located at southwest Japan.jpg|ippei & janine naoi|CC BY 2.0",
+"Yonahamaehama Miyakojima Okinawa Japan06s3s4592.jpg|663highland|CC BY 2.5",
+"Chiufen001.jpg|Kwb|パブリックドメイン",
+"Gyeongbok-gung palace-05 (xndr).jpg|xndr|CC BY-SA 3.0",
+"เจดีย์ประธานทรงปรางค์วัดอรุณ2.jpg|Mastertongapollo|CC BY-SA 4.0",
+"Angkor Wat.jpg|Bjørn Christian Tørrissen|CC BY-SA 4.0",
+"Tegallalang Rice Terraces Bali.jpg|Philip Nalangan|CC BY 4.0",
+"Halemaʻumaʻu crater2.jpg|Hawaii Volcano Observatory, USGS|パブリックドメイン",
+"Pont Alexandre III depuis pont de la Concorde Paris.jpg|Jebulon|CC0",
+"Gullfoss from the Air (cropped).jpg|Nickspix|CC BY-SA 4.0",
+"Gamcheon Houses, 2024.jpg|Bl00dnFl4mes|CC BY-SA 4.0",
+"Seongsan Ilchulbong from the air.jpg|Korea.net / Korean Culture and Information Service|CC BY-SA 2.0",
+"Dragon and Tiger Pagodas 02.jpg|Bernard Gagnon|CC BY-SA 3.0",
+"Hong Kong Harbour Night 2019-06-11.jpg|Benh LIEU SONG|CC BY-SA 4.0",
+"Hội An, Ancient Town, 2020-01 CN-01.jpg|Steffen Schmitz|CC BY-SA 4.0",
+"Kawasan Falls Level 1, Badian, Cebu in 2026.jpg|A.C.T. Alejandre|CC BY-SA 4.0",
+"Marina Bay Singapore-3499.jpg|Bijay Chaurasia|CC BY-SA 4.0",
+"Tumon Bay - panoramio - Scott Cameron.jpg|Scott Cameron|CC BY 3.0",
+"Sydney opera house side view.jpg|Matthew Field|CC BY-SA 3.0",
+"Brooklyn Bridge and the Lower Manhattan skyline from Pebble Beach, New York.jpg|Christian David|CC BY-SA 4.0",
+"Colosseo 2020.jpg|FeaturedPics|CC BY-SA 4.0",
+"Parc guell - panoramio.jpg|essetefano|CC BY 3.0",
+"Hagia Sophia (228968325).jpeg|Adli Wahid|CC BY-SA 3.0",
+"Prague 07-2016 view from Lesser Town Tower of Charles Bridge img3.jpg|A.Savin|Free Art License",
+"Matterhorn from Domhütte - 2.jpg|chil / Zacharie Grossen|CC BY-SA 3.0",
+"Salar Uyuni au01.jpg|Anouchka Unel|Free Art License",
+"Machu Picchu, 2023 (012).jpg|Draceane|CC BY-SA 4.0",
+"Gentle but wide green aurora display over Tuikku, Kittilä, Lapland, Finland, 2023 September.jpg|Ximonic (Simo Räsänen)|CC BY-SA 4.0",
+"Tower Bridge at Dawn.jpg|Fuzzypiggy|CC BY-SA 3.0"].map(x=>x.split('|'));
+const pic=i=>`img/${String(i).padStart(3,'0')}.jpg`;
+// 地域間の往復交通費の目安(千円)
+const M=[[6,30,36,42,42,50,55,65],[30,6,20,32,40,48,50,60],[36,20,6,16,28,36,38,42],[42,32,16,6,14,26,36,44],[42,40,28,14,6,14,26,36],[50,48,36,26,14,6,16,44],[55,50,38,36,26,16,6,32],[65,60,42,44,36,44,32,6]];
+const OUT=[20,15,0,3,0,10,3,10];
+const TD=[['1万円まで','日帰りで気軽に',0,10],['3万円まで','近場でゆっくり1泊',10,30],['7万円まで','少し遠くへ',30,70],['7万円から','とっておきの旅',70,1e9]];
+const TO=[['10万円まで','飛行機ですぐの街へ',0,100],['20万円まで','アジアの街とリゾート',100,200],['40万円まで','一度は歩きたい街',200,400],['40万円から','とっておきの旅',400,1e9]];
+
+function score(ans){
+ const u={n:0,h:0,f:0,o:0,c:0,a:0,q:0,s:0};
+ ans.forEach((k,i)=>{const w=Q[i][1][k][1]||{};for(const x in w)u[x]+=w[x]});
+ const p={};for(const x in AX)p[x]=u[x]/MAX[x];
+ const key=Object.keys(AX).sort((a,b)=>p[b]-p[a])[0];
+ return{u,p,key,quiet:u.q>0?1:0}
+}
+function pick(ans,seen=[]){
+ const R=score(ans),{u,p}=R,home=ans[0],se=ans[1],ul=Math.hypot(...Object.values(p))||1;
+ const area=ans[2],T=area===1?TO:TD;R.T=T;
+ const all=S.filter(s=>!seen.includes(s.id)&&(area===2||(s.r===8)===(area===1))).map(s=>{
+  let d=0,l=0;for(const x in AX){d+=p[x]*s.v[x];l+=s.v[x]**2}
+  let m=d/ul/Math.sqrt(l)+.05*(u.q/4)*(s.q/3)+.08*u.s*s.s;
+  if(se<4){if(s.good.includes(se))m+=.06;if(s.bad.includes(se))m-=9}
+  const base=s.r===8?s.stay+OUT[home]:s.stay+M[home][s.r];
+  const plans=[];if(s.r===home&&s.day)plans.push([s.day,0]);plans.push([base,s.nt]);
+  const why=Object.keys(AX).filter(x=>p[x]>.12&&s.v[x]>1).sort((a,b)=>p[b]*s.v[b]-p[a]*s.v[a]).slice(0,2).map(x=>AX[x]);
+  if(u.q>0&&s.q>1)why.push('静かさ');if(u.q<0&&s.q<-1)why.push('にぎわい');
+  if(se<4&&s.good.includes(se))why.push(Q[1][1][se][0]+'の旅におすすめ');
+  return{s,m,plans,why}}).filter(o=>o.m>-5).sort((a,b)=>b.m-a.m);
+ const used=new Set(),fit=(o,t)=>o.plans.find(c=>c[0]>t[2]&&c[0]<=t[3]);
+ // i番目の予算に合う次の候補。shownは画面に出ている場所
+ R.next=(i,shown,abroad)=>{for(const o of all){if(shown.has(o.s.id))continue;const pl=fit(o,T[i]);if(!pl||(area===2&&o.s.r===8&&abroad>1))continue;return{...o,cost:pl[0],nt:pl[1]}}};
+ R.tiers=T.map((t,i)=>{const out=[];for(let k=0;k<3;k++){const o=R.next(i,used,out.filter(x=>x.s.r===8).length);if(!o)break;used.add(o.s.id);out.push(o)}return out});
+ return R
+}
+const yen=k=>k<10?`約${k},000円`:`約${Math.round(k)/10}万円`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const stay=n=>n?`${n}泊${n+1}日`:'日帰り';
+
+// 車窓
+const hill=(y,a,n,f)=>{let d=`M-20 300V${y}`;for(let i=0;i<n;i++)d+=`q75 ${-a*(1+(i*7%3)/2)} 150 0`;return`<path d="${d}V300Z" fill="${f}"/>`};
+$('L0').innerHTML=[[60,70,1],[330,44,.7],[590,86,1.1],[860,56,.8]].map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 30a16 16 0 0 1 14-24 24 24 0 0 1 44-4 18 18 0 0 1 26 12 10 10 0 0 1 2 16z"/>`).join('');
+$('L1').innerHTML=hill(208,42,11,'#7cc9b5')+'<path d="M330 208Q440 160 500 82q24-9 48 0Q610 160 720 208Z" fill="#4f9fc4"/><path d="M548 82Q610 160 720 208H590Q560 150 536 80Z" fill="#3b86ab"/><path d="M500 82q24-9 48 0 14 22 30 42l-20-8-12 14-18-16-16 16-14-14-20 10Q488 102 500 82Z" fill="#fff"/>';
+$('L2').innerHTML='<g fill="#fff"><path d="M250 236l36 0-8 12h-22z"/><path d="M267 200v33h-20z"/><path d="M271 208v25h15z" opacity=".8"/><path d="M930 240l36 0-8 12h-22z"/><path d="M947 204v33h-20z"/></g><g fill="#ee4b2b"><path d="M640 186q50 9 100 0v10H640zM652 206h76v7h-76z"/><path d="M660 194h9l-3 66h-9zM711 194h9l3 66h-9z"/></g>';
+let near=hill(276,20,14,'#3fae6b');
+for(let i=0;i<13;i++){const x=40+i*142+(i%3)*22;near+=i%4===2?`<path d="M${x} 262h54v38h-54z" fill="#f6f1e2"/><path d="M${x-9} 264l36-24 36 24z" fill="#ff6b4a"/><path d="M${x+20} 274h14v12h-14z" fill="#ffd23f"/>`:`<path d="M${x+14} 300v-26" stroke="#5a3b22" stroke-width="6"/><ellipse cx="${x+14}" cy="262" rx="${17+i%3*4}" ry="23" fill="#5cc47c"/><path d="M${x+16} 239a${17+i%3*4} 23 0 010 46z" fill="#3a9d5f"/>`}
+$('L3').innerHTML=near;
+const SKY=['#a6e3fa','#9de0fa','#94dcf9','#8cd9f9','#8cd9f9','#94dcf9','#a6e3fa','#bfe9f5','#ffe9a8','#ffdf94','#ffdf94'];
+function scene(i){
+ $('sky').style.fill=SKY[i];$('sea').style.fill=i>7?'#3fb3c6':'#27a9cf';
+ const a=Math.PI*(1-(i+1.5)/12),s=$('sun');s.style.fill=i>7?'#ff9a4d':'#fff3b0';s.style.cx=400-300*Math.cos(Math.PI-a)+'px';s.style.cy=170-105*Math.sin(a)+'px';
+ $('L0').style.transform=`translateX(${-i*8}px)`;$('L1').style.transform=`translateX(${-i*14}px)`;$('L2').style.transform=`translateX(${-i*42}px)`;$('L3').style.transform=`translateX(${-i*96}px)`;
+ $('dots').innerHTML=Q.map((_,k)=>`<i class="${k<i?'on':''}"></i>`).join('')}
+
+// 画面
+let st={a:[],i:0,done:false,shared:false,v:[]},R=null,blob=null;
+const b36=v=>v.map(x=>x.toString(36).padStart(2,'0')).join('');
+const code=(a,v=[],w='')=>'s'+a.join('')+(v.length?'-'+b36(v):'')+(w?'_'+w:'');
+const parse=h=>{const m=/^#s(\d{10})(?:-((?:[0-9a-z]{2})+))?(?:_((?:[0-3][0-9a-z]{7}){1,12}))?$/.exec(h);if(!m)return null;const a=[...m[1]].map(Number);return a.every((k,i)=>Q[i][1][k])?{a,v:(m[2]?.match(/../g)||[]).map(x=>parseInt(x,36)).filter(x=>S[x]),w:(m[3]?.match(/.{8}/g)||[]).map(x=>({i:+x[0],hub:parseInt(x.slice(1,3),36),id:parseInt(x.slice(3),36)}))}:null};
+const seenDb=v=>{try{if(v)localStorage.setItem('tabi-seen',JSON.stringify(v));const x=JSON.parse(localStorage.getItem('tabi-seen'));return Array.isArray(x)?x.filter(i=>S[i]):[]}catch{return v||[]}};
+// 「発見」で行ったことがある場所 [{id,name}]
+const seenW=v=>{try{if(v)localStorage.setItem('tabi-seen-w',JSON.stringify(v));const x=JSON.parse(localStorage.getItem('tabi-seen-w'));return Array.isArray(x)?x.filter(o=>o&&o.id&&o.name):[]}catch{return v||[]}};
+const mine=v=>{try{if(v!==undefined)localStorage.setItem('tabi-mine',v);return localStorage.getItem('tabi-mine')}catch{return null}};
+function render(focus){
+ $('quiz').hidden=$('win').hidden=$('dots').hidden=st.done;$('res').hidden=!st.done;
+ if(st.done)return result(focus);
+ const[q,o]=Q[st.i];$('q').textContent=q;$('count').textContent=`${st.i+1} / 10`;
+ $('opts').className=o.length>4?'many':'';
+ $('opts').innerHTML=o.map((x,k)=>`<button type="button" data-k="${k}" class="${st.a[st.i]===k?'on':''}">${x[0]}</button>`).join('');
+ $('back').style.visibility=st.i?'visible':'hidden';scene(st.i);if(focus)$('q').focus({preventScroll:true})}
+function base(){return location.href.split('#')[0]}
+const packW=()=>D.flatMap((d,i)=>d.show.map(o=>i+o.s.hub.toString(36).padStart(2,'0')+o.s.w.toString(36).padStart(5,'0'))).join('');
+const saveHash=()=>{if(!st.shared){const c=code(st.a,st.v,packW());mine(c);history.replaceState(null,'','#'+c)}};
+// ネットで見つけた「発見」。予算の段ごとに、出している2か所(show)と控え(queue)を持つ
+let D=[],job=0;const known=new Set;
+const blank=()=>[0,1,2,3].map(()=>({state:'load',show:[],queue:[]}));
+function opts(){
+ const u=R.p,axes=Object.keys(AX).sort((x,y)=>u[y]-u[x]);
+ return{home:st.a[0],season:st.a[1],area:st.a[2],axes,quiet:R.quiet,T:R.T,OUT,skip:new Set([...known,...seenW().map(o=>o.id),...seenW().map(o=>o.name),...S.map(s=>s.name)])}}
+async function fill(i,me){
+ const d=D[i];
+ if(d.show.length+d.queue.length<2){d.state='load';paint();
+  try{const got=await Discover.find(i,opts());if(me!==job)return;
+   for(const o of got)if(!known.has(o.s.id)){known.add(o.s.id);d.queue.push(o)}}catch{if(me!==job)return;d.bad=true}}
+ while(d.show.length<2&&d.queue.length)d.show.push(d.queue.shift());
+ d.state=d.show.length?'ok':'ng';if(d.show.length)d.bad=false;saveHash();paint()}
+async function discover(saved=[]){
+ const me=++job;D=blank();known.clear();paint();
+ if(saved.length){try{const got=await Discover.load(saved,{home:st.a[0],OUT});if(me!==job)return;
+   for(const o of got){D[o.i].show.push(o);known.add(o.s.id)}}catch{if(me!==job)return}}
+ if(st.shared){D.forEach(d=>d.state=d.show.length?'ok':'ng');return paint()}
+ for(const i of[0,1,2,3])fill(i,me)}
+// 画面に出す場所。定番1か所+発見2か所。見つからない分は定番でうめる
+const view=i=>{const c=R.tiers[i],d=D[i]||{show:[],state:'load'},n=d.show.length;return d.state==='load'?[...c.slice(0,1),...d.show]:[...c.slice(0,1),...d.show,...c.slice(1,3-n)]};
+function result(focus){
+ R=pick(st.a,st.v);const t=TYPES[R.key][R.quiet];
+ $('from').hidden=$('own').hidden=!st.shared;$('x').className=st.shared?'btn':'btn main';
+ document.querySelector('#ticket .k').textContent=st.shared?'この人の旅タイプは':'あなたの旅タイプは';
+ $('type').textContent=t[0];$('desc').textContent=t[1];
+ $('bars').innerHTML=Object.keys(AX).map(x=>`<div class="${x===R.key?'m':''}"><span>${AX[x]}</span><b style="width:${Math.max(4,Math.min(100,R.p[x]*100))}%"></b></div>`).join('');
+ discover(st.w||[]);st.w=null;
+ if(focus){scrollTo(0,0);$('type').focus({preventScroll:true})}}
+function paint(){
+ const t=TYPES[R.key][R.quiet],T=R.T;
+ $('area').hidden=st.shared;for(const b of $('seg').children)b.setAttribute('aria-pressed',+b.dataset.a===st.a[2]);
+ const card=o=>{const s=o.s,w=!!s.w;return`<article class="spot"><div class="pw"><img src="${w?esc(s.img):pic(s.id)}" alt="${esc(s.name)}の写真" loading="lazy" width="720" height="480"><span class="tag${w?' d':''}">${w?'発見':'定番'}</span></div><div class="b"><h3>${esc(s.name)}${s.name===s.pref?'':`<small>${esc(s.pref)}</small>`}</h3><p class="c">${stay(o.nt)} ${yen(o.cost)}</p><p>${esc(s.text)}</p>${w?`<p class="w">${o.ax?`合うところ: ${AX[o.ax]}`:''}</p><p class="cr">写真: <a href="${esc(s.creditUrl)}" target="_blank" rel="noopener">${esc(s.credit)}</a> / 説明: <a href="https://ja.wikipedia.org/?curid=${s.w}" target="_blank" rel="noopener">Wikipedia</a></p>`:o.why.length?`<p class="w">合うところ: ${o.why.join('、')}</p>`:''}<div class="f">${st.shared?'':`<button type="button" data-seen="${esc(s.id)}">行ったことがある</button>`}<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+' '+(w?s.pref.replace('周辺',''):s.pref))}" target="_blank" rel="noopener">地図で見る</a></div></div></article>`};
+ $('tiers').innerHTML=R.tiers.map((_,i)=>{const g=view(i),d=D[i]||{state:'load',show:[]};return`<section class="tier"><div class="wrap"><h2>${T[i][0]}</h2><p class="lead">${T[i][1]}</p><div class="row">${g.map(card).join('')}${d.state==='load'?'<div class="wait">ネットで探しています</div>'.repeat(Math.max(0,2-d.show.length)):g.length?'':'<p class="none">この予算で紹介できる場所が見つかりませんでした。</p>'}</div>${d.state!=='load'&&d.bad?'<p class="ng">いまはネットから探せないので、定番の場所を出しています。</p>':''}${st.shared||d.state==='load'?'':`<button type="button" class="more" data-more="${i}">ほかの場所を探す</button>`}</div></section>`}).join('');
+ const sw=st.shared?[]:seenW();
+ $('seen').hidden=st.shared||!(st.v.length+sw.length);$('chips').innerHTML=st.v.map(i=>`<button type="button" data-back="${i}">${S[i].name}を戻す</button>`).join('')+sw.map(o=>`<button type="button" data-back="${esc(o.id)}">${esc(o.name)}を戻す</button>`).join('');
+ const G=R.tiers.map((_,i)=>view(i));
+ const url=base()+'#'+code(st.a,st.v,packW()),txt=`${st.shared?'この人':'わたし'}の旅タイプは「${t[0]}」\n\n${G.map((g,i)=>g.length?`${T[i][0]}: ${g.slice(0,2).map(o=>o.s.name).join('、')}`:'').filter(Boolean).join('\n')}\n\n#旅さき診断`;
+ $('x').href='https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(url);
+ $('ln').href='https://line.me/R/share?text='+encodeURIComponent(txt+'\n'+url);
+ $('cp').onclick=()=>copy(txt+'\n'+url);
+ $('ws').hidden=!(navigator.share);$('ws').onclick=()=>navigator.share({text:txt,url}).catch(()=>{});
+ $('msg').textContent='';draw(t)}
+let tt;
+function toast(s,undo){$('toast').firstElementChild.textContent=s;$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo()};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
+const showNew=o=>{const el=o&&document.querySelector(`[data-seen="${o.s.id}"]`);if(el){el.focus({preventScroll:true});el.closest('.spot').scrollIntoView({block:'center'})}};
+$('tiers').onclick=async e=>{
+ const m=e.target.closest('[data-more]');
+ if(m){const i=+m.dataset.more,d=D[i];d.show=[];await fill(i,job);showNew(view(i).find(o=>o.s.w));return}
+ const b=e.target.closest('[data-seen]');if(!b)return;const id=b.dataset.seen;
+ if(id[0]==='w'){
+  const i=D.findIndex(d=>d.show.some(o=>o.s.id===id)),d=D[i],k=d.show.findIndex(o=>o.s.id===id),old=d.show[k];
+  seenW([...seenW().filter(o=>o.id!==id),{id,name:old.s.name}]);d.show.splice(k,1);
+  const undo=()=>{seenW(seenW().filter(o=>o.id!==id));if(d===D[i]){d.show=[old,...d.show.filter(o=>o!==old)].slice(0,2);d.state='ok'}saveHash();paint()};
+  const before=new Set(d.show);await fill(i,job);const n=d.show.find(o=>!before.has(o));showNew(n);
+  return toast(n?`${old.s.name}の代わりに、${n.s.name}を出しました`:`${old.s.name}を外しました`,undo)}
+ const x=+id,i=R.tiers.findIndex(g=>g.some(o=>o.s.id===x)),was=new Set(view(i).map(o=>o.s.id));
+ const go=()=>{seenDb(st.v);R=pick(st.a,st.v);saveHash();paint()};
+ st.v=[...st.v,x];go();const n=view(i).find(o=>!was.has(o.s.id));showNew(n);
+ toast(n?`${S[x].name}の代わりに、${n.s.name}を出しました`:`${S[x].name}を外しました`,()=>{st.v=st.v.filter(y=>y!==x);go()})};
+$('chips').onclick=e=>{const b=e.target.closest('[data-back]');if(!b)return;const id=b.dataset.back;if(id[0]==='w')seenW(seenW().filter(o=>o.id!==id));else{st.v=st.v.filter(x=>x!==+id);seenDb(st.v);R=pick(st.a,st.v)}saveHash();paint()};
+$('seg').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;st.a[2]=+b.dataset.a;if(st.shared)return;R=pick(st.a,st.v);saveHash();discover()};
+$('cl').innerHTML=C.map((c,i)=>`<li>${S[i].name}: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[0].replace(/ /g,'_'))}" target="_blank" rel="noopener">${c[1].replace(/&/g,'&amp;')}</a>、${c[2]}</li>`).join('');
+async function copy(s){try{await navigator.clipboard.writeText(s);$('msg').textContent='コピーしました'}
+ catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();$('msg').textContent=ok?'コピーしました':'コピーできませんでした。Xのボタンから共有してください'}}
+
+// 共有画像
+const shots={};
+const shot=i=>shots[i]??=fetch(pic(i)).then(r=>r.ok?r.blob():Promise.reject()).then(createImageBitmap).catch(()=>{delete shots[i];return null});
+let turn=0;
+async function draw(t){
+ const me=++turn,R0=R.tiers.map((_,i)=>[R.T[i],view(i)[0]]).filter(x=>x[1]);
+ const D='"Dela Gothic One","Hiragino Sans",sans-serif',Z='"Zen Kaku Gothic New","Hiragino Sans",sans-serif';
+ const tx=t.join('')+R0.map(([a,o])=>a[0]+o.s.name+o.s.pref).join('')+'旅さき診断わたしの旅タイプは約万円泊日帰り写真10問で見つかる、次に行く場所';
+ try{await Promise.race([Promise.all([document.fonts.load('60px "Dela Gothic One"',tx),document.fonts.load('900 40px "Zen Kaku Gothic New"',tx),document.fonts.load('700 30px "Zen Kaku Gothic New"',tx)]),new Promise(r=>setTimeout(r,4000))])}catch{}
+ const pics=await Promise.all(R0.map(([,o])=>o.s.w?null:shot(o.s.id)));if(me!==turn)return;
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+ const X=(s,x,y,f,col,max)=>{g.font=f;const w=g.measureText(s).width;if(max&&w>max)g.font=f.replace(/(\d+)px/,(_,n)=>Math.floor(n*max/w)+'px');g.fillStyle=col;g.fillText(s,x,y)};
+ const box=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+ const k=g.createLinearGradient(0,0,0,1350);k.addColorStop(0,'#8edcf8');k.addColorStop(1,'#e9f9ff');g.fillStyle=k;g.fillRect(0,0,1080,1350);
+ g.fillStyle='#fff3b0';g.beginPath();g.arc(950,90,56,0,7);g.fill();g.fillStyle='#fff';
+ for(const[x,y,s]of[[640,40,1.7],[820,100,1.3]])g.fill((p=>{const q=new Path2D();q.addPath(p,new DOMMatrix([s,0,0,s,x,y]));return q})(new Path2D('M0 30a16 16 0 0 1 14-24 24 24 0 0 1 44-4 18 18 0 0 1 26 12 10 10 0 0 1 2 16z')));
+ X('旅さき診断',50,100,'56px '+D,'#0c3a44');
+ box(40,150,1000,200,24,'#fff');X('わたしの旅タイプは',80,212,'700 32px '+Z,'#4a6a70');X(t[0],80,308,'76px '+D,'#0c3a44',920);
+ R0.forEach(([a,o],i)=>{const x=40+i%2*510,y=380+(i>>1)*440;
+  g.save();box(x,y,490,415,22,'#fff');g.clip();if(pics[i])g.drawImage(pics[i],0,30,720,412,x,y,490,280);else{g.fillStyle='#bfe9f5';g.fillRect(x,y,490,280)}g.restore();
+  box(x+16,y+16,206,58,12,'#ffd84a');X(a[0],x+30,y+57,'30px '+D,'#0c3a44',178);
+  X(o.s.name,x+22,y+336,'900 36px '+Z,'#0c3a44',446);X(`${o.s.name===o.s.pref?'':o.s.pref+'  '}${stay(o.nt)}  ${yen(o.cost)}`,x+22,y+382,'700 27px '+Z,'#c8371a',446)});
+ X('10問で見つかる、次に行く場所  #旅さき診断',50,1290,'700 30px '+Z,'#0c3a44',980);
+ X('写真(Wikimedia Commons、切り抜き): '+R0.filter(([,o])=>!o.s.w).map(([,o])=>C[o.s.id][1]+' '+C[o.s.id][2]).join(' / '),50,1326,'500 18px '+Z,'#4a6a70',980);
+ try{$('img').src=c.toDataURL('image/jpeg',.9)}catch{}$('img').alt=`旅タイプは${t[0]}。`+R0.map(([a,o])=>`${a[0]}は${o.s.name}`).join('、');
+ c.toBlob(b=>blob=b,'image/jpeg',.9)}
+$('dl').hidden=false;
+$('dl').onclick=async()=>{if(!blob)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tabisaki-shindan.jpg';a.click()};
+
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.a[st.i]=+b.dataset.k;
+ if(st.i<9)st.i++;else{st.done=true;st.shared=false;st.v=seenDb();D=blank();saveHash()}render(true)};
+$('back').onclick=()=>{if(st.i)st.i--;render(true)};
+const restart=()=>{st={a:[],i:0,done:false,shared:false,v:seenDb()};$('toast').hidden=true;job++;D=[];history.replaceState(null,'',location.pathname);render();scrollTo(0,0);$('q').focus({preventScroll:true})};
+$('own').onclick=$('again').onclick=restart;
+const route=()=>{const p=parse(location.hash);if(p){const c=location.hash.slice(1);if(st.done&&c===code(st.a,st.v,packW()))return;const own=mine()===c;st={a:p.a,i:9,done:true,shared:!own,v:p.v,w:p.w};render()}else if(st.done){job++;st={a:[],i:0,done:false,shared:false,v:seenDb()};render()}};
+addEventListener('hashchange',route);
+render();route();
+}
+</script></body></html>

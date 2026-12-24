@@ -1,5 +1,5 @@
 // ネットから観光地を探す(日本語版Wikipediaの検索API。鍵は不要)
-// 定番の107か所は index.html にあり、ここでは「発見」に出す場所を見つける
+// 定番の146か所は index.html にあり、ここでは「発見」に出す場所を見つける
 const Discover=(()=>{
  const API='https://ja.wikipedia.org/w/api.php';
  // 出発地の中心(index.html の質問1と同じ順)
@@ -139,21 +139,24 @@ const Discover=(()=>{
  const HUB=[...JP.split('\n').map(l=>{const p=l.split('|');return{name:p[0],lat:+p[1],lon:+p[2]}}),
   ...WD.split('\n').map(l=>{const p=l.split('|');return{name:p[0],land:p[1],lat:+p[2],lon:+p[3],base:+p[4],nt:+p[5]}})];
  // 好みごとに、名前の終わりで観光地を見分ける
- const KJ={n:'滝|渓谷|峡|岬|湖|高原|海岸|砂丘|湿原|山|岳|千枚田',h:'城|神社|大社|神宮|八幡宮|天満宮|寺|宿|古墳',f:'市場|商店街|横丁|中華街|ワイナリー|門前町',o:'温泉|温泉郷',c:'美術館|博物館|文学館|記念館|庭園|タワー',a:'動物園|水族館|植物園|牧場|スキー場|ロープウェイ|吊橋|吊り橋|鍾乳洞|パーク'};
- const KW={n:'公園|滝|山|湖|ビーチ|渓谷|庭園|島',h:'宮殿|城|寺院|寺|教会|大聖堂|聖堂|修道院|モスク|神殿|門|遺跡|廟|宮',f:'市場|マーケット|通り|夜市|広場',o:'温泉|ビーチ|庭園|公園|島',c:'美術館|博物館|劇場|歌劇場|オペラハウス|広場|タワー|橋|図書館',a:'動物園|水族館|植物園|遊園地|国立公園|パーク|ディズニーランド'};
+ const KJ={n:'滝|渓谷|峡|岬|湖|高原|海岸|砂丘|湿原|山|岳|千枚田',h:'城|神社|大社|神宮|八幡宮|天満宮|寺|宿|古墳',f:'市場|商店街|横丁|中華街|ワイナリー|門前町',o:'温泉|温泉郷',c:'美術館|博物館|文学館|記念館|庭園|タワー',a:'動物園|水族館|植物園|牧場|スキー場|ロープウェイ|吊橋|吊り橋|鍾乳洞',p:'遊園地|ゆうえんち|ランド|ランドパーク|パーク|ワールド|スペイン村|ドイツ村|サファリ|の国|水族館|動物園|サーキット'};
+ const KW={n:'公園|滝|山|湖|ビーチ|渓谷|庭園|島',h:'宮殿|城|寺院|寺|教会|大聖堂|聖堂|修道院|モスク|神殿|門|遺跡|廟|宮',f:'市場|マーケット|通り|夜市|広場',o:'温泉|ビーチ|庭園|公園|島',c:'美術館|博物館|劇場|歌劇場|オペラハウス|広場|タワー|橋|図書館',a:'動物園|水族館|植物園|国立公園',p:'遊園地|ランド|パーク|ワールド|ハリウッド|シー|公園|水族館|動物園|スタジオ'};
+ // テーマパークや遊園地だと説明に書いてあるものだけを「遊び」にする
+ const FUN=/テーマパーク|遊園地|レジャー(ランド|施設|センター)|アミューズメントパーク|動物園|水族館|サファリ|アスレチック/;
  const BAD=/病院|大学|学校|学院|高校|駅$|事件|会社|一覧|城郭|計画|ダム$|自衛隊|刑務所|霊園|体育館|競技場|野球場|[鉱銅銀]山$|護国神社|護國神社/;
- const GONE=/閉館|閉園|閉鎖|廃止|廃業|休館中|休園中|休業中|解体|焼失|取り壊|構想|建設中|計画中|未成|かつて(存在|営業|運営)|にあった|していた(美術館|博物館|温泉|施設|動物園|水族館|遊園地|スキー場)|架空|卸売市場|企業である/;
+ const GONE=/閉館|閉園|閉鎖|廃止|廃業|休館中|休園中|休業中|解体|焼失|取り壊|構想|建設中|計画中|未成|かつて(存在|営業|運営)|にあった|していた(美術館|博物館|温泉|施設|動物園|水族館|遊園地|スキー場)|(あった|していた|だった)(遊園地|テーマパーク)|架空|卸売市場|企業である/;
  const NOPIC=/map|地図|location|logo|ロゴ|aerial|gsi|mlit|survey|\.(svg|png|gif|tiff?|webp)$/i;
  const rad=x=>x*Math.PI/180;
  const km=(a,b,c,d)=>{const s=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(s))};
  // 片道の交通費の目安(千円)。直線距離から計算し、飛行機の距離では頭打ちにする
  const fare=d=>d<=80?d*.022:Math.min(20,1.8+(d-80)*.042);
  // 国内の予算の段 i に合う[費用,泊数]。合わなければnull
- function plan(i,d){
+ // xは入園料などの加算
+ function plan(i,d,x=0){
   const f=2*fare(d);
-  if(i===0)return d<=90?[Math.max(3,Math.round(3+f)),0]:null;
-  if(i===3){const c=33+f;return c>70?[Math.round(c),2]:null}
-  const c=Math.round(14+f);return i===1?(d>=45&&c<=30?[c,1]:null):(c>30&&c<=70?[c,1]:null)}
+  if(i===0){const c=Math.max(3,Math.round(3+f+x));return d<=90&&c<=10?[c,0]:null}
+  if(i===3){const c=33+f+x;return c>70?[Math.round(c),2]:null}
+  const c=Math.round(14+f+x);return i===1?(d>=45&&c<=30?[c,1]:null):(c>30&&c<=70?[c,1]:null)}
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  // 同時に2件までにして、Wikipediaに負担をかけない
  let run=0;const line=[];
@@ -163,6 +166,10 @@ const Discover=(()=>{
    const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
    try{const r=await fetch(API+'?'+q,{signal:c.signal});if(!r.ok)throw Error(r.status);const j=await r.json();if(j.error)throw Error(j.error.code);return j}finally{clearTimeout(t)}
   }finally{run--;line.shift()?.()}}
+ const intro=p=>(p.description||'')+' '+trimText(p.extract);
+ // 名前と説明から好みを決める。テーマパークは入園料として5千円を足す
+ const kind=(p,K,ax)=>{const n=plainName(p.title);return new RegExp(`(${K.p})$`).test(n)&&FUN.test(intro(p))?'p':ax&&ax!=='p'?ax:Object.keys(K).find(x=>x!=='p'&&new RegExp(`(${K[x]})$`).test(n))};
+ const fee=(ax,p)=>ax==='p'?(/動物園|水族館/.test(intro(p))?2:5):0;
  const PROP={prop:'coordinates|pageimages|extracts|description',colimit:50,exintro:1,explaintext:1,exsentences:2,exlimit:20,piprop:'name',pilicense:'free'};
  const plainName=t=>t.replace(/\s*[\(（].*?[\)）]$/,'');
  const trimText=t=>{let s=(t||'').replace(/\s+/g,' ');for(let i=0;i<3;i++)s=s.replace(/[（(][^（()）]*[）)]/g,'');const m=s.match(/^.*?。/);s=m?m[0]:s;return s.length>110?s.slice(0,108)+'…':s};
@@ -189,29 +196,30 @@ const Discover=(()=>{
    if(area!==1&&!h.land){if(i===0?d<=60:i===1?d>=55&&d<=230:i===2?d>=240:d>=640)out.push([k,d])}});
   return out}
  // 予算の段iに合う場所を探す。axes=好みの強い順、T=[名前,説明,下限,上限]、OUT=地域別の加算
- async function find(i,{home,area,season,axes,quiet,T,OUT,skip}){
+ async function find(i,{home,area,season,axes,quiet,T,OUT,skip,fun=0,need=2}){
   let H=hubs(i,home,area).filter(([k])=>{const h=HUB[k];if(!h.land)return true;const c=h.base+OUT[home];return c>T[i][2]&&c<=T[i][3]});
   if(area===2&&i===3){const w=H.filter(([k])=>HUB[k].land),j=H.filter(([k])=>!HUB[k].land);H=Math.random()<.5&&j.length?j:w}
   if(!H.length)return[];
   const found=[],ids=new Set,used=new Set;let err=null,ok=false,n=0;
   // 1周で2回、ちがう町と好みで探し、写真の確認はまとめて1回
-  for(let lap=0;lap<3&&found.length<2;lap++){
+  for(let lap=0;lap<3&&found.length<need;lap++){
    const cand=[];
    for(let t=0;t<2;t++,n++){
     let pool=H.filter(([k])=>!used.has(k));if(!pool.length)pool=H;
     const[k]=pool[rnd(pool.length)],h=HUB[k],K=h.land?KW:KJ;used.add(k);
-    const ax=n<axes.length&&n<3?axes[n]:null,words=ax?K[ax]:K.n+'|'+K.h+'|'+K.c;
+    const ax=fun===2?axes[n%3]:n<axes.length&&n<3?axes[n]:null,words=ax?K[ax]:K.n+'|'+K.h+'|'+K.c;
     try{
      // 国内は「観光」に触れている記事だけにして、よく引用される順に見る
-     const j=await call({...PROP,generator:'search',gsrnamespace:0,gsrlimit:20,gsroffset:H.length<3&&lap?20*lap:0,gsrsort:'incoming_links_desc',gsrsearch:`nearcoord:${h.land?40:i===0?75:60}km,${h.lat},${h.lon} ${h.land?'':'"観光" '}intitle:/(${words})$/`});ok=true;
+     const j=await call({...PROP,generator:'search',gsrnamespace:0,gsrlimit:20,gsroffset:H.length<3&&lap?20*lap:0,gsrsort:'incoming_links_desc',gsrsearch:`nearcoord:${h.land?40:i===0?75:ax==='p'?90:60}km,${h.lat},${h.lon} ${ax==='p'?(h.land?'':n%2?'"遊園地" ':'"テーマパーク" '):h.land?'':'"観光" '}intitle:/(${words})$/`});ok=true;
      const tail=new RegExp(`(${words})$`),got=[];
      for(const p of(j.query?.pages||[]).sort((a,b)=>a.index-b.index)){
       const name=plainName(p.title),c=p.coordinates?.[0],id='w'+p.pageid;
       if(ids.has(id)||skip.has(id)||skip.has(name)||!c||!p.pageimage||!p.extract||!tail.test(name)||BAD.test(name)||NOPIC.test(p.pageimage)||GONE.test((p.description||'')+p.extract))continue;
       if(season===3&&/(山|岳|高原|湿原|ビーチ|千枚田)$/.test(name))continue;
       if(season<3&&/スキー場$/.test(name))continue;
-      const pl=h.land?[h.base+OUT[home],h.nt]:plan(i,km(...HOME[home],c.lat,c.lon));if(!pl)continue;
-      got.push(toSpot(p,k,pl[0],pl[1],ax||Object.keys(K).find(x=>new RegExp(`(${K[x]})$`).test(name))))}
+      const kd=kind(p,K,ax);if((ax==='p'&&kd!=='p')||(fun===1&&kd==='p'))continue;
+      const pl=h.land?[h.base+OUT[home],h.nt]:plan(i,km(...HOME[home],c.lat,c.lon),fee(kd,p));if(!pl)continue;
+      got.push(toSpot(p,k,pl[0],pl[1],kd))}
      // 上位から選ぶ。静かな場所が好みなら、もう少し下まで見る
      const top=got.slice(0,quiet?12:7).sort(()=>Math.random()-.5).slice(0,3);
      for(const o of top)ids.add(o.s.id);cand.push(top);
@@ -226,8 +234,8 @@ const Discover=(()=>{
   if(!list.length)return[];
   const j=await call({...PROP,pageids:list.map(x=>x.id).join('|')}),m=new Map((j.query?.pages||[]).map(p=>[p.pageid,p])),out=[];
   for(const x of list){const p=m.get(x.id),h=HUB[x.hub];if(!p?.coordinates||!h||!p.pageimage)continue;
-   const c=p.coordinates[0],pl=h.land?[h.base+OUT[home],h.nt]:plan(x.i,km(...HOME[home],c.lat,c.lon));if(!pl)continue;
-   const K=h.land?KW:KJ,nm=plainName(p.title),o=toSpot(p,x.hub,pl[0],pl[1],Object.keys(K).find(a=>new RegExp(`(${K[a]})$`).test(nm)));o.i=x.i;out.push(o)}
+   const K=h.land?KW:KJ,kd=kind(p,K),c=p.coordinates[0],pl=h.land?[h.base+OUT[home],h.nt]:plan(x.i,km(...HOME[home],c.lat,c.lon),fee(kd,p));if(!pl)continue;
+   const o=toSpot(p,x.hub,pl[0],pl[1],kd);o.i=x.i;out.push(o)}
   return credit(out)}
  return{find,load,HUB,plan,hubs,km}
 })();

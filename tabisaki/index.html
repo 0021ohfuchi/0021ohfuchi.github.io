@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>旅さき診断</title>
-<meta name="description" content="10個の質問に答えると、あなたに合いそうな観光地を写真つきで予算別に紹介します。定番のほか、ネットからも探します。">
+<meta name="description" content="10個の質問に答えると、あなたに合いそうな観光地やテーマパークを写真つきで予算別に紹介します。定番のほか、ネットからも探します。">
 <link rel="canonical" href="https://0021ohfuchi.github.io/tabisaki/">
 <meta name="theme-color" content="#a6e3fa">
 <meta property="og:type" content="website">
@@ -57,14 +57,14 @@ button,.btn{font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;c
 #ticket{background:#fff;border-radius:16px;padding:22px clamp(18px,4vw,36px) 24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 36px}
 #ticket h2{font-size:clamp(28px,7.6vw,46px);margin:4px 0 10px;word-break:auto-phrase}
 #ticket .k{font-weight:700;color:var(--sub)}
-#bars{display:grid;gap:7px;align-content:center}#bars div{display:grid;grid-template-columns:5.4em 1fr;align-items:center;font-size:14px;font-weight:700}
+#bars{display:grid;gap:7px;align-content:center}#bars div{display:grid;grid-template-columns:6.3em 1fr;align-items:center;font-size:14px;font-weight:700}
 #bars b{display:block;height:12px;border-radius:6px;background:#4cc3de}#bars div.m b{background:var(--hot)}
 #from{font-weight:700;margin-bottom:12px}
 .share{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.share .btn,.share button{flex:1 1 130px;background:#fff}
 .share .main{background:var(--sun)}
 #msg{min-height:1.65em;margin-top:8px;font-size:14px}
 #area{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:26px}#area p{font-weight:700}
-#seg{display:flex;background:var(--opt);border-radius:12px;padding:4px}#seg button{min-height:44px;background:none}#seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+#area>div{display:flex;background:var(--opt);border-radius:12px;padding:4px}#area button{min-height:44px;background:none;padding-inline:14px}#area button[aria-pressed=true]{background:var(--teal);color:#fff}
 .tier{padding-block:28px 32px}.tier:nth-child(even){background:#eaf9ff}
 .tier h2{font-size:30px;display:inline;background:linear-gradient(#0000 62%,var(--sun) 62%)}.tier .lead{color:var(--sub);margin:8px 0 16px}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -81,8 +81,6 @@ button,.btn{font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;c
 .more{margin-top:16px;background:var(--sun)}.ng{margin-top:14px;font-size:14px;color:var(--sub)}
 .none{padding:16px;border-radius:14px;background:var(--opt)}
 @media(max-width:700px){#ticket{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}}
-#seen{padding-block:26px 4px}#seen h2{font-size:22px;margin-bottom:6px}#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#chips button{background:var(--opt);min-height:44px;font-size:14px}
-#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;margin-inline:auto;background:var(--ink);color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;z-index:5}#toast span{flex:1}#toast button{background:var(--sun);color:var(--ink);min-height:44px}
 #card{padding-block:32px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px 36px;align-items:center}
 #card img{width:100%;border-radius:12px;display:block;border:1px solid var(--line);aspect-ratio:4/5}#card h2{font-size:26px;margin-bottom:8px}
 #card button{background:var(--teal);color:#fff;margin-top:14px}#card #again{background:var(--sun);color:var(--ink)}
@@ -96,40 +94,39 @@ button,.btn{font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;c
 <div class="share"><button type="button" class="main" id="own" hidden>自分も診断する</button><a class="btn main" id="x" target="_blank" rel="noopener">Xでシェア</a><a class="btn" id="ln" target="_blank" rel="noopener">LINEで送る</a><button type="button" id="cp">リンクをコピー</button><button type="button" id="ws" hidden>ほかのアプリ</button></div>
 <p id="msg" role="status"></p>
 </div></div>
-<div id="area" class="wrap"><p>行き先</p><div id="seg" role="group" aria-label="行き先を選ぶ"><button type="button" data-a="0">国内</button><button type="button" data-a="1">国外</button><button type="button" data-a="2">どちらも</button></div></div>
+<div id="area" class="wrap"><p>行き先</p><div id="seg" role="group" aria-label="行き先を選ぶ"><button type="button" data-a="0">国内</button><button type="button" data-a="1">国外</button><button type="button" data-a="2">どちらも</button></div><p>見たいもの</p><div id="gen" role="group" aria-label="見たいものを選ぶ"><button type="button" data-g="0">おまかせ</button><button type="button" data-g="1">旅先</button><button type="button" data-g="2">テーマパーク・遊び</button></div></div>
 <div id="tiers"></div>
-<section id="seen" class="wrap" hidden><h2>行ったことがある場所</h2><p>押すと候補に戻ります。</p><div id="chips"></div></section>
 <div id="card" class="wrap"><img id="img" alt="診断結果の画像"><div><h2>結果の画像</h2><p>InstagramやXの投稿に添えられます。スマホでは画像を長押ししても保存できます。</p><button type="button" id="dl" hidden>画像を保存</button> <button type="button" id="again">もう一度診断する</button></div></div>
-<p id="note" class="wrap">「発見」はWikipediaからその場で探した場所です。閉館や通行止めの場所が混ざることがあります。費用は、各地域の中心都市(札幌・仙台・東京・名古屋・大阪・広島・福岡・那覇)から出発する1人あたりの目安です(交通費・宿泊費・食事・体験の概算)。時期や予約のタイミングで大きく変わります。営業日、料金、道路や交通の状況は、出かける前に公式サイトで確認してください。国外は外務省の<a href="https://www.anzen.mofa.go.jp/" target="_blank" rel="noopener">海外安全ホームページ</a>もあわせて確認を。</p>
+<p id="note" class="wrap">「発見」はWikipediaからその場で探した場所です。閉館や通行止めの場所が混ざることがあります。費用は、各地域の中心都市(札幌・仙台・東京・名古屋・大阪・広島・福岡・那覇)から出発する1人あたりの目安です(交通費・宿泊費・食事・入園料・体験の概算)。時期や予約のタイミングで大きく変わります。営業日、料金、道路や交通の状況は、出かける前に公式サイトで確認してください。国外は外務省の<a href="https://www.anzen.mofa.go.jp/" target="_blank" rel="noopener">海外安全ホームページ</a>もあわせて確認を。</p>
 <details id="cred" class="wrap"><summary>写真の撮影者とライセンス</summary><p>写真はすべてWikimedia Commonsから。「発見」の写真は、各カードに撮影者名を載せています。説明文はWikipedia(CC BY-SA 4.0)の冒頭を短くしたものです。サイズと切り抜きを変えています。実際の景色は季節や工事などで変わります。</p><ul id="cl"></ul></details>
 </main>
-<div id="toast" role="status" hidden><span></span><button type="button">元に戻す</button></div>
-<script src="discover.js?v=2"></script>
+<script src="discover.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
-const AX={n:'自然・絶景',h:'歴史・文化',f:'グルメ',o:'温泉・癒し',c:'街・アート',a:'体験'};
+const AX={n:'自然・絶景',h:'歴史・文化',f:'グルメ',o:'温泉・癒し',c:'街・アート',a:'体験',p:'テーマパーク'};
 const Q=[
 ['どこから出発する?',[['北海道'],['東北'],['関東'],['中部・北陸'],['近畿'],['中国・四国'],['九州'],['沖縄']]],
 ['いつ行きたい?',[['春'],['夏'],['秋'],['冬'],['まだ決めていない']]],
 ['国内と国外、どっちに行きたい?',[['国内'],['国外'],['どちらも見たい']]],
-['旅先の朝、最初にしたいのは?',[['市場や食堂で朝ごはん',{f:3}],['早起きして朝日を見る',{n:3}],['ゆっくり朝風呂',{o:3}],['人が少ない街を散歩',{c:2,h:1}]]],
-['スマホの写真で多いのは?',[['空、海、山',{n:3}],['料理やスイーツ',{f:3}],['建物や街並み',{h:2,c:2}],['友だちや思い出',{a:2,q:-1}]]],
-['旅先で3時間空いた。どうする?',[['地元の路地で食べ歩き',{f:2,q:1}],['美術館や雑貨屋へ',{c:3}],['足湯やカフェでのんびり',{o:3}],['気になる体験に飛び込む',{a:3}]]],
-['つい見てしまう番組は?',[['歴史や城の話',{h:3}],['グルメ番組',{f:3}],['大自然の映像',{n:3}],['街歩きや建築、アート',{c:3}]]],
+['旅先の朝、最初にしたいのは?',[['市場や食堂で朝ごはん',{f:3}],['早起きして朝日を見る',{n:3}],['ゆっくり朝風呂',{o:3}],['人が少ない街を散歩',{c:2,h:1}],['遊園地の開園待ちに並ぶ',{p:3}]]],
+['スマホの写真で多いのは?',[['空、海、山',{n:3}],['料理やスイーツ',{f:3}],['建物や街並み',{h:2,c:2}],['友だちや思い出',{a:2,q:-1}],['ショーやキャラクター',{p:3}]]],
+['旅先で3時間空いた。どうする?',[['地元の路地で食べ歩き',{f:2,q:1}],['美術館や雑貨屋へ',{c:3}],['足湯やカフェでのんびり',{o:3}],['気になる体験に飛び込む',{a:3}],['絶叫マシンに乗る',{p:3,a:1}]]],
+['つい見てしまう番組は?',[['歴史や城の話',{h:3}],['グルメ番組',{f:3}],['大自然の映像',{n:3}],['街歩きや建築、アート',{c:3}],['映画やアニメ、ゲーム',{p:3}]]],
 ['海と山、どっちの気分?',[['海',{s:1,n:1}],['山',{s:-1,n:1}],['どちらかといえば街',{c:2}]]],
 ['人の多さはどれくらいがいい?',[['にぎやかなほうが楽しい',{q:-3}],['ほどほど',{}],['静かなほうが落ち着く',{q:3}]]],
-['「来てよかった」と思うのはどんなとき?',[['絶景に息をのんだとき',{n:3}],['疲れがすっかり取れたとき',{o:3}],['知らない歴史にふれたとき',{h:3}],['初めてのことに挑戦できたとき',{a:3}]]]
+['「来てよかった」と思うのはどんなとき?',[['絶景に息をのんだとき',{n:3}],['疲れがすっかり取れたとき',{o:3}],['知らない歴史にふれたとき',{h:3}],['初めてのことに挑戦できたとき',{a:3}],['夢の世界に入りこんだとき',{p:3}]]]
 ];
-const MAX={n:13,h:9,f:11,o:9,c:13,a:8};
+const MAX={n:13,h:9,f:11,o:9,c:13,a:9,p:12};
 const TYPES={
 n:[['絶景ハンター','広い空と大きな景色があれば満足。見たい一枚のためなら、早起きも遠回りも苦になりません。'],['星と森のひとりじめ派','人の少ない場所で景色とじっくり向き合いたい人。音のない時間がいちばんのごちそうです。']],
 h:[['城下町の案内役','歴史の話を聞くと、つい誰かに教えたくなる人。にぎわう名所ほど見どころを見つけます。'],['古道をゆく旅人','古い道、古い建物、古い物語。静かな場所で昔の人の暮らしを想像するのが好きな人です。']],
 f:[['市場の食いしんぼう','旅の予定は食事から決まる人。市場、屋台、行列の店、気になったら全部食べます。'],['路地裏の名店さがし','地図に星がついていない店ほど気になる人。土地の味を静かに味わうのが旅の目的です。']],
 o:[['湯めぐりの達人','湯けむりと浴衣とおまんじゅう。にぎやかな温泉街を歩くだけで元気になる人です。'],['ひなびた宿の常連客','何もしない予定を立てられる人。静かな宿と湯があれば、観光地は少なめで十分です。']],
 c:[['街歩きの目利き','建物、店、看板、人の流れ。街の空気そのものを楽しみ、歩数計がよく回る人です。'],['静かな美術館の住人','気に入った作品の前で長く立ち止まる人。余白のある場所を選ぶのが上手です。']],
-a:[['とりあえずやってみる隊長','迷ったらやる。みんなを巻きこんで、旅の思い出をいちばん多く作る人です。'],['ひそかな冒険家','静かな場所でこっそり本気を出す人。カヌーも登山道も、自分のペースで楽しみます。']]};
-// 名前|都道府県|地域|n h f o c a|静けさ(-3〜3)|海1 山-1|地元からの日帰り(千円,0=なし)|現地費(千円)|泊数|良い季節|避けたい季節|説明
+a:[['とりあえずやってみる隊長','迷ったらやる。みんなを巻きこんで、旅の思い出をいちばん多く作る人です。'],['ひそかな冒険家','静かな場所でこっそり本気を出す人。カヌーも登山道も、自分のペースで楽しみます。']],
+p:[['開園ダッシュの主役','朝いちばんに並んで、閉園まで遊びきる人。乗り物もショーも、まわりを巻きこんで全力で楽しみます。'],['物語の住人','作りこまれた世界に静かに浸る人。小道具や音楽の細かいところまで気づいて、何度でも通いたくなります。']]};
+// 名前|都道府県|地域|n h f o c a p(なければ0)|静けさ(-3〜3)|海1 山-1|地元からの日帰り(千円,0=なし)|現地費(千円)|泊数|良い季節|避けたい季節|説明
 // 地域: 0北海道 1東北 2関東 3中部 4近畿 5中四国 6九州 7沖縄 8海外 / 季節: 0春 1夏 2秋 3冬
 const S=`小樽運河と堺町通り|北海道|0|1 2 3 0 3 1|-2|1|7|18|1|13||石造りの倉庫が並ぶ運河沿いを歩き、寿司とガラス細工の店をはしごできます。
 支笏湖|北海道|0|3 0 1 2 0 2|2|-1|7|19|1|12||透明度の高い湖でカヌーに乗り、湖畔の温泉で温まれます。
@@ -237,7 +234,46 @@ const S=`小樽運河と堺町通り|北海道|0|1 2 3 0 3 1|-2|1|7|18|1|13||石
 ウユニ塩湖|ボリビア|8|3 0 0 0 0 3|3|-1|0|600|7|3||地平線まで白い塩の大地。雨季には空を映す鏡のようになります。
 マチュピチュ|ペルー|8|3 3 1 0 0 3|1|-1|0|580|7|1||急な山の上に残るインカの遺跡。鉄道とバスで登っていきます。
 フィンランドのラップランド|フィンランド|8|3 0 1 3 0 2|3|-1|0|420|5|3||オーロラを待つ夜とサウナ。冬の森の静けさを味わえます。
-ロンドン|イギリス|8|0 3 1 0 3 1|-2|0|0|410|5|01||タワーブリッジと無料で入れる大きな博物館、劇場の街です。`.split('\n').map((l,id)=>{const p=l.split('|'),v=p[3].split(' ').map(Number);return{id,name:p[0],pref:p[1],r:+p[2],v:{n:v[0],h:v[1],f:v[2],o:v[3],c:v[4],a:v[5]},q:+p[4],s:+p[5],day:+p[6],stay:+p[7],nt:+p[8],good:p[9],bad:p[10],text:p[11]}});
+ロンドン|イギリス|8|0 3 1 0 3 1|-2|0|0|410|5|01||タワーブリッジと無料で入れる大きな博物館、劇場の街です。
+白い恋人パーク|北海道|0|0 1 3 0 1 1 2|-1|0|3|18|1|3||お菓子づくりの工程を見学できる、洋館と庭のお菓子テーマパークです。
+旭山動物園|北海道|0|2 0 0 0 0 3 2|-1|-1|8|21|1|13||泳ぐ、飛ぶ、歩く。動物のいきいきした動きを間近に見られる動物園です。
+ルスツリゾート|北海道|0|2 0 1 1 0 3 3|-1|-1|10|29|1|13||夏は遊園地とプール、冬はスキー。森の中で一日じゅう遊べるリゾートです。
+ニセコ|北海道|0|3 0 2 2 0 3|0|-1|10|28|1|13||冬はパウダースノー、夏は川のラフティング。遊んだあとは温泉へ。
+八木山ベニーランド|宮城県|1|0 0 0 0 0 2 3|-2|0|6|21|1|02||仙台の街から近い、昔ながらの遊園地。となりは動物園です。
+スパリゾートハワイアンズ|福島県|1|0 0 1 3 0 2 3|-2|0|8|25|1|013||大きな温水プールとフラのショー、広い露天風呂。冬でも南国気分です。
+東京ディズニーリゾート|千葉県|2|0 0 1 0 2 2 3|-3|1|15|31|1|0123||ランドとシー、ふたつのパーク。朝から夜のショーまで夢の世界に浸れます。
+スタジオツアー東京(ハリー・ポッター)|東京都|2|0 1 1 0 3 1 3|-1|0|10|25|1|0123||映画のセットや衣装の中を歩ける施設。チケットは日時指定の事前購入です。
+サンリオピューロランド|東京都|2|0 0 2 0 2 1 3|-2|0|9|24|1|0123||ショーとパレード、かわいい食事。屋内なので雨の日も遊べます。
+よみうりランド|東京都|2|1 0 1 0 0 2 3|-2|0|8|23|1|03||ジェットコースターと夜のイルミネーション。季節の花やプールも楽しめます。
+浅草花やしき|東京都|2|0 2 2 0 1 1 3|-2|0|6|21|1|0123||下町の小さな遊園地。長く愛されるローラーコースターと浅草の食べ歩きを。
+富士急ハイランド|山梨県|2|2 0 1 1 0 3 3|-3|-1|13|28|1|02||絶叫マシンがずらり。富士山を真正面に見ながら落ちていきます。
+レゴランド・ジャパン|愛知県|3|0 0 0 0 2 3 3|-2|1|10|25|1|02||ブロックで作られた街並みと乗り物。小さな子どもと一緒に遊べます。
+ナガシマスパーランド|三重県|3|0 0 1 2 0 3 3|-3|1|10|25|1|012||巨大コースターと海水プール。となりに温泉とアウトレットもあります。
+ジブリパーク|愛知県|3|2 0 1 0 3 0 3|1|0|7|22|1|02||森の中に物語の建物が点在する公園。チケットは事前予約です。
+富士サファリパーク|静岡県|3|2 0 0 0 0 2 2|-1|-1|7|22|1|02||車やバスに乗ったまま、ライオンやクマのすぐそばを通れます。
+ユニバーサル・スタジオ・ジャパン|大阪府|4|0 0 1 0 2 3 3|-3|1|15|31|1|0123||映画やゲームの世界に飛び込むテーマパーク。人気エリアは入場確約の確認を。
+志摩スペイン村|三重県|4|1 0 1 1 2 2 3|0|1|13|29|1|02||南欧風の街並みと本格的なコースター。比較的ゆったり過ごせます。
+アドベンチャーワールド|和歌山県|4|2 0 0 1 0 3 3|-1|1|12|27|1|02||動物園と水族館と遊園地がひとつに。サファリとイルカのライブが人気です。
+ひらかたパーク|大阪府|4|0 0 1 0 0 2 3|-2|0|8|23|1|012||「ひらパー」の名で親しまれる遊園地。木製コースターが名物です。
+海遊館|大阪府|4|2 0 1 0 2 1 2|-2|1|5|20|1|0123||太平洋を再現した大水槽をジンベエザメが泳ぐ、大きな水族館です。
+ニューレオマワールド|香川県|5|0 0 1 2 1 2 3|-1|0|8|24|1|02||乗り物とアジア風の建物、夜の光の庭。温泉つきのホテルもあります。
+とべ動物園|愛媛県|5|2 0 0 0 0 1 2|1|0|4|19|1|02||動物との距離が近い、広くてゆったりした県立の動物園です。
+鳥取砂丘|鳥取県|5|3 0 1 0 1 3|0|1|7|20|1|02||大きな砂の丘でサンドボードやパラグライダーに挑戦できます。
+ハウステンボス|長崎県|6|1 0 1 1 3 2 3|-2|1|14|31|1|0123||オランダの街並みと花、夜は国内最大級のイルミネーションが広がります。
+ハーモニーランド|大分県|6|0 0 1 0 1 1 3|-1|0|8|23|1|02||サンリオのキャラクターに会える屋外パーク。別府温泉も近くです。
+グリーンランド|熊本県|6|0 0 0 1 0 3 3|-2|0|9|24|1|02||九州最大級の遊園地。種類のちがうコースターを次々に乗りくらべできます。
+ジャングリア沖縄|沖縄県|7|3 0 1 1 0 3 3|-2|-1|12|28|1|023||やんばるの森に2025年にできたテーマパーク。恐竜から逃げる車や気球が人気です。
+おきなわワールド|沖縄県|7|2 2 1 0 0 2 2|0|0|5|18|1|0123||長い鍾乳洞と琉球の村。エイサーのショーや工芸の体験もできます。
+ロッテワールド|韓国|8|0 0 2 0 2 2 3|-3|0|0|80|2|0123||ソウルの真ん中にある屋内型の遊園地。買い物や食べ歩きと合わせやすい場所です。
+エバーランド|韓国|8|1 0 1 0 0 3 3|-2|-1|0|80|2|02||韓国最大級のテーマパーク。急角度の木製コースターとサファリが名物です。
+香港ディズニーランド|香港|8|1 0 2 0 2 2 3|-2|1|0|122|2|023||山に囲まれたパーク。香港の夜景や飲茶とセットで回れます。
+ユニバーサル・スタジオ・シンガポール|シンガポール|8|0 0 2 0 2 3 3|-3|1|0|178|3|0123||セントーサ島のコンパクトなパーク。ビーチや水族館もすぐ近くです。
+ディズニーランド・パリ|フランス|8|0 1 1 0 3 2 3|-2|0|0|375|5|02||ピンク色のお城があるヨーロッパのディズニー。パリの街歩きも一緒に。
+ユニバーサル・スタジオ・ハリウッド|アメリカ|8|0 1 1 0 3 2 3|-3|0|0|368|5|023||本物の撮影所をめぐるツアーと映画の乗り物。映画好きの本場です。
+ウォルト・ディズニー・ワールド|アメリカ|8|1 0 1 0 2 3 3|-3|0|0|490|6|03||4つのテーマパークが集まる、フロリダの広大なディズニーリゾートです。
+スタジオツアーロンドン(ハリー・ポッター)|イギリス|8|0 2 1 0 3 1 3|-1|0|0|425|5|013||映画が実際に撮影されたスタジオ。大きなホグワーツ城の模型は必見です。
+チボリ公園|デンマーク|8|1 2 2 0 3 1 3|-1|0|0|418|5|13||1843年開園の遊園地。夜は庭園と建物に明かりが灯ります。
+クイーンズタウン|ニュージーランド|8|3 0 1 1 0 3|0|-1|0|430|6|13||湖と山に囲まれた冒険の街。バンジージャンプやジェットボートに挑戦できます。`.split('\n').map((l,id)=>{const p=l.split('|'),v=p[3].split(' ').map(Number);return{id,name:p[0],pref:p[1],r:+p[2],v:{n:v[0],h:v[1],f:v[2],o:v[3],c:v[4],a:v[5],p:v[6]||0},q:+p[4],s:+p[5],day:+p[6],stay:+p[7],nt:+p[8],good:p[9],bad:p[10],text:p[11]}});
 // 写真の出典: ファイル名|撮影者|ライセンス(番号はスポットの並び順)
 const C=["Otaru Hokkaido Japan.jpg|Chi ing|CC BY 2.0",
 "Lake Shikotsu Mt Eniwa-dake03n4272.jpg|663highland|CC BY 2.5",
@@ -345,27 +381,70 @@ const C=["Otaru Hokkaido Japan.jpg|Chi ing|CC BY 2.0",
 "Salar Uyuni au01.jpg|Anouchka Unel|Free Art License",
 "Machu Picchu, 2023 (012).jpg|Draceane|CC BY-SA 4.0",
 "Gentle but wide green aurora display over Tuikku, Kittilä, Lapland, Finland, 2023 September.jpg|Ximonic (Simo Räsänen)|CC BY-SA 4.0",
-"Tower Bridge at Dawn.jpg|Fuzzypiggy|CC BY-SA 3.0"].map(x=>x.split('|'));
+"Tower Bridge at Dawn.jpg|Fuzzypiggy|CC BY-SA 3.0",
+"Shiroi Koibito Park 20260703o.jpg|掬茶|CC BY-SA 4.0",
+"Asahiyama zoo entrance.jpg|欅|CC BY-SA 3.0",
+"Rusutsu Resort Monument.jpg|ブルーノ・プラス|CC BY 4.0",
+"Mt-nisekoannupuri-summer.jpg|Oga|パブリックドメイン",
+"Yagiyama BenyLand 2022.jpg|掬茶|CC BY-SA 4.0",
+"Spa Resort Hawaiians Water Park. A.JPG|さかおり|CC BY 3.0",
+"Tokyo Disneyland Cinderella Castle (53441923868).jpg|Dick Thomas Johnson|CC BY 2.0",
+"Warner Bros. Studio Tour Tokyo - The Making of Harry Potter - 53406765447.jpg|Jeremy Thompson|CC BY 2.0",
+"2024 Sanrio Puroland (1).jpg|Kakidai|CC BY-SA 4.0",
+"Yomiuriland-20100411.jpg|Rsa|CC BY-SA 3.0",
+"Asakusa Hanayashiki -01.jpg|Aimaimyi|CC BY-SA 3.0",
+"FujiQ Highland MainGate.JPG|Nayvik|CC BY-SA 3.0",
+"LEGOLAND JAPAN Entrance, Kinjofuto Minato Ward Nagoya 2022.jpg|Tomio344456|CC BY-SA 4.0",
+"Nagashima spa land skyview.jpg|Hideyuki KAMON|CC BY-SA 2.0",
+"Ghibli Park - GhibliPark285.jpg|lumoplank|CC0",
+"富士サファリパーク ライオン2 Fuji-safari-park-Lion2.jpg|しんのすけ|CC BY 2.1 JP",
+"Universal Studios Japan 2019,08.jpg|Rebirth10|CC0",
+"La Villa Española de Shima, Parque España - Plaza de Mayor.jpg|Yanajin33|CC BY-SA 3.0",
+"Adventure World, Shirahama, Wakayama - Apr 24, 2015.jpg|Hideto KOBAYASHI|CC BY 2.0",
+"Hirakata Park.jpg|山中紘治|CC BY-SA 3.0",
+"Kaiyukan Manta and Whale shark.JPG|SR EXR|CC0",
+"Reoma World 1.jpg|Wiki591801|CC BY-SA 3.0",
+"Tobe zoo とべ動物園.jpg|Jeremy Hall|CC BY 2.0",
+"Tottori-Sakyu Tottori Japan.JPG|Hashi photo|CC BY-SA 3.0",
+"Huis Ten Bosch - 01.jpg|JKT-c|CC BY 3.0",
+"Harmony Land 01.jpg|Panoraman|CC BY-SA 3.0",
+"Greenland Amusement Park, Arao (32703441654).jpg|Martin Lewison|CC BY-SA 2.0",
+"Junglia Okinawa seen from Mount Katsuu 202607.jpg|Kugel~commonswiki|CC BY-SA 4.0",
+"Gyokusendo Cave - panoramio.jpg|FoxyStranger Kawasaki|CC BY-SA 3.0",
+"Lotte World morning view 8.jpg|kallerna|CC BY-SA 4.0",
+"Korea-Yongin-Everland-15.jpg|Nagyman|CC BY-SA 2.0",
+"Hong Kong Disneyland Castle.jpg|Ashwin Kumar|CC BY-SA 2.0",
+"Universal Globe Singapore.jpg|chinnian|CC BY-SA 2.0",
+"Sleeping Beauty Castle illuminated in blue at night, Disneyland Paris, November 2026.jpg|HerveParcs|CC BY-SA 4.0",
+"Rolled out red carpet at Universal Studios Hollywood.JPG|BrokenSphere|CC BY-SA 3.0",
+"Walt Disney World Cinderella Castle in 2021.jpg|Kaleeb18|CC BY-SA 4.0",
+"Hogwarts model studio tour.jpg|Karen Roe|CC BY 2.0",
+"Evening at Tivoli (35067093806).jpg|Susanne Nilsson|CC BY-SA 2.0",
+"The Remarkables from Queenstown, New Zealand 04.jpg|Σ64|CC BY 4.0"].map(x=>x.split('|'));
 const pic=i=>`img/${String(i).padStart(3,'0')}.jpg`;
 // 地域間の往復交通費の目安(千円)
 const M=[[6,30,36,42,42,50,55,65],[30,6,20,32,40,48,50,60],[36,20,6,16,28,36,38,42],[42,32,16,6,14,26,36,44],[42,40,28,14,6,14,26,36],[50,48,36,26,14,6,16,44],[55,50,38,36,26,16,6,32],[65,60,42,44,36,44,32,6]];
 const OUT=[20,15,0,3,0,10,3,10];
-const TD=[['1万円まで','日帰りで気軽に',0,10],['3万円まで','近場でゆっくり1泊',10,30],['7万円まで','少し遠くへ',30,70],['7万円から','とっておきの旅',70,1e9]];
+const TD=[['1万円まで','日帰りで気軽に',0,10],['3万円まで','近場で1泊、または一日たっぷり',10,30],['7万円まで','少し遠くへ',30,70],['7万円から','とっておきの旅',70,1e9]];
 const TO=[['10万円まで','飛行機ですぐの街へ',0,100],['20万円まで','アジアの街とリゾート',100,200],['40万円まで','一度は歩きたい街',200,400],['40万円から','とっておきの旅',400,1e9]];
 
 function score(ans){
- const u={n:0,h:0,f:0,o:0,c:0,a:0,q:0,s:0};
+ const u={n:0,h:0,f:0,o:0,c:0,a:0,p:0,q:0,s:0};
  ans.forEach((k,i)=>{const w=Q[i][1][k][1]||{};for(const x in w)u[x]+=w[x]});
  const p={};for(const x in AX)p[x]=u[x]/MAX[x];
  const key=Object.keys(AX).sort((a,b)=>p[b]-p[a])[0];
  return{u,p,key,quiet:u.q>0?1:0}
 }
-function pick(ans,seen=[]){
+// g=0:おまかせ 1:旅先 2:テーマパーク・遊び / pg=予算ごとの「ほかの場所を探す」を押した回数
+const fun=s=>s.v.p>0||s.v.a>1;
+// 遠くからでも出かけたい大きなパーク
+const BIG=/東京ディズニー|スタジオツアー|ユニバーサル|ハウステンボス|富士急|ジャングリア|アドベンチャー|ナガシマ|ジブリ|ハワイアンズ/,STAR=/東京ディズニー|スタジオツアー東京|ユニバーサル・スタジオ・ジャパン/;
+function pick(ans,g=0,pg=[0,0,0,0]){
  const R=score(ans),{u,p}=R,home=ans[0],se=ans[1],ul=Math.hypot(...Object.values(p))||1;
  const area=ans[2],T=area===1?TO:TD;R.T=T;
- const all=S.filter(s=>!seen.includes(s.id)&&(area===2||(s.r===8)===(area===1))).map(s=>{
+ const all=S.filter(s=>(g===0||(g===2?fun(s):!s.v.p))&&(area===2||(s.r===8)===(area===1))).map(s=>{
   let d=0,l=0;for(const x in AX){d+=p[x]*s.v[x];l+=s.v[x]**2}
-  let m=d/ul/Math.sqrt(l)+.05*(u.q/4)*(s.q/3)+.08*u.s*s.s;
+  let m=d/ul/Math.sqrt(l)+.05*(u.q/4)*(s.q/3)+.08*u.s*s.s+(g===2?s.v.p?.2*s.v.p:s.v.a>2?0:-.4:0)+(s.v.p&&s.r!==home&&s.r<8?BIG.test(s.name)?.12:-.3:0)+(STAR.test(s.name)?.12:0);
   if(se<4){if(s.good.includes(se))m+=.06;if(s.bad.includes(se))m-=9}
   const base=s.r===8?s.stay+OUT[home]:s.stay+M[home][s.r];
   const plans=[];if(s.r===home&&s.day)plans.push([s.day,0]);plans.push([base,s.nt]);
@@ -374,9 +453,14 @@ function pick(ans,seen=[]){
   if(se<4&&s.good.includes(se))why.push(Q[1][1][se][0]+'の旅におすすめ');
   return{s,m,plans,why}}).filter(o=>o.m>-5).sort((a,b)=>b.m-a.m);
  const used=new Set(),fit=(o,t)=>o.plans.find(c=>c[0]>t[2]&&c[0]<=t[3]);
- // i番目の予算に合う次の候補。shownは画面に出ている場所
- R.next=(i,shown,abroad)=>{for(const o of all){if(shown.has(o.s.id))continue;const pl=fit(o,T[i]);if(!pl||(area===2&&o.s.r===8&&abroad>1))continue;return{...o,cost:pl[0],nt:pl[1]}}};
- R.tiers=T.map((t,i)=>{const out=[];for(let k=0;k<3;k++){const o=R.next(i,used,out.filter(x=>x.s.r===8).length);if(!o)break;used.add(o.s.id);out.push(o)}return out});
+ // 「ほかの場所を探す」のたびに、その予算の候補を順に送る
+ R.n=g===2?2:1;
+ // 候補を1か所ずつ順番に予算へ分ける(同じ場所が2つの予算に出ないように)
+ const L=T.map(()=>[]);
+ for(let go=true;go;){go=false;T.forEach((t,i)=>{const o=all.find(o=>!used.has(o.s.id)&&fit(o,t));if(o){go=true;used.add(o.s.id);const c=fit(o,t);L[i].push({...o,cost:c[0],nt:c[1]})}})}
+ R.tiers=L.map((l,i)=>{const k=l.length?pg[i]*R.n%l.length:0,out=[];let ab=0;
+  for(const o of[...l.slice(k),...l.slice(0,k)]){if(out.length>2)break;if(area===2&&o.s.r===8&&++ab>2)continue;out.push(o)}
+  return out});
  return R
 }
 const yen=k=>k<10?`約${k},000円`:`約${Math.round(k)/10}万円`;
@@ -399,13 +483,10 @@ function scene(i){
  $('dots').innerHTML=Q.map((_,k)=>`<i class="${k<i?'on':''}"></i>`).join('')}
 
 // 画面
-let st={a:[],i:0,done:false,shared:false,v:[]},R=null,blob=null;
-const b36=v=>v.map(x=>x.toString(36).padStart(2,'0')).join('');
-const code=(a,v=[],w='')=>'s'+a.join('')+(v.length?'-'+b36(v):'')+(w?'_'+w:'');
-const parse=h=>{const m=/^#s(\d{10})(?:-((?:[0-9a-z]{2})+))?(?:_((?:[0-3][0-9a-z]{7}){1,12}))?$/.exec(h);if(!m)return null;const a=[...m[1]].map(Number);return a.every((k,i)=>Q[i][1][k])?{a,v:(m[2]?.match(/../g)||[]).map(x=>parseInt(x,36)).filter(x=>S[x]),w:(m[3]?.match(/.{8}/g)||[]).map(x=>({i:+x[0],hub:parseInt(x.slice(1,3),36),id:parseInt(x.slice(3),36)}))}:null};
-const seenDb=v=>{try{if(v)localStorage.setItem('tabi-seen',JSON.stringify(v));const x=JSON.parse(localStorage.getItem('tabi-seen'));return Array.isArray(x)?x.filter(i=>S[i]):[]}catch{return v||[]}};
-// 「発見」で行ったことがある場所 [{id,name}]
-const seenW=v=>{try{if(v)localStorage.setItem('tabi-seen-w',JSON.stringify(v));const x=JSON.parse(localStorage.getItem('tabi-seen-w'));return Array.isArray(x)?x.filter(o=>o&&o.id&&o.name):[]}catch{return v||[]}};
+let st={a:[],i:0,done:false,shared:false,g:0,pg:[0,0,0,0]},R=null,blob=null;
+// リンク: s+回答10桁 [t旅先|p遊び] [x+予算ごとのページ4桁] [_発見の場所]。-のあとは古いリンクの「行ったことがある」で、読みとばす
+const code=(a,w='')=>'s'+a.join('')+['','t','p'][st.g]+(st.pg.some(x=>x)?'x'+st.pg.map(x=>x.toString(36)).join(''):'')+(w?'_'+w:'');
+const parse=h=>{const m=/^#s(\d{10})([tp])?(?:x([0-9a-z]{4}))?(?:-(?:[0-9a-z]{2})+)?(?:_((?:[0-3][0-9a-z]{7}){1,12}))?$/.exec(h);if(!m)return null;const a=[...m[1]].map(Number);return a.every((k,i)=>Q[i][1][k])?{a,g:m[2]?m[2]==='t'?1:2:0,pg:[...(m[3]||'0000')].map(x=>parseInt(x,36)),w:(m[4]?.match(/.{8}/g)||[]).map(x=>({i:+x[0],hub:parseInt(x.slice(1,3),36),id:parseInt(x.slice(3),36)}))}:null};
 const mine=v=>{try{if(v!==undefined)localStorage.setItem('tabi-mine',v);return localStorage.getItem('tabi-mine')}catch{return null}};
 function render(focus){
  $('quiz').hidden=$('win').hidden=$('dots').hidden=st.done;$('res').hidden=!st.done;
@@ -416,30 +497,31 @@ function render(focus){
  $('back').style.visibility=st.i?'visible':'hidden';scene(st.i);if(focus)$('q').focus({preventScroll:true})}
 function base(){return location.href.split('#')[0]}
 const packW=()=>D.flatMap((d,i)=>d.show.map(o=>i+o.s.hub.toString(36).padStart(2,'0')+o.s.w.toString(36).padStart(5,'0'))).join('');
-const saveHash=()=>{if(!st.shared){const c=code(st.a,st.v,packW());mine(c);history.replaceState(null,'','#'+c)}};
+const saveHash=()=>{if(!st.shared){const c=code(st.a,packW());mine(c);history.replaceState(null,'','#'+c)}};
 // ネットで見つけた「発見」。予算の段ごとに、出している2か所(show)と控え(queue)を持つ
 let D=[],job=0;const known=new Set;
 const blank=()=>[0,1,2,3].map(()=>({state:'load',show:[],queue:[]}));
+const need=()=>3-R.n;
 function opts(){
- const u=R.p,axes=Object.keys(AX).filter(x=>u[x]>.1).sort((x,y)=>u[y]-u[x]);
- return{home:st.a[0],season:st.a[1],area:st.a[2],axes,quiet:R.quiet,T:R.T,OUT,skip:new Set([...known,...seenW().map(o=>o.id),...seenW().map(o=>o.name),...S.map(s=>s.name)])}}
+ const u=R.p,axes=st.g===2?['p','a','p']:Object.keys(AX).filter(x=>u[x]>.1&&!(st.g&&x==='p')).sort((x,y)=>u[y]-u[x]);
+ return{fun:st.g,need:need(),home:st.a[0],season:st.a[1],area:st.a[2],axes,quiet:R.quiet,T:R.T,OUT,skip:new Set([...known,...S.map(s=>s.name),'東京ディズニーランド','東京ディズニーシー','旭川市旭山動物園','愛媛県立とべ動物園','ウォルト・ディズニー・ワールド・リゾート'])}}
 async function fill(i,me){
  const d=D[i];
- if(d.show.length+d.queue.length<2){d.state='load';paint();
+ if(d.show.length+d.queue.length<need()){d.state='load';paint();
   try{const got=await Discover.find(i,opts());if(me!==job)return;
    for(const o of got)if(!known.has(o.s.id)){known.add(o.s.id);d.queue.push(o)}}catch{if(me!==job)return;d.bad=true}}
- while(d.show.length<2&&d.queue.length)d.show.push(d.queue.shift());
+ while(d.show.length<need()&&d.queue.length)d.show.push(d.queue.shift());
  d.state=d.show.length?'ok':'ng';if(d.show.length)d.bad=false;saveHash();paint()}
 async function discover(saved=[]){
  const me=++job;D=blank();known.clear();paint();
  if(saved.length){try{const got=await Discover.load(saved,{home:st.a[0],OUT});if(me!==job)return;
-   for(const o of got){D[o.i].show.push(o);known.add(o.s.id)}}catch{if(me!==job)return}}
+   for(const o of got){if(D[o.i].show.length<need())D[o.i].show.push(o);known.add(o.s.id)}}catch{if(me!==job)return}}
  if(st.shared){D.forEach(d=>d.state=d.show.length?'ok':'ng');return paint()}
  for(const i of[0,1,2,3])fill(i,me)}
-// 画面に出す場所。定番1か所+発見2か所。見つからない分は定番でうめる
-const view=i=>{const c=R.tiers[i],d=D[i]||{show:[],state:'load'},n=d.show.length;return d.state==='load'?[...c.slice(0,1),...d.show]:[...c.slice(0,1),...d.show,...c.slice(1,3-n)]};
+// 画面に出す場所。定番1か所+発見2か所(テーマパーク・遊びは定番2+発見1)。見つからない分は定番でうめる
+const view=i=>{const c=R.tiers[i],d=D[i]||{show:[],state:'load'},n=d.show.length;return d.state==='load'?[...c.slice(0,R.n),...d.show]:[...c.slice(0,R.n),...d.show,...c.slice(R.n,3-n)]};
 function result(focus){
- R=pick(st.a,st.v);const t=TYPES[R.key][R.quiet];
+ R=pick(st.a,st.g,st.pg);const t=TYPES[R.key][R.quiet];
  $('from').hidden=$('own').hidden=!st.shared;$('x').className=st.shared?'btn':'btn main';
  document.querySelector('#ticket .k').textContent=st.shared?'この人の旅タイプは':'あなたの旅タイプは';
  $('type').textContent=t[0];$('desc').textContent=t[1];
@@ -448,37 +530,24 @@ function result(focus){
  if(focus){scrollTo(0,0);$('type').focus({preventScroll:true})}}
 function paint(){
  const t=TYPES[R.key][R.quiet],T=R.T;
- $('area').hidden=st.shared;for(const b of $('seg').children)b.setAttribute('aria-pressed',+b.dataset.a===st.a[2]);
- const card=o=>{const s=o.s,w=!!s.w;return`<article class="spot"><div class="pw"><img src="${w?esc(s.img):pic(s.id)}" alt="${esc(s.name)}の写真" loading="lazy" width="720" height="480"><span class="tag${w?' d':''}">${w?'発見':'定番'}</span></div><div class="b"><h3>${esc(s.name)}${s.name===s.pref?'':`<small>${esc(s.pref)}</small>`}</h3><p class="c">${stay(o.nt)} ${yen(o.cost)}</p><p>${esc(s.text)}</p>${w?`<p class="w">${o.ax?`合うところ: ${AX[o.ax]}`:''}</p><p class="cr">写真: <a href="${esc(s.creditUrl)}" target="_blank" rel="noopener">${esc(s.credit)}</a> / 説明: <a href="https://ja.wikipedia.org/?curid=${s.w}" target="_blank" rel="noopener">Wikipedia</a></p>`:o.why.length?`<p class="w">合うところ: ${o.why.join('、')}</p>`:''}<div class="f">${st.shared?'':`<button type="button" data-seen="${esc(s.id)}">行ったことがある</button>`}<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+' '+(w?s.pref.replace('周辺',''):s.pref))}" target="_blank" rel="noopener">地図で見る</a></div></div></article>`};
- $('tiers').innerHTML=R.tiers.map((_,i)=>{const g=view(i),d=D[i]||{state:'load',show:[]};return`<section class="tier"><div class="wrap"><h2>${T[i][0]}</h2><p class="lead">${T[i][1]}</p><div class="row">${g.map(card).join('')}${d.state==='load'?'<div class="wait">ネットで探しています</div>'.repeat(Math.max(0,2-d.show.length)):g.length?'':'<p class="none">この予算で紹介できる場所が見つかりませんでした。</p>'}</div>${d.state!=='load'&&d.bad?'<p class="ng">いまはネットから探せないので、定番の場所を出しています。</p>':''}${st.shared||d.state==='load'?'':`<button type="button" class="more" data-more="${i}">ほかの場所を探す</button>`}</div></section>`}).join('');
- const sw=st.shared?[]:seenW();
- $('seen').hidden=st.shared||!(st.v.length+sw.length);$('chips').innerHTML=st.v.map(i=>`<button type="button" data-back="${i}">${S[i].name}を戻す</button>`).join('')+sw.map(o=>`<button type="button" data-back="${esc(o.id)}">${esc(o.name)}を戻す</button>`).join('');
+ $('area').hidden=st.shared;for(const b of $('seg').children)b.setAttribute('aria-pressed',+b.dataset.a===st.a[2]);for(const b of $('gen').children)b.setAttribute('aria-pressed',+b.dataset.g===st.g);
+ const card=o=>{const s=o.s,w=!!s.w;return`<article class="spot"><div class="pw"><img src="${w?esc(s.img):pic(s.id)}" alt="${esc(s.name)}の写真" loading="lazy" width="720" height="480"><span class="tag${w?' d':''}">${w?'発見':'定番'}</span></div><div class="b"><h3>${esc(s.name)}${s.name===s.pref?'':`<small>${esc(s.pref)}</small>`}</h3><p class="c">${stay(o.nt)} ${yen(o.cost)}</p><p>${esc(s.text)}</p>${w?`<p class="w">${o.ax?`合うところ: ${AX[o.ax]}`:''}</p><p class="cr">写真: <a href="${esc(s.creditUrl)}" target="_blank" rel="noopener">${esc(s.credit)}</a> / 説明: <a href="https://ja.wikipedia.org/?curid=${s.w}" target="_blank" rel="noopener">Wikipedia</a></p>`:o.why.length?`<p class="w">合うところ: ${o.why.join('、')}</p>`:''}<div class="f"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+' '+(w?s.pref.replace('周辺',''):s.pref))}" target="_blank" rel="noopener">地図で見る</a></div></div></article>`};
+ $('tiers').innerHTML=R.tiers.map((_,i)=>{const g=view(i),d=D[i]||{state:'load',show:[]};return`<section class="tier"><div class="wrap"><h2>${T[i][0]}</h2><p class="lead">${T[i][1]}</p><div class="row">${g.map(card).join('')}${d.state==='load'?'<div class="wait">ネットで探しています</div>'.repeat(Math.max(0,need()-d.show.length)):g.length?'':'<p class="none">この予算で紹介できる場所が見つかりませんでした。</p>'}</div>${d.state!=='load'&&d.bad?'<p class="ng">いまはネットから探せないので、定番の場所を出しています。</p>':''}${st.shared||d.state==='load'?'':`<button type="button" class="more" data-more="${i}">ほかの場所を探す</button>`}</div></section>`}).join('');
  const G=R.tiers.map((_,i)=>view(i));
- const url=base()+'#'+code(st.a,st.v,packW()),txt=`${st.shared?'この人':'わたし'}の旅タイプは「${t[0]}」\n\n${G.map((g,i)=>g.length?`${T[i][0]}: ${g.slice(0,2).map(o=>o.s.name).join('、')}`:'').filter(Boolean).join('\n')}\n\n#旅さき診断`;
+ const url=base()+'#'+code(st.a,packW()),txt=`${st.shared?'この人':'わたし'}の旅タイプは「${t[0]}」\n\n${G.map((g,i)=>g.length?`${T[i][0]}: ${g.slice(0,2).map(o=>o.s.name).join('、')}`:'').filter(Boolean).join('\n')}\n\n#旅さき診断`;
  $('x').href='https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(url);
  $('ln').href='https://line.me/R/share?text='+encodeURIComponent(txt+'\n'+url);
  $('cp').onclick=()=>copy(txt+'\n'+url);
  $('ws').hidden=!(navigator.share);$('ws').onclick=()=>navigator.share({text:txt,url}).catch(()=>{});
  $('msg').textContent='';draw(t)}
-let tt;
-function toast(s,undo){$('toast').firstElementChild.textContent=s;$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo()};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
-const showNew=o=>{const el=o&&document.querySelector(`[data-seen="${o.s.id}"]`);if(el){el.focus({preventScroll:true});el.closest('.spot').scrollIntoView({block:'center'})}};
 $('tiers').onclick=async e=>{
- const m=e.target.closest('[data-more]');
- if(m){const i=+m.dataset.more,d=D[i];d.show=[];await fill(i,job);showNew(view(i).find(o=>o.s.w));return}
- const b=e.target.closest('[data-seen]');if(!b)return;const id=b.dataset.seen;
- if(id[0]==='w'){
-  const i=D.findIndex(d=>d.show.some(o=>o.s.id===id)),d=D[i],k=d.show.findIndex(o=>o.s.id===id),old=d.show[k];
-  seenW([...seenW().filter(o=>o.id!==id),{id,name:old.s.name}]);d.show.splice(k,1);
-  const undo=()=>{seenW(seenW().filter(o=>o.id!==id));if(d===D[i]){d.show=[old,...d.show.filter(o=>o!==old)].slice(0,2);d.state='ok'}saveHash();paint()};
-  const before=new Set(d.show);await fill(i,job);const n=d.show.find(o=>!before.has(o));showNew(n);
-  return toast(n?`${old.s.name}の代わりに、${n.s.name}を出しました`:`${old.s.name}を外しました`,undo)}
- const x=+id,i=R.tiers.findIndex(g=>g.some(o=>o.s.id===x)),was=new Set(view(i).map(o=>o.s.id));
- const go=()=>{seenDb(st.v);R=pick(st.a,st.v);saveHash();paint()};
- st.v=[...st.v,x];go();const n=view(i).find(o=>!was.has(o.s.id));showNew(n);
- toast(n?`${S[x].name}の代わりに、${n.s.name}を出しました`:`${S[x].name}を外しました`,()=>{st.v=st.v.filter(y=>y!==x);go()})};
-$('chips').onclick=e=>{const b=e.target.closest('[data-back]');if(!b)return;const id=b.dataset.back;if(id[0]==='w')seenW(seenW().filter(o=>o.id!==id));else{st.v=st.v.filter(x=>x!==+id);seenDb(st.v);R=pick(st.a,st.v)}saveHash();paint()};
-$('seg').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;st.a[2]=+b.dataset.a;if(st.shared)return;R=pick(st.a,st.v);saveHash();discover()};
+ const m=e.target.closest('[data-more]');if(!m)return;const i=+m.dataset.more,d=D[i];
+ st.pg[i]=(st.pg[i]+1)%36;R=pick(st.a,st.g,st.pg);d.show=[];paint();
+ const top=()=>document.querySelectorAll('.tier')[i];top().scrollIntoView({block:'start'});await fill(i,job);
+ document.querySelector(`[data-more="${i}"]`)?.focus({preventScroll:true})};
+const again=()=>{st.pg=[0,0,0,0];R=pick(st.a,st.g,st.pg);saveHash();discover()};
+$('seg').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||st.shared)return;st.a[2]=+b.dataset.a;again()};
+$('gen').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||st.shared)return;st.g=+b.dataset.g;again()};
 $('cl').innerHTML=C.map((c,i)=>`<li>${S[i].name}: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[0].replace(/ /g,'_'))}" target="_blank" rel="noopener">${c[1].replace(/&/g,'&amp;')}</a>、${c[2]}</li>`).join('');
 async function copy(s){try{await navigator.clipboard.writeText(s);$('msg').textContent='コピーしました'}
  catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();$('msg').textContent=ok?'コピーしました':'コピーできませんでした。Xのボタンから共有してください'}}
@@ -514,11 +583,11 @@ $('dl').onclick=async()=>{if(!blob)return;
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tabisaki-shindan.jpg';a.click()};
 
 $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.a[st.i]=+b.dataset.k;
- if(st.i<9)st.i++;else{st.done=true;st.shared=false;st.v=seenDb();D=blank();saveHash()}render(true)};
+ if(st.i<9)st.i++;else{st.done=true;st.shared=false;st.pg=[0,0,0,0];D=blank();saveHash()}render(true)};
 $('back').onclick=()=>{if(st.i)st.i--;render(true)};
-const restart=()=>{st={a:[],i:0,done:false,shared:false,v:seenDb()};$('toast').hidden=true;job++;D=[];history.replaceState(null,'',location.pathname);render();scrollTo(0,0);$('q').focus({preventScroll:true})};
+const restart=()=>{st={a:[],i:0,done:false,shared:false,g:0,pg:[0,0,0,0]};job++;D=[];history.replaceState(null,'',location.pathname);render();scrollTo(0,0);$('q').focus({preventScroll:true})};
 $('own').onclick=$('again').onclick=restart;
-const route=()=>{const p=parse(location.hash);if(p){const c=location.hash.slice(1);if(st.done&&c===code(st.a,st.v,packW()))return;const own=mine()===c;st={a:p.a,i:9,done:true,shared:!own,v:p.v,w:p.w};render()}else if(st.done){job++;st={a:[],i:0,done:false,shared:false,v:seenDb()};render()}};
+const route=()=>{const p=parse(location.hash);if(p){const c=location.hash.slice(1);if(st.done&&c===code(st.a,packW()))return;const own=mine()===c;st={a:p.a,i:9,done:true,shared:!own,g:p.g,pg:p.pg,w:p.w};render()}else if(st.done){job++;st={a:[],i:0,done:false,shared:false,g:0,pg:[0,0,0,0]};render()}};
 addEventListener('hashchange',route);
 render();route();
 }

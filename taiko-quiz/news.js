@@ -2,6 +2,16 @@
 // en: トップページを英語で見たときに出す文（無ければ日本語の t を出す）
 window.QUIZ_NEWS=[
  {
+  "d": "2026/12/24",
+  "t": "1曲を追加しました: 爆裂愛してる",
+  "en": "Added 1 song: 爆裂愛してる"
+ },
+ {
+  "d": "2026/12/24",
+  "t": "1譜面を追加しました: フライングゲット(裏譜面)",
+  "en": "Added 1 chart: フライングゲット(裏譜面)"
+ },
+ {
   "d": "2026/12/17",
   "t": "2曲を追加しました: Dimensional Restoration、KAИNABI",
   "en": "Added 2 songs: Dimensional Restoration, KAИNABI"

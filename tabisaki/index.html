@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>旅さき診断</title>
-<meta name="description" content="10個の質問に答えると、あなたに合いそうな観光地やテーマパークを写真つきで予算別に紹介します。定番のほか、ネットからも探します。">
+<meta name="description" content="回答に合わせて変わる10個の質問に答えると、あなたに合いそうな観光地やテーマパークを写真つきで予算別に紹介します。定番のほか、ネットからも探します。">
 <link rel="canonical" href="https://0021ohfuchi.github.io/tabisaki/">
 <meta name="theme-color" content="#a6e3fa">
 <meta property="og:type" content="website">
@@ -117,6 +117,42 @@ const Q=[
 ['人の多さはどれくらいがいい?',[['にぎやかなほうが楽しい',{q:-3}],['ほどほど',{}],['静かなほうが落ち着く',{q:3}]]],
 ['「来てよかった」と思うのはどんなとき?',[['絶景に息をのんだとき',{n:3}],['疲れがすっかり取れたとき',{o:3}],['知らない歴史にふれたとき',{h:3}],['初めてのことに挑戦できたとき',{a:3}],['夢の世界に入りこんだとき',{p:3}]]]
 ];
+// 上のQは、質問が固定だったころのもの。いまは1〜3問目と、7・10問目の一部だけに使う
+// 4・5問目: 7つの好みから1つずつ選ぶ
+const WIDE=[
+['旅先の朝、最初にしたいのは?',[['市場や食堂で朝ごはん',{f:3}],['早起きして朝日を見る',{n:3}],['ゆっくり朝風呂',{o:3}],['知らない街を散歩',{c:3}],['人の少ないお寺や城へ',{h:3}],['外の遊びに出発',{a:3}],['遊園地の開園待ちに並ぶ',{p:3}]]],
+['つい見てしまう動画は?',[['大自然の映像',{n:3}],['グルメや食べ歩き',{f:3}],['歴史や城の話',{h:3}],['温泉や宿の紹介',{o:3}],['街歩きや建築、アート',{c:3}],['スポーツや冒険',{a:3}],['映画やアニメ、ゲーム',{p:3}]]]];
+// 6問目からは、それまでの答えで変わる(下のask)
+// 6問目: いちばん強い好みを深掘り
+const DEEP={
+n:['どんな景色にいちばん惹かれる?',[['どこまでも青い海',{n:3,s:1}],['山や渓谷、滝',{n:3,s:-1}],['満天の星や朝焼け',{n:3,q:1}],['歩いた先で待っている絶景',{n:2,a:2}]]],
+h:['歴史の旅で行きたいのは?',[['お城と城下町',{h:3,c:1}],['神社やお寺',{h:3,q:1}],['昔のままの町並み',{h:3,f:1}],['世界遺産や遺跡',{h:3,n:1}]]],
+f:['食べるなら、どれが楽しみ?',[['市場の海鮮',{f:3,s:1}],['屋台や食べ歩き',{f:3,q:-1}],['ご当地スイーツとカフェ',{f:2,c:2}],['宿のごちそう',{f:2,o:2}]]],
+o:['のんびりするなら、どこがいい?',[['温泉街で湯めぐり',{o:3}],['海が見えるお風呂',{o:3,n:1,s:1}],['山あいの静かな宿',{o:3,q:1,s:-1}],['大きなスパやプール',{o:2,p:2}]]],
+c:['街で寄りたいのは?',[['美術館や博物館',{c:3,q:1}],['雑貨屋とカフェ',{c:2,f:2}],['古い洋館や路地',{c:2,h:2}],['夜景の見える場所',{c:3,q:-1}]]],
+a:['挑戦してみたいのは?',[['海や川の遊び',{a:3,n:1,s:1}],['山歩きやトレッキング',{a:3,n:1,s:-1}],['焼きものやものづくり',{a:2,c:2}],['空を飛ぶ、絶叫系',{a:3,p:2}]]],
+p:['パークでいちばん楽しみなのは?',[['絶叫マシン',{p:3,a:2}],['ショーやパレード',{p:3,q:-1}],['映画や物語の世界',{p:3,c:2}],['動物とのふれあい',{p:2,n:2}]]]};
+// 7問目: 好みのとなりにあるものを聞く
+const NEXT={
+h:['お城やお寺に着いた。まず何をする?',[['説明をじっくり読む',{h:3}],['景色と一緒に写真を撮る',{n:2,h:1}],['門前の店で食べ歩き',{f:2,h:1}],['着物や座禅を体験する',{a:2,h:1}]]],
+f:['おなかがいっぱい。次はどうする?',[['温泉でひと休み',{o:3}],['街をぶらぶら歩く',{c:3}],['景色のいい場所へ',{n:3}],['まだ別腹がある',{f:3}]]],
+c:['街歩きの途中で雨。どうする?',[['美術館で雨宿り',{c:3}],['喫茶店で名物を頼む',{f:2,c:1}],['日帰り温泉へ',{o:3}],['屋内の遊べる施設へ',{p:3}]]],
+p:['パークで遊んだ次の日は?',[['もう1日パークで遊ぶ',{p:3}],['近くの温泉で休む',{o:3}],['その土地のごはんを食べる',{f:3}],['街や名所を見て回る',{c:2,h:1}]]]};
+// 8問目: 2問目で選んだ季節の楽しみ
+const SEASON=[
+['春の旅で楽しみなのは?',[['桜や花畑',{n:3}],['古い町のお祭り',{h:3}],['旬の魚や山菜',{f:3}],['外で体を動かす遊び',{a:3}],['春のパレードやイベント',{p:3}]]],
+['夏の旅で楽しみなのは?',[['海や川で泳ぐ',{a:2,n:1,s:1}],['涼しい高原',{n:2,o:1,s:-1}],['屋台と花火',{f:2,q:-1}],['涼しい美術館や街歩き',{c:3}],['夜まで遊園地',{p:3}]]],
+['秋の旅で楽しみなのは?',[['紅葉',{n:3,s:-1}],['きのこや果物、新米',{f:3}],['静かな寺や古い町',{h:3}],['芸術の秋を味わう',{c:3}],['ハロウィーンのパーク',{p:3}]]],
+['冬の旅で楽しみなのは?',[['雪を見ながら温泉',{o:3}],['雪遊びやスキー',{a:2,n:1,s:-1}],['カニや鍋',{f:3}],['街のイルミネーション',{c:2,p:2}],['冬の澄んだ景色',{n:3}]]],
+['旅の予定は、何から決める?',[['見たい景色',{n:3}],['食べたいもの',{f:3}],['泊まりたい宿',{o:3}],['行きたい街や名所',{c:2,h:2}],['やってみたい遊び',{a:2,p:2}]]]];
+// 9問目: ここまでで強い4つの好みから選ぶ
+const LAST={n:'もう一度、いちばんの景色へ',h:'気になっていた史跡へ',f:'最後にもう一食',o:'もう一度お湯につかる',c:'知らない通りを歩く',a:'やり残した体験をする',p:'閉園まで遊びきる'};
+// 10問目: にぎやかさの好み
+const CROWD={
+n:['絶景スポットが人でいっぱい。どうする?',['にぎわいも旅の楽しみ','少し待って写真を撮る','人のいない場所を探す']],
+h:['有名なお寺に長い列。どうする?',['みんなと一緒に並ぶ','時間をずらしてまた来る','静かな別のお寺へ']],
+f:['人気の店に長い行列。どうする?',['並ぶ時間も楽しい','時間をずらしてまた来る','静かな店を探す']],
+p:['人気の乗り物が90分待ち。どうする?',['しゃべりながら並ぶ','すいている乗り物から回る','すいている平日に出直す']]};
 const MAX={n:13,h:9,f:11,o:9,c:13,a:9,p:12};
 const TYPES={
 n:[['絶景ハンター','広い空と大きな景色があれば満足。見たい一枚のためなら、早起きも遠回りも苦になりません。'],['星と森のひとりじめ派','人の少ない場所で景色とじっくり向き合いたい人。音のない時間がいちばんのごちそうです。']],
@@ -428,10 +464,24 @@ const OUT=[20,15,0,3,0,10,3,10];
 const TD=[['1万円まで','日帰りで気軽に',0,10],['3万円まで','近場で1泊、または一日たっぷり',10,30],['7万円まで','少し遠くへ',30,70],['7万円から','とっておきの旅',70,1e9]];
 const TO=[['10万円まで','飛行機ですぐの街へ',0,100],['20万円まで','アジアの街とリゾート',100,200],['40万円まで','一度は歩きたい街',200,400],['40万円から','とっておきの旅',400,1e9]];
 
+// i番目の質問。答えの途中経過だけで決まるので、リンクの回答10桁からも同じ質問をたどれる
+function ask(a,i){
+ if(a.old||i<3)return Q[i];
+ if(i<5)return WIDE[i-3];
+ if(i===7)return SEASON[a[1]];
+ const u={};for(const x in AX)u[x]=0;
+ // 同点なら、あとに選んだ好みを優先する
+ for(let k=3;k<i;k++){const w=ask(a,k)[1][a[k]][1];for(const x in w)if(x in u)u[x]+=w[x]+k*.01}
+ const top=Object.keys(AX).sort((x,y)=>u[y]-u[x]),t=top[0];
+ if(i===5)return DEEP[t];
+ if(i===6)return NEXT[t]||Q[7];
+ if(i===8)return['帰る日、あと半日だけ時間がある。どうする?',top.slice(0,4).map(x=>[LAST[x],{[x]:3}])];
+ const c=CROWD[t];return c?[c[0],c[1].map((s,k)=>[s,Q[8][1][k][1]])]:Q[8]}
+
 function score(ans){
  const u={n:0,h:0,f:0,o:0,c:0,a:0,p:0,q:0,s:0};
- ans.forEach((k,i)=>{const w=Q[i][1][k][1]||{};for(const x in w)u[x]+=w[x]});
- const p={};for(const x in AX)p[x]=u[x]/MAX[x];
+ ans.forEach((k,i)=>{const w=ask(ans,i)[1][k][1]||{};for(const x in w)u[x]+=w[x]});
+ const p={};for(const x in AX)p[x]=u[x]/(ans.old?MAX[x]:12);u.s=Math.max(-1,Math.min(1,u.s));
  const key=Object.keys(AX).sort((a,b)=>p[b]-p[a])[0];
  return{u,p,key,quiet:u.q>0?1:0}
 }
@@ -484,14 +534,14 @@ function scene(i){
 
 // 画面
 let st={a:[],i:0,done:false,shared:false,g:0,pg:[0,0,0,0]},R=null,blob=null;
-// リンク: s+回答10桁 [t旅先|p遊び] [x+予算ごとのページ4桁] [_発見の場所]。-のあとは古いリンクの「行ったことがある」で、読みとばす
-const code=(a,w='')=>'s'+a.join('')+['','t','p'][st.g]+(st.pg.some(x=>x)?'x'+st.pg.map(x=>x.toString(36)).join(''):'')+(w?'_'+w:'');
-const parse=h=>{const m=/^#s(\d{10})([tp])?(?:x([0-9a-z]{4}))?(?:-(?:[0-9a-z]{2})+)?(?:_((?:[0-3][0-9a-z]{7}){1,12}))?$/.exec(h);if(!m)return null;const a=[...m[1]].map(Number);return a.every((k,i)=>Q[i][1][k])?{a,g:m[2]?m[2]==='t'?1:2:0,pg:[...(m[3]||'0000')].map(x=>parseInt(x,36)),w:(m[4]?.match(/.{8}/g)||[]).map(x=>({i:+x[0],hub:parseInt(x.slice(1,3),36),id:parseInt(x.slice(3),36)}))}:null};
+// リンク: n+回答10桁(sは質問が固定だったころのリンク) [t旅先|p遊び] [x+予算ごとのページ4桁] [_発見の場所]。-のあとは古いリンクの「行ったことがある」で、読みとばす
+const code=(a,w='')=>(a.old?'s':'n')+a.join('')+['','t','p'][st.g]+(st.pg.some(x=>x)?'x'+st.pg.map(x=>x.toString(36)).join(''):'')+(w?'_'+w:'');
+const parse=h=>{const m=/^#([ns])(\d{10})([tp])?(?:x([0-9a-z]{4}))?(?:-(?:[0-9a-z]{2})+)?(?:_((?:[0-3][0-9a-z]{7}){1,12}))?$/.exec(h);if(!m)return null;const a=[...m[2]].map(Number);a.old=m[1]==='s';return a.every((k,i)=>ask(a,i)[1][k])?{a,g:m[3]?m[3]==='t'?1:2:0,pg:[...(m[4]||'0000')].map(x=>parseInt(x,36)),w:(m[5]?.match(/.{8}/g)||[]).map(x=>({i:+x[0],hub:parseInt(x.slice(1,3),36),id:parseInt(x.slice(3),36)}))}:null};
 const mine=v=>{try{if(v!==undefined)localStorage.setItem('tabi-mine',v);return localStorage.getItem('tabi-mine')}catch{return null}};
 function render(focus){
  $('quiz').hidden=$('win').hidden=$('dots').hidden=st.done;$('res').hidden=!st.done;
  if(st.done)return result(focus);
- const[q,o]=Q[st.i];$('q').textContent=q;$('count').textContent=`${st.i+1} / 10`;
+ const[q,o]=ask(st.a,st.i);$('q').textContent=q;$('count').textContent=`${st.i+1} / 10`;
  $('opts').className=o.length>4?'many':'';
  $('opts').innerHTML=o.map((x,k)=>`<button type="button" data-k="${k}" class="${st.a[st.i]===k?'on':''}">${x[0]}</button>`).join('');
  $('back').style.visibility=st.i?'visible':'hidden';scene(st.i);if(focus)$('q').focus({preventScroll:true})}
@@ -582,7 +632,7 @@ $('dl').hidden=false;
 $('dl').onclick=async()=>{if(!blob)return;
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tabisaki-shindan.jpg';a.click()};
 
-$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.a[st.i]=+b.dataset.k;
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;if(st.a[st.i]!==k){st.a.length=st.i;st.a.push(k)}
  if(st.i<9)st.i++;else{st.done=true;st.shared=false;st.pg=[0,0,0,0];D=blank();saveHash()}render(true)};
 $('back').onclick=()=>{if(st.i)st.i--;render(true)};
 const restart=()=>{st={a:[],i:0,done:false,shared:false,g:0,pg:[0,0,0,0]};job++;D=[];history.replaceState(null,'',location.pathname);render();scrollTo(0,0);$('q').focus({preventScroll:true})};

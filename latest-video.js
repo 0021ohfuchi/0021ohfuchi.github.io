@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "WvRUkCtaRWk",
+  "title": "【太鼓の達人】爆裂愛してる 全良【キーボードプレイ】#shorts",
+  "desc": "★×7 338コンボ ジャンル：ポップス / BPM：152 / 初出日：2026/12/24",
+  "title_en": "[Taiko no Tatsujin] 爆裂愛してる [Keyboard Play] #shorts",
+  "desc_en": "★×7 338 combo Genre: Pop / BPM: 152 / First appearance: 2026/12/24",
+  "date": "2026/12/24",
+  "short": true
+ },
+ {
   "id": "FAs0XjHJNDM",
   "title": "【太鼓の達人】爆裂愛してる 全良【キーボードプレイ】",
   "desc": "★×7 338コンボ 2026年12月24日に追加された楽曲",
@@ -97,15 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "[Taiko no Tatsujin] Beat Again (Ura) [Keyboard Play]",
   "desc_en": "",
   "date": "2026/12/14",
-  "short": true
- },
- {
-  "id": "cgslqVo9heg",
-  "title": "【太鼓の達人】幕末維新譚 全良【キーボードプレイ】",
-  "desc": "★×10 1109コンボ 初全良 前半の不規則な配置を覚えるのが面倒くさく、今までろくに練習してませんでした… ちゃんと研究すれば安定するので、超人課題曲に選ばれるのも納得です",
-  "title_en": "[Taiko no Tatsujin] BAKUMATSU ISHINTAN [Keyboard Play] #shorts",
-  "desc_en": "★×10 1109 combo",
-  "date": "2026/12/13",
   "short": true
  }
 ];

@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "cwu5-0KLTH8",
+  "title": "太鼓の達人ドンダフルフェスティバルが初出の★×9 裏譜面9選",
+  "desc": "太鼓の達人ドンダフルフェスティバルが初出の★×9 裏譜面9選 0:00 No.1 風魔モジュール6768（2022/9/22） 2:33 No.2 Blood Rage（2022/12/8） 4:51 No.3 ゼビウス体操（2023/5/11） 6:52 No.4 文明開化（2024/6/6） 9:01 No.5 M",
+  "title_en": "[Taiko no Tatsujin] 9 Ura (★9) Charts That Debuted in Donderful Festival [Keyboard Play]",
+  "desc_en": "[Taiko no Tatsujin] 9 Ura (★9) Charts That Debuted in Donderful Festival [Keyboard Play] 0:00 No.1 FUMA Module 6768 (Ura) 2:33 No.2 Blood Rage (Ura) 4:51 No.3 ゼ",
+  "date": "2026/12/25",
+  "short": false
+ },
+ {
   "id": "RY_sReiSRgU",
   "title": "【太鼓の達人】フライングゲット (裏) 全良【キーボードプレイ】",
   "desc": "★×9 585コンボ 2026年12月24日に追加された楽曲 唐突に追加された感のある裏譜面ですが、譜面はやりごたえのある難易度です",
@@ -78,15 +87,6 @@ window.LATEST_VIDEOS=[
   "desc": "全良動画はこちら↓ https://youtu.be/BDR7BsxJafc",
   "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) First Play [Keyboard Play]",
   "desc_en": "Donderful Combo playthrough video↓ https://youtu.be/BDR7BsxJafc",
-  "date": "2026/12/16",
-  "short": false
- },
- {
-  "id": "Q-w3w_EJslo",
-  "title": "【太鼓の達人】Dimensional Restoration (裏譜面) フルコンボ【キーボードプレイ】",
-  "desc": "★×10 1082コンボ 2026年12月17日に追加された楽曲 全良動画はこちら↓ https://youtu.be/BDR7BsxJafc ムズい... とりあえず初日の真夜中でこれくらいまで詰められました（フルコンだけでもめちゃくちゃムズい） 後半16分、20分、24分、32分が入り乱れて全然精度が取れない… シ",
-  "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) Full Combo [Keyboard Play]",
-  "desc_en": "★×10 1082 combo Song added on December 17, 2026 Donderful Combo playthrough video↓ https://youtu.be/BDR7BsxJafc This is hard! Anyway, by midnight on the first d",
   "date": "2026/12/16",
   "short": false
  },

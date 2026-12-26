@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "oVRaVAHtQ-w",
+  "title": "【太鼓の達人】ワールズエンド・ダンスホール 全良【キーボードプレイ】#shorts",
+  "desc": "★×9 700コンボ ジャンル：ボーカロイド / BPM：171 / 初出日：2014/9/10",
+  "title_en": "[Taiko no Tatsujin] World's End Dancehall [Keyboard Play] #shorts",
+  "desc_en": "★×9 700 combo Genre: VOCALOID / BPM: 171 / First appearance: 2014/9/10",
+  "date": "2026/12/26",
+  "short": true
+ },
+ {
   "id": "cwu5-0KLTH8",
   "title": "太鼓の達人ドンダフルフェスティバルが初出の★×9 裏譜面9選",
   "desc": "太鼓の達人ドンダフルフェスティバルが初出の★×9 裏譜面9選 0:00 No.1 風魔モジュール6768（2022/9/22） 2:33 No.2 Blood Rage（2022/12/8） 4:51 No.3 ゼビウス体操（2023/5/11） 6:52 No.4 文明開化（2024/6/6） 9:01 No.5 M",
@@ -97,15 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "[Taiko no Tatsujin] Surges (Ura) [Keyboard Play] #shorts",
   "desc_en": "★×10 768 combo",
   "date": "2026/12/16",
-  "short": true
- },
- {
-  "id": "H2O8xhH3aNc",
-  "title": "【太鼓の達人】Beat Again (裏譜面) 全良【キーボードプレイ】",
-  "desc": "",
-  "title_en": "[Taiko no Tatsujin] Beat Again (Ura) [Keyboard Play]",
-  "desc_en": "",
-  "date": "2026/12/14",
   "short": true
  }
 ];

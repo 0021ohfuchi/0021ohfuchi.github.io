@@ -4,7 +4,7 @@ window.SITE_NEWS=[
  {
   "d": "2026/12/26",
   "t": "「録画トラックカッター」を公開しました。録画した動画のカットと、音声トラックの移動・削除・合成・音量調整ができます",
-  "en": "Released Recording Track Cutter, a tool for cutting recorded videos and editing their audio tracks (Japanese only)"
+  "en": "Released Recording Track Cutter, a tool for cutting recorded videos and editing their audio tracks"
  },
  {
   "d": "2026/11/23",

@@ -11,7 +11,8 @@
 <meta property="og:title" content="録画トラックカッター">
 <meta property="og:description" content="録画した動画のカットと、音声トラックの移動・削除・合成・音量調整を1つの画面でできる無料ツールです。ブラウザだけで動き、ファイルはどこにも送信されません。">
 <meta property="og:url" content="https://0021ohfuchi.github.io/RokugaTrackCutter/">
-<meta property="og:image" content="https://0021ohfuchi.github.io/thumbs/rokuga-track-cutter.jpg">
+<meta property="og:image" content="https://0021ohfuchi.github.io/RokugaTrackCutter/og-ja.jpg">
+<link rel="alternate" hreflang="en" href="https://0021ohfuchi.github.io/RokugaTrackCutter/en/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
@@ -85,6 +86,7 @@ kbd{font:12px ui-monospace,monospace;background:var(--chip);border-radius:4px;pa
 header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
 header h1{font-size:16px;margin:0}header h1 small{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
 header .priv{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.lang{display:flex}.lang button{padding:0 10px;font-size:12.5px;line-height:24px;border-radius:0}.lang button:first-child{border-radius:999px 0 0 999px}.lang button:last-child{border-radius:0 999px 999px 0;border-left:none}.lang button.on{background:var(--btn);color:var(--btn-text);border-color:var(--btn)}
 #warn{padding:8px 16px;background:#8a4b00;color:#fff;font-size:14px}
 body.over main{outline:3px dashed var(--accent);outline-offset:-6px;border-radius:14px}
 .music .vol,.music .tn button,.music .off,.music .fr button,.one .fr button{display:none}
@@ -138,14 +140,15 @@ input.sec{width:80px}
 </head>
 <body>
 <header>
-  <h1>録画トラックカッター<small>1.0.0</small></h1>
-  <button id="open" hidden>別のファイルを開く</button>
-  <span class="priv">ファイルはこのパソコンの中だけで処理されます</span>
+  <h1><span data-en="Recording Track Cutter">録画トラックカッター</span><small>1.1.0</small></h1>
+  <button id="open" hidden data-en="Open another file">別のファイルを開く</button>
+  <span class="priv" data-en="Files are processed only on this computer">ファイルはこのパソコンの中だけで処理されます</span>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ja">JA</button><button type="button" data-lang="en">EN</button></div>
 </header>
-<div id="warn" role="alert" hidden>このブラウザでは一部の機能が使えません。パソコンの Google Chrome か Microsoft Edge で開いてください。</div>
+<div id="warn" role="alert" hidden data-en="Some features are not available in this browser. Please use Google Chrome or Microsoft Edge on a computer.">このブラウザでは一部の機能が使えません。パソコンの Google Chrome か Microsoft Edge で開いてください。</div>
 <main>
 <div id="work">
-  <button id="drop" type="button"><strong>動画や音楽をここにドロップ</strong><span>またはクリックして選択（MP4 / MOV / MKV / WebM / MP3 / Ogg / Opus / M4A）<br>2つ以上入れると、最初と最後をまとめてカットできます</span></button>
+  <button id="drop" type="button"><strong data-en="Drop a video or audio file here">動画や音楽をここにドロップ</strong><span data-en="or click to choose one (MP4 / MOV / MKV / WebM / MP3 / Ogg / Opus / M4A)&lt;br&gt;Add two or more to trim the start and end of all of them at once">またはクリックして選択（MP4 / MOV / MKV / WebM / MP3 / Ogg / Opus / M4A）<br>2つ以上入れると、最初と最後をまとめてカットできます</span></button>
   <input id="fileIn" type="file" multiple accept=".mp4,.m4v,.mov,.mkv,.webm,.mp3,.ogg,.oga,.opus,.m4a,.mka,video/*,audio/*" hidden>
   <div id="loadErr" class="err" role="alert"></div>
   <div id="loadBar" class="bar" hidden><i></i></div>
@@ -157,62 +160,62 @@ input.sec{width:80px}
       <video id="vid" playsinline muted preload="auto"></video>
       <div id="vidErr" class="small"></div>
       <div class="row">
-        <button id="btnPlay" class="primary">▶ 再生</button>
-        <button id="btnRange" title="残す範囲の頭から終わりまで再生">▶ 残す範囲を再生</button>
-        <button id="btnHead" title="先頭へ（Home）">先頭へ</button>
+        <button id="btnPlay" class="primary" data-en="▶ Play">▶ 再生</button>
+        <button id="btnRange" title="残す範囲の頭から終わりまで再生" data-en-title="Play the part you are keeping" data-en="▶ Play selection">▶ 残す範囲を再生</button>
+        <button id="btnHead" title="先頭へ（Home）" data-en-title="Go to start (Home)" data-en="To start">先頭へ</button>
         <span class="time"><b id="pos">0:00.000</b> / <span id="dur"></span></span>
         <span class="spacer"></span>
-        <button id="undo" title="Ctrl+Z">元に戻す</button>
-        <button id="redo" title="Ctrl+Y">やり直す</button>
-        <button id="zOut" title="縮小" aria-label="縮小">－</button>
-        <button id="zFit">全体</button>
-        <button id="zIn" title="拡大" aria-label="拡大">＋</button>
+        <button id="undo" title="Ctrl+Z" data-en="Undo">元に戻す</button>
+        <button id="redo" title="Ctrl+Y" data-en="Redo">やり直す</button>
+        <button id="zOut" title="縮小" data-en-title="Zoom out" aria-label="縮小" data-en-aria-label="Zoom out">－</button>
+        <button id="zFit" data-en="Fit">全体</button>
+        <button id="zIn" title="拡大" data-en-title="Zoom in" aria-label="拡大" data-en-aria-label="Zoom in">＋</button>
       </div>
       <div id="tl">
-        <div class="lane ruler"><div class="lh">時間</div><canvas></canvas></div>
+        <div class="lane ruler"><div class="lh" data-en="Time">時間</div><canvas></canvas></div>
         <div class="lane video"><div class="lh" id="vlabel"></div><canvas></canvas></div>
         <div id="lanes"></div>
-        <div id="phBox"><div id="dl" class="dim"></div><div id="dr" class="dim"></div><div id="hs" class="edge"><i title="ここから残す"></i></div><div id="he" class="edge"><i title="ここまで残す"></i></div><div id="ph"></div><div id="tip" hidden></div></div>
+        <div id="phBox"><div id="dl" class="dim"></div><div id="dr" class="dim"></div><div id="hs" class="edge"><i title="ここから残す" data-en-title="Keep from here"></i></div><div id="he" class="edge"><i title="ここまで残す" data-en-title="Keep up to here"></i></div><div id="ph"></div><div id="tip" hidden></div></div>
       </div>
       <div id="sb"><div id="sbt"></div></div>
       <div id="anBar" class="bar" hidden><i></i></div>
       <div id="range">
-        <span class="rg"><label for="inA">ここから</label><input id="inA" type="text"><button id="setA" title="再生位置を開始にする（I）">再生位置</button><button data-step="0,-1" id="aPrev">◀</button><button data-step="0,1" id="aNext">▶</button></span>
-        <span class="rg"><label for="inB">ここまで</label><input id="inB" type="text"><button id="setB" title="再生位置を終わりにする（O）">再生位置</button><button data-step="1,-1" title="1フレーム戻す">◀</button><button data-step="1,1" title="1フレーム進める">▶</button></span>
-        <span class="rg">残す長さ <b id="len"></b><button id="rAll">全体に戻す</button></span>
-        <label class="rg" id="exactOpt" title="開始から次のキーフレームの直前までだけを再エンコードします"><input type="checkbox" id="exact" checked> 開始をフレーム単位で正確に</label>
-        <label class="rg" id="tagOpt" hidden><input type="checkbox" id="keepTags" checked> 曲名などのタグを残す</label>
+        <span class="rg"><label for="inA" data-en="Start">ここから</label><input id="inA" type="text"><button id="setA" title="再生位置を開始にする（I）" data-en-title="Set the start to the playhead (I)" data-en="Set here">再生位置</button><button data-step="0,-1" id="aPrev">◀</button><button data-step="0,1" id="aNext">▶</button></span>
+        <span class="rg"><label for="inB" data-en="End">ここまで</label><input id="inB" type="text"><button id="setB" title="再生位置を終わりにする（O）" data-en-title="Set the end to the playhead (O)" data-en="Set here">再生位置</button><button data-step="1,-1" title="1フレーム戻す" data-en-title="Back 1 frame">◀</button><button data-step="1,1" title="1フレーム進める" data-en-title="Forward 1 frame">▶</button></span>
+        <span class="rg"><span data-en="Length">残す長さ</span> <b id="len"></b><button id="rAll" data-en="Reset">全体に戻す</button></span>
+        <label class="rg" id="exactOpt" title="開始から次のキーフレームの直前までだけを再エンコードします" data-en-title="Re-encodes only the part from the start to just before the next keyframe"><input type="checkbox" id="exact" checked> <span data-en="Frame-accurate start">開始をフレーム単位で正確に</span></label>
+        <label class="rg" id="tagOpt" hidden><input type="checkbox" id="keepTags" checked> <span data-en="Keep tags such as the title">曲名などのタグを残す</span></label>
       </div>
       <div id="rangeNote" class="small"></div>
-      <p class="small" style="margin:12px 0 0">青いつまみをドラッグして残す範囲を決めます。暗い部分は保存されません。動画では、波形を左右にドラッグすると、その音声だけが動きます（<kbd>Alt</kbd> で吸着なし）。ホイールで拡大縮小、<kbd>Shift</kbd>＋ホイールで横移動。<br>
+      <p class="small" style="margin:12px 0 0" data-en="Drag the blue handles to choose the part to keep. The dimmed parts are not saved. In a video, drag a waveform left or right to move only that audio track (hold &lt;kbd&gt;Alt&lt;/kbd&gt; to turn off snapping). Scroll to zoom, &lt;kbd&gt;Shift&lt;/kbd&gt; + scroll to pan.&lt;br&gt;&lt;kbd&gt;Space&lt;/kbd&gt; play / stop &amp;ensp;&lt;kbd&gt;I&lt;/kbd&gt; set start &amp;ensp;&lt;kbd&gt;O&lt;/kbd&gt; set end &amp;ensp;&lt;kbd&gt;←&lt;/kbd&gt;&lt;kbd&gt;→&lt;/kbd&gt; move the selected track by 10 ms (&lt;kbd&gt;Shift&lt;/kbd&gt; 100 ms, &lt;kbd&gt;Alt&lt;/kbd&gt; 1 ms) &amp;ensp;&lt;kbd&gt;Delete&lt;/kbd&gt; delete / restore the track &amp;ensp;M: mute in preview &amp;ensp;S: solo in preview (M and S do not affect the saved file)">青いつまみをドラッグして残す範囲を決めます。暗い部分は保存されません。動画では、波形を左右にドラッグすると、その音声だけが動きます（<kbd>Alt</kbd> で吸着なし）。ホイールで拡大縮小、<kbd>Shift</kbd>＋ホイールで横移動。<br>
       <kbd>Space</kbd> 再生・停止　<kbd>I</kbd> ここから　<kbd>O</kbd> ここまで　<kbd>←</kbd><kbd>→</kbd> 選択中の音声を 10ms 移動（<kbd>Shift</kbd> で 100ms、<kbd>Alt</kbd> で 1ms）　<kbd>Delete</kbd> 音声を削除・復活　M：試聴で消す　S：それだけ試聴（保存には影響しません）</p>
     </div>
   </section>
   <section id="batch" hidden>
-    <div class="row" style="margin-top:0"><h2>まとめてカット</h2><span class="spacer"></span><button id="bAddDir">フォルダ内のファイルを追加</button><button id="bClear">リストを空にする</button><button id="bClose">閉じる</button></div>
-    <p class="small" style="margin:0 0 12px">すべてのファイルの最初と最後を、同じ長さだけ削除します。ファイルは、この画面にドロップして追加できます。</p>
+    <div class="row" style="margin-top:0"><h2 data-en="Batch trim">まとめてカット</h2><span class="spacer"></span><button id="bAddDir" data-en="Add files from a folder">フォルダ内のファイルを追加</button><button id="bClear" data-en="Clear list">リストを空にする</button><button id="bClose" data-en="Close">閉じる</button></div>
+    <p class="small" style="margin:0 0 12px" data-en="Removes the same length from the start and end of every file. Drop files on this page to add more.">すべてのファイルの最初と最後を、同じ長さだけ削除します。ファイルは、この画面にドロップして追加できます。</p>
     <div class="card">
       <div class="grid">
         <div class="sub">
-          <h3>最初を削除</h3>
-          <div class="timebox"><input type="text" id="bHead" class="mono sec" value="3"> <label>秒</label></div>
+          <h3 data-en="Remove from start">最初を削除</h3>
+          <div class="timebox"><input type="text" id="bHead" class="mono sec" value="3"> <label data-en="sec">秒</label></div>
         </div>
         <div class="sub">
-          <h3>最後を削除</h3>
-          <div class="timebox"><input type="text" id="bTail" class="mono sec" value="5"> <label>秒</label></div>
+          <h3 data-en="Remove from end">最後を削除</h3>
+          <div class="timebox"><input type="text" id="bTail" class="mono sec" value="5"> <label data-en="sec">秒</label></div>
         </div>
       </div>
       <div class="row">
-        <label class="small" for="bOut">保存方法</label>
+        <label class="small" for="bOut" data-en="Save as">保存方法</label>
         <select id="bOut">
-          <option value="overwrite">元のファイルに上書き</option>
-          <option value="dir">フォルダを選んで保存</option>
-          <option value="download">ダウンロード</option>
+          <option value="overwrite" data-en="Overwrite the original">元のファイルに上書き</option>
+          <option value="dir" data-en="Save to a folder">フォルダを選んで保存</option>
+          <option value="download" data-en="Download">ダウンロード</option>
         </select>
-        <label class="chk" id="bSuffixWrap">ファイル名の末尾 <input type="text" id="bSuffix" value="_cut" style="width:90px"></label>
-        <label class="chk"><input type="checkbox" id="bKeepTags" checked> 曲名などのタグを残す</label>
+        <label class="chk" id="bSuffixWrap"><span data-en="File name suffix">ファイル名の末尾</span> <input type="text" id="bSuffix" value="_cut" style="width:90px"></label>
+        <label class="chk"><input type="checkbox" id="bKeepTags" checked> <span data-en="Keep tags such as the title">曲名などのタグを残す</span></label>
         <span class="spacer"></span>
-        <button id="bRun" class="primary">まとめてカット</button>
+        <button id="bRun" class="primary" data-en="Batch trim">まとめてカット</button>
       </div>
       <div class="note" id="bNote"></div>
     </div>
@@ -220,7 +223,7 @@ input.sec{width:80px}
     <div class="card">
       <div class="tablewrap">
         <table>
-          <thead><tr><th>ファイル</th><th>形式</th><th>長さ</th><th>カット後</th><th>状態</th><th></th></tr></thead>
+          <thead><tr><th data-en="File">ファイル</th><th data-en="Format">形式</th><th data-en="Length">長さ</th><th data-en="After trim">カット後</th><th data-en="Status">状態</th><th></th></tr></thead>
           <tbody id="bBody"></tbody>
         </table>
       </div>
@@ -231,14 +234,14 @@ input.sec{width:80px}
 <aside id="side">
     <div class="card" id="saveCard">
       <div class="row" id="saveRow">
-        <button id="save" class="primary">別名で保存</button>
-        <button id="over">元のファイルに上書き</button>
+        <button id="save" class="primary" data-en="Save as new file">別名で保存</button>
+        <button id="over" data-en="Overwrite the original">元のファイルに上書き</button>
         <span class="small" id="sum"></span>
       </div>
       <div id="result" style="font-size:14px;margin-top:8px"></div>
       <div id="saveBar" class="bar" hidden><i></i></div>
       <div id="saveOk" class="ok" role="status"></div><div id="saveErr" class="err" role="alert"></div>
-      <p class="small" style="margin:10px 0 0">映像と音声は元のデータをそのままコピーします。圧縮し直すのは、合成した音声、音量を変えた音声、「フレーム単位で正確に」で切った先頭の短い部分だけです。合成した音声は Track 1 に追加され、元のトラックはそのまま残ります（不要なら「削除」）。合成に使う音声の音量は、合成した音声にだけ反映されます。</p>
+      <p class="small" style="margin:10px 0 0" data-en="Video and audio are copied as is. Only mixed audio, audio with changed volume, and the short part at the start of a frame-accurate cut are re-encoded. The mixed audio is added as Track 1 and the original tracks are kept (use “Delete” if you don’t need them). Volume set on a track used for mixing affects only the mix.">映像と音声は元のデータをそのままコピーします。圧縮し直すのは、合成した音声、音量を変えた音声、「フレーム単位で正確に」で切った先頭の短い部分だけです。合成した音声は Track 1 に追加され、元のトラックはそのまま残ります（不要なら「削除」）。合成に使う音声の音量は、合成した音声にだけ反映されます。</p>
     </div>
 </aside>
 </main>
@@ -2539,9 +2542,70 @@ async function parseMedia(file) {
 }
 // ===== CORE-END =====
 
+// ===== 言語（トップページと同じ設定を使う） =====
+// ?lang=en / ?lang=ja → 前に選んだもの → ブラウザの言語 の順で決める
+let lang = (location.search.match(/[?&]lang=(ja|en)(?:&|$)/) || [])[1];
+if (!lang) { try { lang = localStorage.getItem('home.lang'); } catch (e) {} }
+if (lang !== 'ja' && lang !== 'en') lang = /^ja\b/i.test(navigator.language || 'ja') ? 'ja' : 'en';
+const tx = (ja, en) => lang === 'en' ? en : ja;
+// 読み書きの処理が出す日本語のエラーの英訳（{} は値）
+const ERR = [
+  ['MP3 のフレームが見つかりませんでした', 'no MP3 frames found'],
+  ['音声フレームがありません', 'no audio frames'],
+  ['Ogg の先頭ページが見つかりません', 'first Ogg page not found'],
+  ['Ogg のパケットを読み取れませんでした', 'could not read Ogg packets'],
+  ['Ogg FLAC には対応していません（Vorbis / Opus のみ）', 'Ogg FLAC is not supported (Vorbis / Opus only)'],
+  ['未対応の Ogg コーデックです（Vorbis / Opus のみ対応）', 'unsupported Ogg codec (Vorbis / Opus only)'],
+  ['音声データがありません', 'no audio data'],
+  ['granule position が見つかりません', 'granule position not found'],
+  ['Vorbis setup ヘッダーが不正です', 'invalid Vorbis setup header'],
+  ['Vorbis のモード情報を読み取れませんでした', 'could not read Vorbis mode information'],
+  ['pre-skip が大きすぎます', 'pre-skip is too large'],
+  ['通常の索引と断片が混在した MP4 には対応していません', 'MP4 files that mix a normal index and fragments are not supported'],
+  ['非圧縮 PCM のフラグメント化 MP4 には対応していません', 'fragmented MP4 with uncompressed PCM is not supported'],
+  ['非圧縮 PCM 音声のフラグメント化 MP4 には対応していません', 'fragmented MP4 with uncompressed PCM is not supported'],
+  ['MP4 の構造が壊れています', 'the MP4 structure is damaged'],
+  ['moov が見つかりません（録画途中のファイルなど）', 'moov not found (the recording may be unfinished)'],
+  ['映像・音声トラックが見つかりません', 'no video or audio track found'],
+  ['サンプル数が多すぎます（非圧縮音声など）', 'too many samples (uncompressed audio, etc.)'],
+  ['非圧縮 PCM の MOV には対応していません', 'MOV with uncompressed PCM is not supported'],
+  ['エンコード結果を解析できません', 'could not parse the encoder output'],
+  ['このブラウザでは {} のエンコードができません', 'this browser cannot encode {}'],
+  ['このブラウザではこの映像形式（{}）を読み込めません', 'this browser cannot decode this video format ({})'],
+  ['先頭部分の再エンコードに失敗しました：{}', 're-encoding the start failed: {}'],
+  ['先頭部分の再エンコードでフレーム数が合いません（{}）', 'frame count mismatch after re-encoding the start ({})'],
+  ['エンコーダーがフレームを並べ替えたため処理できません', 'the encoder reordered frames'],
+  ['再エンコードの先頭がキーフレームになりませんでした', 'the re-encoded part did not start with a keyframe'],
+  ['4:4:4 などの VP9（Profile {}）は再エンコードできません', 'VP9 Profile {} (4:4:4, etc.) cannot be re-encoded'],
+  ['この映像形式は再エンコードに対応していません', 're-encoding is not supported for this video format'],
+  ['タイムスタンプの並びが不正です', 'timestamps are out of order'],
+  ['レーシングされた映像ブロックには対応していません', 'laced video blocks are not supported'],
+  ['WebM/MKV ではありません', 'not a WebM/MKV file'],
+  ['Segment が見つかりません', 'Segment not found'],
+  ['サイズ不明の要素には対応していません', 'elements of unknown size are not supported'],
+  ['映像・音声データが見つかりません', 'no video or audio data found'],
+  ['キーフレームが見つかりません', 'no keyframes found'],
+  ['クラスターが長すぎます', 'a cluster is too long'],
+  ['ファイルが小さすぎます', 'the file is too small'],
+  ['ファイルの終わりを超えました', 'unexpected end of file'],
+  ['対応していない形式です（MP4 / MOV / MKV / WebM / MP3 / Ogg / Opus / M4A を選んでください）', 'unsupported format (choose MP4 / MOV / MKV / WebM / MP3 / Ogg / Opus / M4A)'],
+  ['音声トラックが入っていません', 'there is no audio track'],
+  ['短すぎます', 'too short'],
+  ['書き込みが許可されませんでした', 'permission to write was not granted'],
+  ['このブラウザは音声の解析に対応していません（Chrome / Edge を使ってください）', 'this browser cannot decode audio (use Chrome or Edge)'],
+  ['音声の圧縮に失敗しました', 'audio encoding failed'],
+  ['音声エンコーダーの動作を確認できませんでした', 'could not verify the audio encoder'],
+  ['このブラウザは音声の合成と音量の変更に対応していません（Chrome / Edge を使ってください）', 'this browser cannot mix audio or change volume (use Chrome or Edge)'],
+  ['このブラウザでは音声を圧縮できません', 'this browser cannot encode audio']
+].map(([ja, en]) => [new RegExp('^' + ja.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).join('(.*)') + '$'), en]);
+function em(e) {
+  const m = String(e && e.message || e); if (lang !== 'en') return m;
+  for (const [re, en] of ERR) { const r = m.match(re); if (r) return en.replace('{}', () => r[1]); }
+  return m;
+}
 const $ = (id) => document.getElementById(id);
 const FSA = typeof window.showOpenFilePicker === 'function';
-const PICK_TYPES = [{ description: '動画・音楽', accept: { 'video/mp4': ['.mp4', '.m4v'], 'video/quicktime': ['.mov'], 'video/x-matroska': ['.mkv', '.mka'], 'video/webm': ['.webm'], 'audio/mpeg': ['.mp3'], 'audio/ogg': ['.ogg', '.oga', '.opus'], 'audio/mp4': ['.m4a'] } }];
+const PICK_TYPES = [{ description: tx('動画・音楽', 'Video / audio'), accept: { 'video/mp4': ['.mp4', '.m4v'], 'video/quicktime': ['.mov'], 'video/x-matroska': ['.mkv', '.mka'], 'video/webm': ['.webm'], 'audio/mpeg': ['.mp3'], 'audio/ogg': ['.ogg', '.oga', '.opus'], 'audio/mp4': ['.m4a'] } }];
 const EXT = /\.[^.]+$/, ANY_EXT = /\.(mp4|m4v|mov|mkv|mka|webm|mp3|ogg|oga|opus|m4a)$/i;
 const saveTypes = (ext) => { const [m] = Object.entries(PICK_TYPES[0].accept).find(([, x]) => x.includes(ext.toLowerCase())) || []; return m ? [{ description: ext.slice(1).toUpperCase(), accept: { [m]: [ext.toLowerCase()] } }] : undefined; };
 const st = { p: null, tr: [], sel: 0, view: [0, 1], pos: 0, hist: [], hi: 0, rng: [0, 1], cp: null, handle: null, gen: 0, busy: false };
@@ -2556,8 +2620,8 @@ const audioDirty = () => st.tr.some(t => t.shift || t.del || t.vol) || mixSel().
 const dirty = () => !!st.p && (isCut() || audioDirty());
 function trackList(p) {
   return p.audioIdx.map((ti, k) => {
-    const t = p.tracks[ti], a = t.audio || { name: '不明', rate: 48000, ch: 0 }, pk = audioPackets(p, ti);
-    return { ti, k, a, pk, name: t.name || '音声 ' + (k + 1), shift: 0, vol: 0, mute: false, solo: false, del: false, mix: false, lo: null, err: '', start: pk.pts[0] || 0, end: p.kind === 'mp4' ? t.endSec : pk.pts[pk.n - 1] + 0.02 };
+    const t = p.tracks[ti], a = t.audio || { name: '?', rate: 48000, ch: 0 }, pk = audioPackets(p, ti);
+    return { ti, k, a, pk, auto: !t.name, name: t.name || autoName(k), shift: 0, vol: 0, mute: false, solo: false, del: false, mix: false, lo: null, err: '', start: pk.pts[0] || 0, end: p.kind === 'mp4' ? t.endSec : pk.pts[pk.n - 1] + 0.02 };
   });
 }
 async function loadFile(file, handle, allowNoAudio) {
@@ -2571,18 +2635,17 @@ async function loadFile(file, handle, allowNoAudio) {
     p = cp && (cp.kind === 'mp3' || cp.kind === 'ogg') ? { kind: 'music', container: cp.container, vcodec: cp.codec, duration: cp.duration, video: null, tracks: [], audioIdx: [0], mime: cp.kind === 'mp3' ? 'audio/mpeg' : 'audio/ogg' } : await parseMedia(file);
     if (gen !== st.gen) return;
     if (!p.audioIdx.length && !p.video) throw new Error('音声トラックが入っていません');
-  } catch (e) { if (gen === st.gen) { setBar('loadBar', null); $('loadErr').textContent = '「' + file.name + '」を読み込めませんでした：' + e.message; } return; }
+  } catch (e) { if (gen === st.gen) { setBar('loadBar', null); $('loadErr').textContent = tx('「' + file.name + '」を読み込めませんでした：', 'Could not open “' + file.name + '”: ') + em(e); } return; }
   setBar('loadBar', null);
   st.p = p; st.file = file; st.handle = handle || null; st.sel = 0; st.pos = 0; st.view = [0, p.duration]; st.rng = [0, p.duration]; st.cp = cp;
-  initRange(cutErr);
+  st.cutErr = cutErr; initRange();
   st.music = p.kind === 'music';
-  st.tr = st.music ? [{ ti: 0, k: 0, a: { name: cp.codec, rate: cp.sampleRate, ch: cp.channels }, pk: null, name: '音楽', shift: 0, vol: 0, start: 0, end: p.duration, noDec: true, lo: null, err: '', mute: false, solo: false, del: false, mix: false }] : trackList(p);
+  st.tr = st.music ? [{ ti: 0, k: 0, a: { name: cp.codec, rate: cp.sampleRate, ch: cp.channels }, pk: null, auto: true, name: autoName(0, true), shift: 0, vol: 0, start: 0, end: p.duration, noDec: true, lo: null, err: '', mute: false, solo: false, del: false, mix: false }] : trackList(p);
   $('tl').classList.toggle('music', st.music); $('tl').classList.toggle('one', st.tr.length < 2); $('tagOpt').hidden = !(cp && cp.id3);
   st.hist = [snap()]; st.hi = 0;
   $('batch').hidden = true; $('editor').hidden = false; $('drop').hidden = true; $('open').hidden = false;
   $('fname').textContent = file.name;
-  $('info').replaceChildren(...[p.container, p.vcodec, p.width ? Math.round(p.width) + '×' + Math.round(p.height) : '', p.video ? (1 / p.video.fd).toFixed(2).replace(/\.?0+$/, '') + ' fps' : '', st.music ? '' : '音声 ' + st.tr.length + ' トラック', (file.size / 1048576).toFixed(1) + ' MB'].filter(Boolean).map(s => { const e = document.createElement('span'); e.className = 'chip'; e.textContent = s; return e; }));
-  $('dur').textContent = fmtTime(p.duration); $('vlabel').textContent = p.video ? '映像' : '映像なし';
+  showInfo();
   if (st.url) URL.revokeObjectURL(st.url);
   st.url = URL.createObjectURL(file); st.vidOk = !!p.video; vid.hidden = !p.video; $('vidErr').textContent = '';
   if (st.music) st.vidOk = true; // 音楽は <video> にそのまま鳴らしてもらう
@@ -2590,18 +2653,25 @@ async function loadFile(file, handle, allowNoAudio) {
   buildLanes(); refresh(); resize();
   st.music ? musicPeaks(gen) : analyze(gen);
 }
-vid.addEventListener('error', () => { if (!st.p || !vid.src) return; st.vidOk = false; vid.hidden = true; $('vidErr').textContent = st.music ? 'このブラウザでは再生できません。切り取って保存することはできます。' : 'このブラウザでは映像を表示できません。音声の移動と保存はできます。'; });
+vid.addEventListener('error', () => { if (!st.p || !vid.src) return; st.vidOk = false; vid.hidden = true; $('vidErr').textContent = st.music ? tx('このブラウザでは再生できません。切り取って保存することはできます。', 'This browser cannot play this file, but you can still trim and save it.') : tx('このブラウザでは映像を表示できません。音声の移動と保存はできます。', 'This browser cannot show this video, but you can still edit the audio and save.'); });
 
+// 言語で変わる、ファイルの情報とトラック名
+const autoName = (k, music) => music ? tx('音楽', 'Music') : tx('音声 ', 'Audio ') + (k + 1);
+function showInfo() {
+  const p = st.p; if (!p) return;
+  $('info').replaceChildren(...[tx(p.container, p.container.replace('（フラグメント）', ' (fragmented)')), p.vcodec, p.width ? Math.round(p.width) + '×' + Math.round(p.height) : '', p.video ? (1 / p.video.fd).toFixed(2).replace(/\.?0+$/, '') + ' fps' : '', st.music ? '' : tx('音声 ' + st.tr.length + ' トラック', st.tr.length + ' audio track' + (st.tr.length === 1 ? '' : 's')), (st.file.size / 1048576).toFixed(1) + ' MB'].filter(Boolean).map(s => { const e = document.createElement('span'); e.className = 'chip'; e.textContent = s; return e; }));
+  $('dur').textContent = fmtTime(p.duration); $('vlabel').textContent = p.video ? tx('映像', 'Video') : tx('映像なし', 'No video');
+}
 function buildLanes() {
   $('lanes').replaceChildren(...st.tr.map((t, k) => {
     const d = document.createElement('div'); d.className = 'lane audio';
-    d.innerHTML = `<div class="lh"><div class="tn"><span></span><button class="mute" title="試聴で消す" aria-label="ミュート">M</button><button class="solo" title="これだけ試聴" aria-label="ソロ">S</button><button class="del"></button></div>
-      <div class="off"><button data-n="-10" title="10ms 早める">◀</button><input type="text" inputmode="decimal" aria-label="ずらす量（ミリ秒）"><span>ms</span><button data-n="10" title="10ms 遅らせる">▶</button><button class="zero" title="元の位置に戻す">0</button></div>
-      <div class="fr"><span class="small fmt"></span><button class="mix" aria-pressed="false">合成</button></div>
-      <div class="vol"><span>音量</span><input type="range" min="-30" max="20" step="1" aria-label="音量"><input type="text" inputmode="decimal" aria-label="音量（dB）"><span>dB</span><button class="v0" title="元の音量に戻す">0</button></div></div><canvas></canvas>`;
+    d.innerHTML = `<div class="lh"><div class="tn"><span></span><button class="mute" title="${tx('試聴で消す', 'Mute in preview')}" aria-label="${tx('ミュート', 'Mute')}">M</button><button class="solo" title="${tx('これだけ試聴', 'Solo in preview')}" aria-label="${tx('ソロ', 'Solo')}">S</button><button class="del"></button></div>
+      <div class="off"><button data-n="-10" title="${tx('10ms 早める', '10 ms earlier')}">◀</button><input type="text" inputmode="decimal" aria-label="${tx('ずらす量（ミリ秒）', 'Offset (ms)')}"><span>ms</span><button data-n="10" title="${tx('10ms 遅らせる', '10 ms later')}">▶</button><button class="zero" title="${tx('元の位置に戻す', 'Reset position')}">0</button></div>
+      <div class="fr"><span class="small fmt"></span><button class="mix" aria-pressed="false"></button></div>
+      <div class="vol"><span>${tx('音量', 'Vol')}</span><input type="range" min="-30" max="20" step="1" aria-label="${tx('音量', 'Volume')}"><input type="text" inputmode="decimal" aria-label="${tx('音量（dB）', 'Volume (dB)')}"><span>dB</span><button class="v0" title="${tx('元の音量に戻す', 'Reset volume')}">0</button></div></div><canvas></canvas>`;
     const nm = d.querySelector('.tn span'); nm.textContent = (k + 1) + '. ' + t.name; nm.title = t.name;
     t.el = d; t.cv = d.querySelector('canvas'); t.inp = d.querySelector('.off input'); t.vr = d.querySelector('.vol input[type=range]'); t.vt = d.querySelector('.vol input[type=text]');
-    d.querySelector('.fmt').textContent = [t.a.name, t.a.ch ? (t.a.ch === 1 ? 'モノラル' : t.a.ch === 2 ? 'ステレオ' : t.a.ch + 'ch') : '', t.a.rate ? t.a.rate / 1000 + ' kHz' : ''].filter(Boolean).join('・');
+    d.querySelector('.fmt').textContent = [t.a.name, t.a.ch ? (t.a.ch === 1 ? tx('モノラル', 'Mono') : t.a.ch === 2 ? tx('ステレオ', 'Stereo') : t.a.ch + 'ch') : '', t.a.rate ? t.a.rate / 1000 + ' kHz' : ''].filter(Boolean).join(tx('・', ' · '));
     d.querySelector('.lh').addEventListener('pointerdown', () => select(k));
     d.querySelector('.mute').onclick = (e) => { t.mute = !t.mute; gains(); refresh(); };
     d.querySelector('.solo').onclick = (e) => { t.solo = !t.solo; gains(); refresh(); };
@@ -2630,18 +2700,21 @@ function refresh() {
     if (document.activeElement !== t.inp) t.inp.value = msText(t.shift);
     t.vr.value = t.vol; if (document.activeElement !== t.vt) t.vt.value = dbText(t.vol);
     t.el.querySelector('.mute').classList.toggle('on', t.mute); t.el.querySelector('.solo').classList.toggle('on', t.solo);
-    const b = t.el.querySelector('.del'); b.textContent = t.del ? '戻す' : '削除'; b.title = t.del ? '削除を取り消す' : 'このトラックを削除';
-    const x = t.el.querySelector('.mix'); x.classList.toggle('on', t.mix); x.setAttribute('aria-pressed', t.mix); x.textContent = t.mix ? '✓ 合成' : '合成'; x.disabled = !!t.noDec; x.title = t.noDec ? 'この形式の音声は合成できません' : '選んだ音声どうしを合成して Track 1 に追加する（元のトラックは残る）';
+    const b = t.el.querySelector('.del'); b.textContent = t.del ? tx('戻す', 'Restore') : tx('削除', 'Delete'); b.title = t.del ? tx('削除を取り消す', 'Undo delete') : tx('このトラックを削除', 'Delete this track');
+    const x = t.el.querySelector('.mix'); x.classList.toggle('on', t.mix); x.setAttribute('aria-pressed', t.mix); x.textContent = t.mix ? tx('✓ 合成', '✓ Mix') : tx('合成', 'Mix'); x.disabled = !!t.noDec; x.title = t.noDec ? tx('この形式の音声は合成できません', 'Audio in this format cannot be mixed') : tx('選んだ音声どうしを合成して Track 1 に追加する（元のトラックは残る）', 'Mix the selected tracks and add the result as Track 1 (the originals are kept)');
     t.el.classList.toggle('gone', unused(t)); t.el.classList.toggle('dropped', t.del); t.el.querySelectorAll('.mute,.solo,.off button,.off input').forEach(x => { x.disabled = unused(t); }); t.el.querySelectorAll('.vol input,.vol button').forEach(x => { x.disabled = unused(t) || !!t.noDec; });
   });
   const n = dirty(), ms = mixSel();
   $('undo').disabled = st.hi === 0; $('redo').disabled = st.hi >= st.hist.length - 1;
   $('save').disabled = !n || st.busy; $('over').disabled = !n || st.busy || !st.handle; $('over').hidden = !FSA;
-  $('sum').textContent = n ? (isCut() ? `${fmtTime(st.rng[0])} 〜 ${fmtTime(st.rng[1])} を残す　` : '') + st.tr.filter(t => t.shift || t.del || t.vol).map(t => t.name + '：' + (unused(t) ? '削除' : [t.del ? '合成にだけ使う' : '', t.shift ? `${Math.abs(Math.round(t.shift * 1000))}ms ${t.shift > 0 ? '遅らせる' : '早める'}` : '', t.vol ? `音量 ${dbText(t.vol)} dB` : ''].filter(Boolean).join('・'))).join('　') + (ms.length > 1 ? '　' + ms.map(t => t.name).join('＋') + '：合成して Track 1 に追加' : '') + (st.tr.length && ms.length < 2 && st.tr.every(t => t.del) ? '（音声なしの動画になります）' : '') : 'まだ何も変更していません';
-  if (ms.length === 1) $('sum').textContent += '（合成するには、もう1本選んでください）';
+  const changes = st.tr.filter(t => t.shift || t.del || t.vol).map(t => t.name + tx('：', ': ') + (unused(t) ? tx('削除', 'delete') : [t.del ? tx('合成にだけ使う', 'use only in the mix') : '', t.shift ? `${Math.abs(Math.round(t.shift * 1000))}${tx('ms ', ' ms ')}${t.shift > 0 ? tx('遅らせる', 'later') : tx('早める', 'earlier')}` : '', t.vol ? tx('音量 ', 'volume ') + dbText(t.vol) + ' dB' : ''].filter(Boolean).join(tx('・', ', '))));
+  if (isCut()) changes.unshift(tx(`${fmtTime(st.rng[0])} 〜 ${fmtTime(st.rng[1])} を残す`, `Keep ${fmtTime(st.rng[0])} – ${fmtTime(st.rng[1])}`));
+  if (ms.length > 1) changes.push(ms.map(t => t.name).join(tx('＋', ' + ')) + tx('：合成して Track 1 に追加', ': mix and add as Track 1'));
+  $('sum').textContent = n ? changes.join(tx('　', ' / ')) + (st.tr.length && ms.length < 2 && st.tr.every(t => t.del) ? tx('（音声なしの動画になります）', ' (the video will have no audio)') : '') : tx('まだ何も変更していません', 'No changes yet');
+  if (ms.length === 1) $('sum').textContent += tx('（合成するには、もう1本選んでください）', ' (select one more track to mix)');
   // 保存後のトラックの並び
-  const res = [...(ms.length > 1 ? ['合成した音声（' + ms.map(t => t.name).join('＋') + '）'] : []), ...st.tr.filter(t => !t.del).map(t => '元の ' + t.name + (t.vol && !(ms.length > 1 && t.mix) ? `（${dbText(t.vol)} dB）` : ''))];
-  $('result').textContent = st.music || !audioDirty() ? '' : '保存後の音声：' + (res.map((x, i) => `Track ${i + 1} ＝ ${x}`).join('　') || 'なし');
+  const res = [...(ms.length > 1 ? [tx('合成した音声（', 'mix (') + ms.map(t => t.name).join(tx('＋', ' + ')) + tx('）', ')')] : []), ...st.tr.filter(t => !t.del).map(t => tx('元の ', 'original ') + t.name + (t.vol && !(ms.length > 1 && t.mix) ? tx(`（${dbText(t.vol)} dB）`, ` (${dbText(t.vol)} dB)`) : ''))];
+  $('result').textContent = st.music || !audioDirty() ? '' : tx('保存後の音声：', 'Audio after saving: ') + (res.map((x, i) => `Track ${i + 1}${tx(' ＝ ', ' = ')}${x}`).join(tx('　', ', ')) || tx('なし', 'none'));
   syncRange(); drawAll();
 }
 // ===== 位置の変更と取り消し =====
@@ -2660,7 +2733,7 @@ function setVol(k, v, done = true) {
 }
 function toggleDel(k) {
   const t = st.tr[k]; if (st.busy || st.music || !t) return;
-  if (!t.del && !st.p.video && st.tr.every(x => x === t || x.del)) { $('saveErr').textContent = '映像がないファイルなので、すべての音声は削除できません'; return; }
+  if (!t.del && !st.p.video && st.tr.every(x => x === t || x.del)) { $('saveErr').textContent = tx('映像がないファイルなので、すべての音声は削除できません', 'This file has no video, so you cannot delete every audio track'); return; }
   $('saveOk').textContent = ''; $('saveErr').textContent = ''; st.sel = k; t.del = !t.del; if (unused(t)) t.solo = false; pushHist(); gains(); refresh();
 }
 function toggleMix(k) { const t = st.tr[k]; if (st.busy || t.noDec) return; st.sel = k; t.mix = !t.mix; if (unused(t)) t.solo = false; gains(); $('saveOk').textContent = ''; pushHist(); refresh(); }
@@ -2693,13 +2766,13 @@ function syncRange() {
   if (document.activeElement !== $('inA')) $('inA').value = fmtTime(a);
   if (document.activeElement !== $('inB')) $('inB').value = fmtTime(b);
   $('len').textContent = fmtTime(b - a); $('rAll').disabled = !isCut(); $('btnRange').disabled = !isCut() || st.busy;
-  const ex = exactOn(); $('aPrev').title = !st.p.video ? '少し戻す' : ex ? '1フレーム戻す' : '前のキーフレーム'; $('aNext').title = !st.p.video ? '少し進める' : ex ? '1フレーム進める' : '次のキーフレーム';
+  const ex = exactOn(); $('aPrev').title = !st.p.video ? tx('少し戻す', 'Back a little') : ex ? tx('1フレーム戻す', 'Back 1 frame') : tx('前のキーフレーム', 'Previous keyframe'); $('aNext').title = !st.p.video ? tx('少し進める', 'Forward a little') : ex ? tx('1フレーム進める', 'Forward 1 frame') : tx('次のキーフレーム', 'Next keyframe');
 }
-function initRange(err) {
+function initRange() {
   const ok = !!st.cp; for (const e of document.querySelectorAll('#range input,#range button')) if (e.id !== 'exact') e.disabled = !ok;
   for (const id of ['hs', 'he', 'dl', 'dr']) $(id).hidden = !ok;
   $('exactOpt').hidden = !ok || !CUT.canSmart(st.cp);
-  $('rangeNote').textContent = ok ? (st.cp.kind === 'mp3' ? `MP3 は約 ${Math.round(st.cp.frameDur * 1000)} ミリ秒単位で切り取ります。` : '') : 'このファイルはカットできません（' + err + '）。音声の編集はできます。';
+  $('rangeNote').textContent = ok ? (st.cp.kind === 'mp3' ? tx(`MP3 は約 ${Math.round(st.cp.frameDur * 1000)} ミリ秒単位で切り取ります。`, `MP3 files are cut in steps of about ${Math.round(st.cp.frameDur * 1000)} ms.`) : '') : tx('このファイルはカットできません（', 'This file cannot be cut (') + em({ message: st.cutErr }) + tx('）。音声の編集はできます。', '). You can still edit the audio.');
 }
 function moveA(dir) {
   const v = st.cp.video, l = v ? (exactOn() ? v.sorted : v.keys) : null, a = st.rng[0];
@@ -2746,7 +2819,7 @@ async function makeDecoder(t, onPcm, onErr) {
   if (t.a.pcm) return { feed: (sec, d) => { const c = pcmDecode(d, t.a); onPcm(sec, c, c[0].length); }, q: () => 0, flush: async () => {}, close() {} };
   if (typeof AudioDecoder === 'undefined') throw new Error('このブラウザは音声の解析に対応していません（Chrome / Edge を使ってください）');
   const cfg = { codec: t.a.codec, sampleRate: t.a.rate, numberOfChannels: t.a.ch || 2 }; if (t.a.desc) cfg.description = t.a.desc;
-  if (!cfg.codec || !(await AudioDecoder.isConfigSupported(cfg).catch(() => ({}))).supported) throw new Error(t.a.name + ' はこのブラウザで再生できません');
+  if (!cfg.codec || !(await AudioDecoder.isConfigSupported(cfg).catch(() => ({}))).supported) throw new Error(t.a.name + tx(' はこのブラウザで再生できません', ' cannot be played in this browser'));
   // デコーダーは最初の時刻からサンプル数だけで数え、途中の空白を無視する。入力の時刻と突き合わせ、30ms を超える差か、4ms を超える差が4回続いたときは、空白とみなして合わせ直す（1〜2ms の丸め誤差は無視する）
   let next = null, dead = false, off = 0; const fifo = [];
   const dec = new AudioDecoder({
@@ -2770,8 +2843,8 @@ async function analyze(gen) {
   await Promise.all(tr.map(async (t, k) => {
     t.pk0 = Math.floor(Math.min(0, t.start) * PK); const n = Math.ceil((t.end + 0.5) * PK) - t.pk0;
     t.lo = new Int8Array(n); t.hi = new Int8Array(n); t.clo = new Int8Array((n >> 5) + 1); t.chi = new Int8Array((n >> 5) + 1); t.done = -1;
-    try { decs[k] = await makeDecoder(t, (s, c, m) => { addPeaks(t, s, c, m); t.done = s; }, (e) => { t.err = '波形を表示できません（' + e.message + '）'; }); }
-    catch (e) { t.err = '波形と試聴なし：' + e.message; t.noDec = true; }
+    try { decs[k] = await makeDecoder(t, (s, c, m) => { addPeaks(t, s, c, m); t.done = s; }, (e) => { t.err = tx('波形を表示できません（', 'Cannot show the waveform (') + em(e) + tx('）', ')'); }); }
+    catch (e) { t.err = tx('波形と試聴なし：', 'No waveform or preview: ') + em(e); t.noDec = true; }
   }));
   if (gen === st.gen) refresh();
   let total = 0; tr.forEach((t, k) => { if (decs[k]) total += t.pk.n; });
@@ -2791,19 +2864,19 @@ async function analyze(gen) {
       if (performance.now() - last > 150) { last = performance.now(); setBar('anBar', count / total); drawAll(); }
     }
     if (gen === st.gen) await Promise.all(decs.map(d => d && d.flush()));
-  } catch (e) { if (gen === st.gen) $('loadErr').textContent = '波形の読み取りに失敗しました：' + e.message; }
+  } catch (e) { if (gen === st.gen) $('loadErr').textContent = tx('波形の読み取りに失敗しました：', 'Could not read the waveform: ') + em(e); }
   decs.forEach(d => d && d.close());
   if (gen === st.gen) { setBar('anBar', null); st.analyzed = gen; drawAll(); }
 }
 
 async function musicPeaks(gen) { // 表示用にだけデコードする（保存には使わない）
   const t = st.tr[0], f = st.file;
-  if (f.size > 400e6 || st.p.duration > 2400) { t.err = '長い音楽のため、波形の表示を省略しました'; return drawAll(); }
+  if (f.size > 400e6 || st.p.duration > 2400) { t.err = tx('長い音楽のため、波形の表示を省略しました', 'Waveform skipped because the file is long'); return drawAll(); }
   try {
     const b = await new OfflineAudioContext(2, 1, t.a.rate).decodeAudioData(await f.arrayBuffer()); if (gen !== st.gen) return;
     const n = Math.ceil((t.end + 0.5) * PK); t.pk0 = 0; t.lo = new Int8Array(n); t.hi = new Int8Array(n); t.clo = new Int8Array((n >> 5) + 1); t.chi = new Int8Array((n >> 5) + 1);
     addPeaks({ ...t, a: { rate: b.sampleRate } }, 0, Array.from({ length: b.numberOfChannels }, (_, c) => b.getChannelData(c)), b.length);
-  } catch (e) { if (gen === st.gen) t.err = '波形を表示できません'; }
+  } catch (e) { if (gen === st.gen) t.err = tx('波形を表示できません', 'Cannot show the waveform'); }
   if (gen === st.gen) drawAll();
 }
 
@@ -2950,7 +3023,7 @@ const now = () => P.anchor === null ? st.pos : ctxAt(performance.now()) - P.anch
 async function play(to = Infinity) {
   if (!st.p || P.on || st.busy) return;
   if (st.pos >= st.p.duration - 0.05) seek(0);
-  const id = ++P.id; P.on = true; P.to = Math.min(to, st.p.duration); P.anchor = null; $('btnPlay').textContent = '■ 停止';
+  const id = ++P.id; P.on = true; P.to = Math.min(to, st.p.duration); P.anchor = null; $('btnPlay').textContent = tx('■ 停止', '■ Stop');
   try {
     if (!P.ctx) P.ctx = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
     await P.ctx.resume();
@@ -2964,7 +3037,7 @@ async function play(to = Infinity) {
       else watchVideo(id); setTimeout(() => { if (id === P.id && P.anchor === null) { P.anchor = ctxAt(performance.now()) - vid.currentTime; pumpAll(id); } }, 600);
     } else { P.anchor = P.ctx.currentTime + 0.08 - from; pumpAll(id); }
     P.timer = setInterval(() => pumpAll(id), 200); follow(id);
-  } catch (e) { if (id === P.id) { stop(); $('vidErr').textContent = '再生できませんでした：' + e.message; } }
+  } catch (e) { if (id === P.id) { stop(); $('vidErr').textContent = tx('再生できませんでした：', 'Could not play: ') + em(e); } }
 }
 function watchVideo(id) { // 表示されたフレームの時刻から音声の基準を決め、ずれが続いたら合わせ直す
   let n = 0, avg = 0; if (!vid.requestVideoFrameCallback) return;
@@ -2995,7 +3068,7 @@ function follow(id) {
   }
   requestAnimationFrame(() => follow(id));
 }
-function stop() { if (!P.on) return; P.on = false; P.id++; clearInterval(P.timer); P.streams.forEach(s => s.close()); P.streams = []; P.anchor = null; vid.pause(); $('btnPlay').textContent = '▶ 再生'; seek(st.pos); }
+function stop() { if (!P.on) return; P.on = false; P.id++; clearInterval(P.timer); P.streams.forEach(s => s.close()); P.streams = []; P.anchor = null; vid.pause(); $('btnPlay').textContent = tx('▶ 再生', '▶ Play'); seek(st.pos); }
 $('btnPlay').onclick = () => P.on ? stop() : play();
 const toHead = () => { const w = P.on; stop(); seek(0); setView(0, st.view[1] - st.view[0]); if (w) play(); };
 $('btnHead').onclick = toHead;
@@ -3036,7 +3109,7 @@ async function addBatch(entries) {
     try {
       const p = await CUT.parseMedia(en.file);
       it.fmt = p.kind === 'ogg' ? p.codec : p.container; it.dur = p.duration; it.video = !!p.isVideo;
-    } catch (e) { it.status = e.message; it.cls = 'st-err'; it.bad = true; }
+    } catch (e) { it.status = em(e); it.cls = 'st-err'; it.bad = true; }
   }
   renderBatch();
 }
@@ -3047,11 +3120,11 @@ function batchTimes() {
 function renderBatch() {
   const { head, tail } = batchTimes();
   const body = $('bBody');
-  if (!B.items.length) { body.innerHTML = '<tr><td colspan="6" class="empty">まだファイルがありません</td></tr>'; }
+  if (!B.items.length) { body.innerHTML = `<tr><td colspan="6" class="empty">${tx('まだファイルがありません', 'No files yet')}</td></tr>`; }
   else body.innerHTML = B.items.map((it, i) => {
     const after = it.dur - head - tail;
-    const afterTxt = it.done ? 'カット済' : it.bad || isNaN(after) ? '–' : after <= 0.05 ? '<span class="st-err">短すぎ</span>' : fmtTime(after);
-    return `<tr><td class="name">${esc(it.name)}</td><td>${it.fmt || '–'}</td><td class="mono">${fmtTime(it.dur)}</td><td class="mono">${afterTxt}</td><td class="${it.cls}">${esc(it.status)}</td><td><button class="x" data-rm="${i}" title="リストから外す" ${B.running ? 'disabled' : ''}>×</button></td></tr>`;
+    const afterTxt = it.done ? tx('カット済', 'Trimmed') : it.bad || isNaN(after) ? '–' : after <= 0.05 ? '<span class="st-err">' + tx('短すぎ', 'Too short') + '</span>' : fmtTime(after);
+    return `<tr><td class="name">${esc(it.name)}</td><td>${it.fmt || '–'}</td><td class="mono">${fmtTime(it.dur)}</td><td class="mono">${afterTxt}</td><td class="${it.cls}">${esc(it.status)}</td><td><button class="x" data-rm="${i}" title="${tx('リストから外す', 'Remove from list')}" ${B.running ? 'disabled' : ''}>×</button></td></tr>`;
   }).join('');
   body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { B.items.splice(Number(b.dataset.rm), 1); renderBatch(); });
   const out = $('bOut').value;
@@ -3059,13 +3132,13 @@ function renderBatch() {
   const noHandle = B.items.filter(it => !it.bad && !it.handle).length;
   $('bNote').textContent =
     out === 'overwrite'
-      ? (FSA ? '元のファイルを直接書き換えます（元に戻せません）。ファイルごとに書き込みの許可を求められることがあります。「フォルダ内のファイルを追加」から追加すると許可は1回で済みます。' : 'このブラウザは上書き保存に対応していません（Chrome / Edge で使えます）。')
-        + (noHandle ? `　※ ${noHandle} 件は上書きできない方法で追加されています。` : '')
-      : out === 'dir' ? '保存先フォルダを選び、「元の名前＋末尾の文字」で保存します。'
-      : 'ファイルを1つずつダウンロードします。複数ダウンロードの許可を求められたら「許可」を選んでください。';
-  if (B.items.some(it => it.video)) $('bNote').textContent += '　動画は再エンコードしないため、最初の削除はキーフレーム単位になります（指定秒数より少し手前から残ります）。';
+      ? (FSA ? tx('元のファイルを直接書き換えます（元に戻せません）。ファイルごとに書き込みの許可を求められることがあります。「フォルダ内のファイルを追加」から追加すると許可は1回で済みます。', 'Overwrites the original files directly (this cannot be undone). The browser may ask for permission for each file. If you use “Add files from a folder”, you are asked only once.') : tx('このブラウザは上書き保存に対応していません（Chrome / Edge で使えます）。', 'This browser cannot overwrite files (use Chrome or Edge).'))
+        + (noHandle ? tx(`　※ ${noHandle} 件は上書きできない方法で追加されています。`, ` Note: ${noHandle} file(s) were added in a way that does not allow overwriting.`) : '')
+      : out === 'dir' ? tx('保存先フォルダを選び、「元の名前＋末尾の文字」で保存します。', 'Choose a folder. Files are saved as “original name + suffix”.')
+      : tx('ファイルを1つずつダウンロードします。複数ダウンロードの許可を求められたら「許可」を選んでください。', 'Downloads the files one by one. If the browser asks about multiple downloads, choose “Allow”.');
+  if (B.items.some(it => it.video)) $('bNote').textContent += tx('　動画は再エンコードしないため、最初の削除はキーフレーム単位になります（指定秒数より少し手前から残ります）。', ' Videos are not re-encoded, so the start is cut at a keyframe (slightly earlier than the time you set).');
   const n = B.items.filter(it => !it.bad).length;
-  $('bSummary').textContent = B.items.length ? `${B.items.length} 件（処理できるもの ${n} 件）` : '';
+  $('bSummary').textContent = B.items.length ? tx(`${B.items.length} 件（処理できるもの ${n} 件）`, `${B.items.length} file(s) (${n} can be processed)`) : '';
   $('bRun').disabled = B.running || !n || isNaN(head) || isNaN(tail);
 }
 ['bHead', 'bTail'].forEach(id => $(id).addEventListener('input', renderBatch));
@@ -3084,16 +3157,16 @@ $('bRun').onclick = async () => {
   if (out === 'overwrite') {
     const skip = targets.filter(it => !it.handle);
     targets = targets.filter(it => it.handle);
-    skip.forEach(it => { it.status = '上書き不可（ファイルをドロップし直してください）'; it.cls = 'st-err'; });
+    skip.forEach(it => { it.status = tx('上書き不可（ファイルをドロップし直してください）', 'Cannot overwrite (drop the file again)'); it.cls = 'st-err'; });
     if (!targets.length) { renderBatch(); return; }
-    if (!confirm(`${targets.length} 個のファイルを上書きします。\n各ファイルの最初 ${head} 秒と最後 ${tail} 秒を削除します。元には戻せません。よろしいですか？`)) return;
+    if (!confirm(tx(`${targets.length} 個のファイルを上書きします。\n各ファイルの最初 ${head} 秒と最後 ${tail} 秒を削除します。元には戻せません。よろしいですか？`, `Overwrite ${targets.length} file(s)?\nThe first ${head} sec and the last ${tail} sec of each file will be removed. This cannot be undone.`))) return;
   }
   let dir = null;
   if (out === 'dir') { try { dir = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { return; } }
   B.running = true; renderBatch();
   let okN = 0, ngN = 0;
   for (const it of targets) {
-    it.status = '処理中…'; it.cls = 'st-run'; renderBatch();
+    it.status = tx('処理中…', 'Processing…'); it.cls = 'st-run'; renderBatch();
     try {
       const file = it.handle ? await it.handle.getFile() : it.file;
       const p = await CUT.parseMedia(file);
@@ -3112,12 +3185,12 @@ $('bRun').onclick = async () => {
         download(blob, base + suffix + ext);
         await new Promise(res => setTimeout(res, 400));
       }
-      it.status = '完了（' + fmtTime(r.start) + ' 〜 ' + fmtTime(r.end) + ' を保存）'; it.cls = 'st-ok'; okN++;
-    } catch (e) { it.status = 'エラー：' + e.message; it.cls = 'st-err'; ngN++; }
+      it.status = tx('完了（' + fmtTime(r.start) + ' 〜 ' + fmtTime(r.end) + ' を保存）', 'Done (saved ' + fmtTime(r.start) + ' – ' + fmtTime(r.end) + ')'); it.cls = 'st-ok'; okN++;
+    } catch (e) { it.status = tx('エラー：', 'Error: ') + em(e); it.cls = 'st-err'; ngN++; }
     renderBatch();
   }
   B.running = false; renderBatch();
-  $('bSummary').textContent = `完了 ${okN} 件` + (ngN ? `／エラー ${ngN} 件` : '') + (out === 'overwrite' && okN ? '（上書きした曲は再実行しても二重にカットされません）' : '');
+  $('bSummary').textContent = tx(`完了 ${okN} 件`, `Done: ${okN}`) + (ngN ? tx(`／エラー ${ngN} 件`, ` / Errors: ${ngN}`) : '') + (out === 'overwrite' && okN ? tx('（上書きした曲は再実行しても二重にカットされません）', ' (files already overwritten will not be trimmed twice)') : '');
 };
 renderBatch();
 // 1つなら編集、2つ以上なら一括カット。編集中の内容は残るので、閉じれば続きに戻れる
@@ -3136,7 +3209,7 @@ const pick = async () => {
 };
 $('drop').onclick = pick; $('open').onclick = pick;
 $('fileIn').onchange = () => { const fs = [...$('fileIn').files]; $('fileIn').value = ''; openEntries(fs.map(f => ({ file: f, handle: null }))); };
-function loadGuard(f, h) { if (st.busy) return; if (dirty() && !$('saveOk').textContent && !confirm('保存していない変更があります。別のファイルを開きますか？')) return; loadFile(f, h); }
+function loadGuard(f, h) { if (st.busy) return; if (dirty() && !$('saveOk').textContent && !confirm(tx('保存していない変更があります。別のファイルを開きますか？', 'You have unsaved changes. Open another file anyway?'))) return; loadFile(f, h); }
 for (const n of ['dragenter', 'dragover']) document.addEventListener(n, (e) => { e.preventDefault(); document.body.classList.add('over'); });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 document.addEventListener('drop', async (e) => {
@@ -3145,7 +3218,7 @@ document.addEventListener('drop', async (e) => {
   const files = [...e.dataTransfer.files], hs = await Promise.all([...e.dataTransfer.items].filter(i => i.kind === 'file').map(i => i.getAsFileSystemHandle ? i.getAsFileSystemHandle().catch(() => null) : null));
   const en = []; let dir = false;
   for (let i = 0; i < files.length; i++) { const h = hs[i]; if (h && h.kind === 'directory') { dir = true; en.push(...await dirEntries(h)); } else en.push({ file: files[i], handle: h && h.kind === 'file' ? h : null }); }
-  if (!en.length && dir) $('loadErr').textContent = 'フォルダの中に、対応している動画や音楽がありません'; else openEntries(en, dir);
+  if (!en.length && dir) $('loadErr').textContent = tx('フォルダの中に、対応している動画や音楽がありません', 'No supported video or audio files in this folder'); else openEntries(en, dir);
 });
 
 // ===== 音声の合成 =====
@@ -3196,7 +3269,7 @@ async function mixDown(J, sel, rate, ch, total, onChunk) {
       c = downmix(c, n, ch, t.a);
       if (s.next === null || Math.abs(sec - s.next) > 0.004) { if (s.rs) s.rs.flush(); s.pos = Math.round((sec + t.shift) * rate); s.rs = new Resampler(r, rate, ch, (o, m) => { put(s.pos, o, m, g); s.pos += m; }); }
       s.next = sec + n / r; s.rs.push(c, n);
-    }, (e) => { err = new Error(t.name + ' を読み取れません（' + e.message + '）'); });
+    }, (e) => { err = new Error(t.name + tx(' を読み取れません（', ' could not be read (') + em(e) + tx('）', ')')); });
     return s;
   }));
   const feed = async (s) => {
@@ -3272,7 +3345,7 @@ async function buildAudio(J, sink, onProg) {
   const jobs = [...(mixed.length ? [[mixed, true]] : []), ...live.filter(t => t.vol && !mixed.includes(t)).map(t => [[t], false])], mixes = [], w = jobs.length ? 0.9 : 0;
   for (const [sel, insert] of jobs) {
     const m = await makeMix(J, sel, insert, (v) => onProg((mixes.length + v) / jobs.length * w)); mixes.push(m);
-    if (m.gainDb < -0.05) st.mixNote += `（音割れを防ぐため、${insert ? '合成した音声' : m.name}の音量を ${(-m.gainDb).toFixed(1)} dB 下げました）`;
+    if (m.gainDb < -0.05) st.mixNote += tx(`（音割れを防ぐため、${insert ? '合成した音声' : m.name}の音量を ${(-m.gainDb).toFixed(1)} dB 下げました）`, ` (${insert ? 'The mix' : m.name} was lowered by ${(-m.gainDb).toFixed(1)} dB to prevent clipping)`);
   }
   const { parts } = await shiftMedia(J.p, sh, dl, mixes);
   return emitParts(J.file, parts, sink, (v) => onProg(w + v * (1 - w)));
@@ -3281,7 +3354,7 @@ async function buildTo(sink) {
   const bar = (v) => setBar('saveBar', v); st.mixNote = '';
   if (!isCut()) return buildAudio(st, sink, bar);
   const exact = exactOn(), [a, b] = st.rng, asFile = (parts) => new File(parts, st.file.name, { type: st.p.mime });
-  const cut = async (cp, S, E) => { try { return await CUT.cutMedia(cp, S, E, { exact, keepTags: $('keepTags').checked }); } catch (e) { throw new Error(e.message + (exact ? '（「開始をフレーム単位で正確に」を外すと保存できることがあります）' : '')); } };
+  const cut = async (cp, S, E) => { try { return await CUT.cutMedia(cp, S, E, { exact, keepTags: $('keepTags').checked }); } catch (e) { throw new Error(em(e) + (exact ? tx('（「開始をフレーム単位で正確に」を外すと保存できることがあります）', ' (turning off “Frame-accurate start” may help)') : '')); } };
   if (!audioDirty()) { const r = await cut(st.cp, a, b); bar(0.9); return sink(new Blob(r.parts)); }
   // 音声の変更もあるとき：①前後に余裕を持たせて無劣化で切り出す（長い録画でも必要な分だけ処理する）②音声を編集 ③正確な位置で切る
   const M = 1 + Math.max(0, ...st.tr.map(t => Math.abs(t.shift))), want = CUT.cutRange(st.cp, a, b, { exact });
@@ -3295,29 +3368,46 @@ async function buildTo(sink) {
 }
 async function run(fn) {
   if (st.busy) return; stop(); st.busy = true; $('saveOk').textContent = ''; $('saveErr').textContent = ''; setBar('saveBar', 0); refresh();
-  try { await fn(); } catch (e) { $('saveErr').textContent = '保存できませんでした：' + e.message; }
+  try { await fn(); } catch (e) { $('saveErr').textContent = tx('保存できませんでした：', 'Could not save: ') + em(e); }
   st.busy = false; setBar('saveBar', null); refresh();
 }
 async function writeHandle(h) { const w = await h.createWritable(); try { await buildTo((x) => w.write(x)); await w.close(); } catch (e) { await w.abort().catch(() => {}); throw e; } }
 $('save').onclick = async () => {
-  const m = st.file.name.match(EXT), ext = m ? m[0] : '.mp4', name = st.file.name.replace(EXT, '') + '_編集' + ext;
+  const m = st.file.name.match(EXT), ext = m ? m[0] : '.mp4', name = st.file.name.replace(EXT, '') + tx('_編集', '_edited') + ext;
   if (typeof window.showSaveFilePicker === 'function') {
-    let h; try { h = await window.showSaveFilePicker({ suggestedName: name, types: saveTypes(ext) }); } catch (e) { if (e.name !== 'AbortError') $('saveErr').textContent = '保存先を開けませんでした：' + e.message; return; }
-    return run(async () => { await writeHandle(h); $('saveOk').textContent = '「' + h.name + '」に保存しました' + st.mixNote; });
+    let h; try { h = await window.showSaveFilePicker({ suggestedName: name, types: saveTypes(ext) }); } catch (e) { if (e.name !== 'AbortError') $('saveErr').textContent = tx('保存先を開けませんでした：', 'Could not open the save location: ') + em(e); return; }
+    return run(async () => { await writeHandle(h); $('saveOk').textContent = tx('「' + h.name + '」に保存しました', 'Saved to “' + h.name + '”') + st.mixNote; });
   }
-  run(async () => { const bs = []; await buildTo((x) => { bs.push(x); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(bs, { type: st.p.mime })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('saveOk').textContent = '「' + name + '」を保存しました' + st.mixNote; });
+  run(async () => { const bs = []; await buildTo((x) => { bs.push(x); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(bs, { type: st.p.mime })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('saveOk').textContent = tx('「' + name + '」を保存しました', 'Saved “' + name + '”') + st.mixNote; });
 };
 $('over').onclick = async () => {
-  if (!confirm('「' + st.file.name + '」を上書きします。' + (isCut() ? `${fmtTime(st.rng[0])} 〜 ${fmtTime(st.rng[1])} だけが残り、ほかの部分は消えます。` : '') + '元のファイルには戻せません。よろしいですか？')) return;
+  if (!confirm(tx('「' + st.file.name + '」を上書きします。', 'Overwrite “' + st.file.name + '”? ') + (isCut() ? tx(`${fmtTime(st.rng[0])} 〜 ${fmtTime(st.rng[1])} だけが残り、ほかの部分は消えます。`, `Only ${fmtTime(st.rng[0])} – ${fmtTime(st.rng[1])} will remain; everything else will be lost. `) : '') + tx('元のファイルには戻せません。よろしいですか？', 'This cannot be undone.'))) return;
   const h = st.handle; let ok = false;
-  try { const o = { mode: 'readwrite' }; if (await h.queryPermission(o) !== 'granted' && await h.requestPermission(o) !== 'granted') { $('saveErr').textContent = '書き込みが許可されませんでした'; return; } } catch (e) { $('saveErr').textContent = e.message; return; }
+  try { const o = { mode: 'readwrite' }; if (await h.queryPermission(o) !== 'granted' && await h.requestPermission(o) !== 'granted') { $('saveErr').textContent = tx('書き込みが許可されませんでした', 'Permission to write was not granted'); return; } } catch (e) { $('saveErr').textContent = em(e); return; }
   await run(async () => { vid.removeAttribute('src'); vid.load(); await writeHandle(h); ok = true; });
-  if (ok) { await loadFile(await h.getFile(), h, true); $('saveOk').textContent = '上書き保存しました' + st.mixNote; }
+  if (ok) { await loadFile(await h.getFile(), h, true); $('saveOk').textContent = tx('上書き保存しました', 'File overwritten') + st.mixNote; }
   else { vid.src = st.url; }
 };
 addEventListener('beforeunload', (e) => { if (st.busy || B.running || (dirty() && !$('saveOk').textContent)) e.preventDefault(); });
 $('warn').hidden = FSA && typeof VideoEncoder === 'function' && typeof AudioEncoder === 'function';
 readCol();
+
+// data-en の付いた要素を切り替える。日本語の中身は data-ja に覚えておく。編集中の内容はそのまま残す
+function applyLang() {
+  document.documentElement.lang = lang; document.title = tx('録画トラックカッター', 'Recording Track Cutter');
+  document.querySelectorAll('[data-en]').forEach(e => { if (e.dataset.ja == null) e.dataset.ja = e.innerHTML; e.innerHTML = tx(e.dataset.ja, e.dataset.en); });
+  for (const a of ['title', 'aria-label']) document.querySelectorAll('[data-en-' + a + ']').forEach(e => { if (!e.hasAttribute('data-ja-' + a)) e.setAttribute('data-ja-' + a, e.getAttribute(a)); e.setAttribute(a, e.getAttribute('data-' + lang + '-' + a)); });
+  document.querySelectorAll('.lang button').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
+  if (st.p) { st.tr.forEach((t, k) => { if (t.auto) t.name = autoName(k, st.music); }); showInfo(); initRange(); buildLanes(); refresh(); }
+  renderBatch();
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => {
+  if (st.busy || B.running || b.dataset.lang === lang) return;
+  stop(); lang = b.dataset.lang; try { localStorage.setItem('home.lang', lang); } catch (e) {}
+  $('loadErr').textContent = ''; $('saveErr').textContent = '';
+  applyLang();
+});
+applyLang();
 
 </script>
 </body>

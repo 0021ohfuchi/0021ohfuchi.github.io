@@ -10,6 +10,16 @@
 <meta name="description" content="譜面を見て曲名を当てる「太鼓の達人 曲当てクイズ」など、ブラウザで遊べるツールを置いています。">
 <meta property="og:site_name" content="0021ohfuchi">
 <meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<script>
+// 表示テーマ: 前に選んだもの → 端末の設定 の順で決める（描画前に決めて、白い画面が一瞬出るのを防ぐ）
+(function(){
+  var t=null; try{t=localStorage.getItem('home.theme');}catch(e){}
+  if(t!=='light'&&t!=='dark') t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.dataset.theme=t;
+  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#12181c':'#ffffff';
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -21,35 +31,48 @@
 <style>
 :root{
   --text:#08131a; --sub:#5b6266; --dim:#8a9094; --line:#e8e8e8; --soft:#f5f5f5;
+  --bg:#fff; --panel:#fff; --border:#d5d5d5; --edge:rgba(0,0,0,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --text:#e9edef; --sub:#a9b2b7; --dim:#8b959a; --line:#2a3339; --soft:#1c2429;
+  --bg:#12181c; --panel:#1c2429; --border:#3c474e; --edge:rgba(255,255,255,.1);
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;color:var(--text);background:#fff;
+body{margin:0;color:var(--text);background:var(--bg);
   font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-weight:400;line-height:1.8;
   -webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
 
 /* ヘッダー */
-.nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:8px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em}
-.brand img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(0,0,0,.06)}
+.brand img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--edge)}
 .nav ul{display:flex;gap:4px;margin:0 12px 0 auto;padding:0;list-style:none}
 .nav ul a{display:block;padding:6px 12px;font-size:14px;color:var(--sub);border-radius:999px;transition:background .15s,color .15s}
 .nav ul a:hover{background:var(--soft);color:var(--text)}
 .pill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .15s,background .15s}
-.pill.outline{border:1px solid #d5d5d5;background:#fff;color:var(--text)}
+.pill.outline{border:1px solid var(--border);background:var(--bg);color:var(--text)}
 .pill.outline:hover{background:var(--soft)}
 .pill svg{width:16px;height:16px;flex:none}
 /* 日本語 / 英語の切り替え */
-.lang{display:flex;flex:none;padding:3px;border:1px solid #d5d5d5;border-radius:999px}
+.lang{display:flex;flex:none;padding:3px;border:1px solid var(--border);border-radius:999px}
 .lang button{font:inherit;font-size:12px;font-weight:700;line-height:1;padding:7px 10px;border:0;border-radius:999px;background:none;color:var(--sub);cursor:pointer}
-.lang button.on{background:var(--text);color:#fff}
+.lang button.on{background:var(--text);color:var(--bg)}
+/* ライト / ダークの切り替え（押すと切り替わる先のアイコンを出す） */
+.theme{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;padding:0;border:1px solid var(--border);border-radius:50%;background:none;color:var(--sub);cursor:pointer}
+.theme:hover{background:var(--soft);color:var(--text)}
+.theme svg{width:17px;height:17px}
+.theme .sun,[data-theme="dark"] .theme .moon{display:none}
+[data-theme="dark"] .theme .sun{display:block}
 
 /* プロフィール */
 .profile{max-width:620px;margin:0 auto;padding:56px 24px 40px;text-align:center}
-.avatar{display:block;width:96px;height:96px;margin:0 auto 16px;border-radius:50%;object-fit:cover;background:var(--soft);border:1px solid rgba(0,0,0,.06)}
+.avatar{display:block;width:96px;height:96px;margin:0 auto 16px;border-radius:50%;object-fit:cover;background:var(--soft);border:1px solid var(--edge)}
 .profile h1{margin:0;font-size:24px;font-weight:700;line-height:1.4}
 .profile p{margin:14px 0 0;font-size:15px;color:var(--text);line-height:1.9}
 .links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
@@ -65,7 +88,7 @@ section{padding:40px 0}
 /* 記事カード風のグリッド */
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px 24px}
 .item{display:flex;flex-direction:column;min-width:0}
-.item .thumb{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--soft);border:1px solid rgba(0,0,0,.04)}
+.item .thumb{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--soft);border:1px solid var(--edge)}
 .item .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .item .thumb .kind{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;line-height:1;padding:5px 8px;border-radius:4px;background:rgba(8,19,26,.75);color:#fff}
 .item h3{margin:12px 0 0;font-size:16px;font-weight:700;line-height:1.6;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -100,11 +123,11 @@ section{padding:40px 0}
 .news-list .body{min-width:0}
 .news-tag{display:block;font-size:12px;color:var(--dim)}
 .news-more{margin-top:24px;text-align:center}
-.news-more button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;height:40px;padding:0 24px;border-radius:999px;border:1px solid #d5d5d5;background:#fff;color:var(--text)}
+.news-more button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;height:40px;padding:0 24px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
 .news-more button:hover{background:var(--soft)}
 .hidden{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(8,19,26,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal-box{background:#fff;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.2);padding:24px;width:100%;max-width:600px}
+.modal-box{background:var(--panel);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.2);padding:24px;width:100%;max-width:600px}
 .modal-box h2{margin:0 0 12px;font-size:18px;font-weight:700}
 .modal-box .news-list{max-height:60vh;overflow-y:auto}
 
@@ -162,6 +185,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <li><a href="#contact" data-en="Contact">お問い合わせ</a></li>
     </ul>
     <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ja">JA</button><button type="button" data-lang="en">EN</button></div>
+    <button type="button" class="theme" id="themeBtn"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
   </div>
 </nav>
 
@@ -329,6 +353,30 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   m.onclick=e=>{if(e.target===m)m.classList.add('hidden');};
   document.addEventListener('keydown',e=>{if(e.key==='Escape')m.classList.add('hidden');});
 
+  // ---------- ライト / ダークの切り替え ----------
+  const root=document.documentElement, TKEY='home.theme';
+  function applyTheme(v){
+    root.dataset.theme=v;
+    document.querySelector('meta[name="theme-color"]').content=v==='dark'?'#12181c':'#ffffff';
+    labelTheme();
+  }
+  function labelTheme(){
+    const d=root.dataset.theme==='dark';
+    const s=EN()?(d?'Switch to light mode':'Switch to dark mode'):(d?'ライトモードにする':'ダークモードにする');
+    $('themeBtn').setAttribute('aria-label',s); $('themeBtn').title=s;
+  }
+  $('themeBtn').onclick=()=>{
+    const v=root.dataset.theme==='dark'?'light':'dark';
+    try{localStorage.setItem(TKEY,v);}catch(e){}
+    applyTheme(v);
+  };
+  // 自分で選んでいない間は、端末の設定の変更に合わせる
+  const mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+  if(mq&&mq.addEventListener) mq.addEventListener('change',e=>{
+    let v=null; try{v=localStorage.getItem(TKEY);}catch(e){}
+    if(v!=='light'&&v!=='dark') applyTheme(e.matches?'dark':'light');
+  });
+
   // ---------- 言語の切り替え ----------
   // data-en の付いた要素は、英語のときその中身（HTML）に置き換える。日本語の中身は data-ja に覚えておく
   function applyLang(){
@@ -339,7 +387,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     });
     document.querySelectorAll('.lang button').forEach(b=>{b.classList.toggle('on',b.dataset.lang===lang);b.setAttribute('aria-pressed',b.dataset.lang===lang);});
     $('quizLink').href='/taiko-quiz/?lang='+lang; // クイズも同じ言語で開く
-    renderVideos(); renderNews();
+    labelTheme(); renderVideos(); renderNews();
   }
   document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{
     lang=b.dataset.lang; try{localStorage.setItem(KEY,lang);}catch(e){}

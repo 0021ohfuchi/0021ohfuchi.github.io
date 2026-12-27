@@ -3,7 +3,7 @@
 # 作品の説明は info/、価格の記録は history/ に、64個に分けて書く（ページでは開いた作品の分だけ読み込む）。
 # GitHub Actions（.github/workflows/game-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
 #   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
-#   prices … 作品の一覧はそのままで、価格だけを新しくする（Switch・Steam・Xbox。PlayStation は full のときだけ）
+#   prices … 作品の一覧はそのままで、価格だけを新しくする（Switch・Steam と、Xbox の人気作。PlayStation は full のときだけ）
 # 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル]。並びは人気順。
 import base64, json, os, re, sys, threading, time
 from fetch_game_deals import get, chunks, iso, snap_links, ns_title, ps_price, steam_search, steam_items, NOW, \
@@ -168,9 +168,9 @@ def pc_items(ids):
 
 
 # ---------- Xbox ----------
-def xb_full():
+def xb_full(clicks=XB_CLICKS):
     rows = []
-    for x in xbox_browse('https://www.xbox.com/ja-JP/games/browse', XB_CLICKS):
+    for x in xbox_browse('https://www.xbox.com/ja-JP/games/browse', clicks, 75):
         it = xbox_item(x)
         if not it:
             continue
@@ -264,7 +264,7 @@ def main():
         if mode != 'full':        # ns / ps / pc / xb …  そのストアだけ作り直す
             jobs = [j for j in jobs if j[0] == mode]
     else:
-        jobs = [('ns', lambda: save('ns', ns_prices(load('ns')['items']))), ('pc', lambda: save('pc', pc_items([i[0] for i in load('pc')['items']]))), ('xb', xb_full)]
+        jobs = [('ns', lambda: save('ns', ns_prices(load('ns')['items']))), ('pc', lambda: save('pc', pc_items([i[0] for i in load('pc')['items']]))), ('xb', lambda: xb_full(160))]     # Xbox は開くほど遅くなるので、毎日は人気の約4000本だけ
     ts = [threading.Thread(target=run, args=j) for j in jobs]
     for t in ts:
         t.start()

@@ -3,14 +3,7 @@ UA='0021ohfuchi-game-deals/1.0 (+https://0021ohfuchi.github.io/game-deals/)'
 def g(u): return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':UA}),timeout=60).read().decode('utf-8','replace')
 print('## start')
 h=g('https://store-jp.nintendo.com/item/software/D70010000004497')
-i=h.find('"tagList":{'); print('NSTAG',h[i:i+2600])
-i=h.find('shortDescription'); 
-for m in re.finditer(r'"(c_[a-zA-Z]*(?:[Gg]enre|[Tt]ag)[a-zA-Z]*)":(.{0,300})',h): print('NSC',m[1],m[2][:300])
-print('LINKTAG',re.findall(r'href="([^"]*list/tag/[^"]*)"',h)[:10])
-for u in json.load(open('game-deals/catalog-ps.json'))['items'][:12]:
-    try:
-        x=g(f'https://store.playstation.com/ja-jp/concept/{u[0]}'); print('PSG',u[1][:30],re.findall(r'#genre-value"><span[^>]*>([^<]*)',x)); time.sleep(.7)
-    except Exception as e: print('PSE',u[0],repr(e))
+print('NSG',re.findall(r'"name":"([^"]+)","id":"([A-Z_]+)","link":"list.{6}tag.{6}(\d+)"',h[h.find('"tagList":{'):][:6000]))
 from playwright.sync_api import sync_playwright
 U='https://www.xbox.com/ja-JP/games/browse/DynamicChannel.GameDeals'
 cat=collections.Counter(); av=collections.Counter(); resp=[]
@@ -19,7 +12,7 @@ with sync_playwright() as p:
     pg.on('response',lambda r: resp.append(r) if 'browse' in r.url and 'xboxservices' in r.url else None)
     pg.goto(U,wait_until='domcontentloaded'); pg.wait_for_timeout(6000)
     st=pg.evaluate('()=>JSON.stringify(window.__PRELOADED_STATE__&&window.__PRELOADED_STATE__.core2.products.productSummaries||null)')
-    s=json.loads(st) if st else {}
+    H=g(U); s=json.loads(re.search(r'__PRELOADED_STATE__\s*=\s*(\{.*?\});?\s*(?:</script>|window\.|\n)',H,re.S)[1])['core2']['products']['productSummaries']
     one=next(iter(s.values()),{}); one.pop('description',0); print('SUM',json.dumps(one,ensure_ascii=False)[:5000])
     t=time.time()
     for k in range(6):

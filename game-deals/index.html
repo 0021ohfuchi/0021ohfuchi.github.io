@@ -305,9 +305,9 @@ footer p{margin:0 0 8px}
       // 同じ題名は1つにまとめる。セール一覧にある機種の価格は、そちらのほうが新しいので使わない
       const by=new Map(), t=now();
       data.games.forEach(g=>[g.title,g.ja].forEach(x=>{const k=tkey(x); if(k&&!by.has(k)) by.set(k,g);}));
-      const ids=new Set(data.games.flatMap(keys));
+      const ids=new Set(data.games.flatMap(keys)), urls=new Set(data.games.flatMap(g=>g.offers.map(o=>o.u)));   // 機種違いをまとめた作品は番号を1つしか持たないので、リンク先でも見分ける
       all.forEach(([k,c])=>c.items.forEach((i,n)=>{
-        const m=CAT[k](i), key1=keys(m.id)[0]; if(ids.has(key1)) return;
+        const m=CAT[k](i), key1=keys(m.id)[0]; if(ids.has(key1)||urls.has(m.o.u)) return;
         const over=i[4]&&i[4]<t, o=Object.assign({},m.o,{p:over?i[3]:i[2],n:i[3],y:1,at:c.at},i[4]&&!over?{e:i[4]}:{});
         const tk=tkey(i[1]), g=by.get(tk);
         if(g){g.gn=(g.gn||0)|(i[7]||0); Object.keys(m.id).forEach(x=>{if(!g[x]) g[x]=m.id[x];});}

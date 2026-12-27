@@ -102,6 +102,19 @@ tr.win td{font-weight:700}
 .more{display:block;margin:20px auto 0}
 footer{padding:20px 0 40px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
 footer p{margin:0 0 8px}
+/* セール最安: 無料と同じグリッド。価格の比較を開いたゲームだけ、横幅いっぱいの行に広げる */
+.list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px 12px;grid-auto-flow:dense}
+.nb{white-space:nowrap}
+.grid .row:has(details[open]){grid-column:1/-1;border-top:1px solid var(--line)}
+.grid .row:not(:has(details[open])){position:relative;padding:0;border:0;min-width:0}
+.grid .row:not(:has(details[open])) .head{display:block}
+.grid .row:not(:has(details[open])) .pic{aspect-ratio:16/9;font-size:26px}
+.grid .row:not(:has(details[open])) .ttl{margin-top:8px}
+.grid .row:not(:has(details[open])) .ttl a{text-decoration:none}
+.grid .row:not(:has(details[open])) .ttl a:hover{text-decoration:underline}
+.grid .row:not(:has(details[open])) .star{position:absolute;top:6px;right:6px;margin:0;width:36px;height:36px;border-radius:50%;background:var(--bg)}
+.grid .row:not(:has(details[open])) .abroad{display:none}
+.grid .row:not(:has(details[open])) details{margin:0;font-size:12px}
 @media (max-width:420px){.head{grid-template-columns:92px 1fr auto}}
 .plats{display:flex;gap:6px;overflow-x:auto;margin-top:12px}
 .plats button{flex:none;height:36px;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:var(--bg);font-size:13px;cursor:pointer}
@@ -197,7 +210,7 @@ footer p{margin:0 0 8px}
       '<button class="star" data-star="'+esc(key(g))+'" aria-pressed="'+on+'" aria-label="'+esc(name)+'をウォッチ">'+(on?'★':'☆')+'</button>'+
       '<div class="best"><strong>'+yen(b)+'</strong>'+(d?'<span class="tag">-'+d+'%</span> ':'')+
       (g.drop&&b.y&&!b.pk&&g.drop.h===plat(b)?'<span class="tag hot">値下げ</span> ':'')+
-      '<span class="meta">'+esc(b.s)+(b.hw?'（'+esc(b.hw)+(b.pk?'・'+PK[b.pk]:'')+'）':'')+(d?' ・ 通常 '+(b.y?'':'約')+'¥'+num(b.n):'')+(b.e&&b.e>now()?' ・ '+date(b.e,false)+'まで':'')+'</span></div></div>';
+      '<span class="meta">'+esc(b.s)+(b.hw?'（'+esc(b.hw)+(b.pk?'・'+PK[b.pk]:'')+'）':'')+(d?' <span class="nb">・ 通常 '+(b.y?'':'約')+'¥'+num(b.n)+'</span>':'')+(b.e&&b.e>now()?' <span class="nb">・ '+date(b.e,false)+'まで</span>':'')+'</span></div></div>';
     const hs=Object.keys(H).filter(h=>os.some(o=>o.y&&plat(o)===h&&(used||o.pk!=='used')));
     if(hs.length>1) h+='<p class="abroad">'+hs.map(x=>H[x]+' ¥'+num(Math.min(...os.filter(o=>o.y&&plat(o)===x&&(used||o.pk!=='used')).map(o=>o.p)))).join(' ・ ')+'</p>';
     if(old&&old!==b&&old.p<b.p) h+='<p class="abroad">中古なら '+esc(old.s)+' が¥'+num(old.p)+'（'+esc(old.hw)+'）</p>';
@@ -251,7 +264,7 @@ footer p{margin:0 0 8px}
       if(sort==='rate') v.sort((a,b)=>(b.rate||0)-(a.rate||0)||(b.revs||0)-(a.revs||0));
       if(sort==='drop') v.sort((a,b)=>(b.drop?b.drop.at:0)-(a.drop?a.drop.at:0));
       h='<div class="tools"><select id="sort" aria-label="並び順">'+[['pop','人気順'],['off','割引率が高い順'],['low','安い順'],['rate','評価が高い順'],['drop','最近の値下げ順']].map(o=>'<option value="'+o[0]+'"'+(o[0]===sort?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+(!hw||hw==='PC'?abroadBox():'')+usedBox()+'</div>'+
-        '<ul class="list">'+v.slice(0,shown).map(g=>row(g)).join('')+'</ul>'+(v.length>shown?'<button class="btn more" id="more">もっと見る</button>':'')+(v.length?'':'<p class="empty">価格のデータがまだありません。</p>');
+        '<ul class="list grid">'+v.slice(0,shown).map(g=>row(g)).join('')+'</ul>'+(v.length>shown?'<button class="btn more" id="more">もっと見る</button>':'')+(v.length?'':'<p class="empty">価格のデータがまだありません。</p>');
     }else if(tab==='watch'){
       const v=watch.map(w=>[byKey(w.k)||w.g,w]).filter(x=>x[0]&&x[0].offers&&has(x[0]));
       h=v.length?'<p class="note">ページを開くと、そのときの価格と希望価格を比べます。このブラウザにだけ保存されます。</p><div class="tools">'+abroadBox()+usedBox()+'</div><ul class="list">'+v.map(x=>row(x[0],x[1])).join('')+'</ul>'

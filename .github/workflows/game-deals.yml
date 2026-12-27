@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # 待っている間に進んだ分も含めて、いちばん新しい状態から始める
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

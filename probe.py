@@ -1,18 +1,26 @@
-import urllib.request,re,json,time
+import urllib.request,re,json
 UA='0021ohfuchi-game-deals/1.0 (+https://0021ohfuchi.github.io/game-deals/)'
-def g(u,ua=UA):
-    try:
-        r=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':ua,'Accept-Language':'ja'}),timeout=40); return r.status,r.read().decode('utf-8','replace')
-    except Exception as e: return repr(e),''
+U='https://www.xbox.com/ja-JP/games/browse/DynamicChannel.GameDeals'
+print('## plain')
+try:
+    r=urllib.request.urlopen(urllib.request.Request(U,headers={'User-Agent':UA}),timeout=60); h=r.read().decode(); print(r.status,len(h))
+    i=h.find('__PRELOADED_STATE__'); print('STATE',i,h[i:i+200])
+    m=re.search(r'__PRELOADED_STATE__\s*=\s*(\{.*?\});?\s*(?:</script>|window\.|\n)',h,re.S)
+    if m:
+        try:
+            d=json.loads(m[1]); print('KEYS',list(d)); 
+            for k,v in d.items(): print('K',k,(list(v) if isinstance(v,dict) else str(v))[:20])
+            c=d.get('core2') or {}
+            print('C2',json.dumps(c.get('channels'))[:1500]); p=(c.get('products') or {}).get('productSummaries') or {}
+            print('PS',len(p),json.dumps(next(iter(p.values()),None),ensure_ascii=False)[:3000])
+        except Exception as e: print('ERR',repr(e),m[1][-200:])
+    print('LINKS',len(set(re.findall(r'/games/store/[^"/]+/\w+',h))))
+except Exception as e: print(repr(e))
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(locale='ja-JP',viewport={'width':1280,'height':3000})
-    pg.goto('https://www.xbox.com/ja-JP/games/browse/DynamicChannel.GameDeals',wait_until='domcontentloaded'); pg.wait_for_selector('main a[href*="/games/store/"]')
-    print('## start')
-    J='()=>{const a=[...document.querySelectorAll(\'main a[href*="/games/store/"]\')];return [a.length,a.slice(-2).map(x=>[x.href,x.getAttribute("aria-label"),x.title,x.innerText,[...x.querySelectorAll("img")].map(i=>i.src)])]}'
-    print(pg.evaluate(J))
-    t=time.time()
-    for i in range(12):
-        pg.get_by_role('button',name='もっと表示する').click(); n=(i+2)*25
-        pg.wait_for_function('n=>document.querySelectorAll(\'main a[href*="/games/store/"]\').length>=n',arg=n,timeout=30000)
-    print(time.time()-t,pg.evaluate(J)); b.close()
+    pg.on('response',lambda r: print('RES',r.status,r.request.method,r.url[:200]) if 'xboxservices' in r.url or 'emerald' in r.url else None)
+    pg.on('console',lambda m: print('CON',m.text[:300]) if m.type=='error' else None)
+    r=pg.goto(U,wait_until='domcontentloaded'); pg.wait_for_timeout(15000)
+    print('## pw',r.status,pg.title(),pg.url); print(pg.locator('body').inner_text()[:1500])
+    b.close()

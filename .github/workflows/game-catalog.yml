@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'full = 一覧を作り直す / prices = 価格だけ'
+        description: 'full = 一覧を作り直す / prices = 価格だけ / ns・ps・pc = そのストアだけ作り直す'
         default: full
 
 permissions:
@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: ストアのページを開くためのブラウザを入れる
-        if: env.MODE == 'full'
+        if: env.MODE != 'prices'
         run: |
           pip install playwright
           playwright install --with-deps chromium

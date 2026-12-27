@@ -4,12 +4,13 @@
 #   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
 #   prices … 作品の一覧はそのままで、価格だけを新しくする（Switch と Steam。PlayStation は full のときだけ）
 # 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種]。並びは人気順。
-import json, os, re, sys, threading, time
+import base64, json, os, re, sys, threading, time
 from fetch_game_deals import get, chunks, iso, snap_links, ns_title, ps_price, steam_search, steam_items, NOW
 
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals')
 STEAM_N = 5000       # Steam は人気順にこの本数まで
 IMG_N = 6000         # 画像の URL を入れる本数（ファイルを小さくするため、人気の低いものは省く）
+GIF = base64.b64decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')
 PAUSE = .7           # ストアに負担をかけないための、1ページごとの待ち時間（秒）
 NS_IMG = 'https://store-jp.nintendo.com/dw/image/v2/BFGJ_PRD/on/demandware.static/-/Sites-all-master-catalog/ja_JP/'
 PS_IMG = 'https://image.api.playstation.com/'
@@ -38,7 +39,9 @@ def crawl(url, link, count_re, per_page, on_page):
         b = p.chromium.launch()
         # 縦に長い画面で開くと、下の方の画像の URL も最初から入る。画像そのものは読み込まない
         page = b.new_page(locale='ja-JP', timezone_id='Asia/Tokyo', viewport={'width': 1280, 'height': 7000})
-        page.route('**/*', lambda r: r.abort() if r.request.resource_type in ('image', 'media', 'font') else r.continue_())
+        # 読み込みを失敗させると画像の枠ごと消えるストアがあるので、1ピクセルの画像を返す
+        page.route('**/*', lambda r: r.fulfill(content_type='image/gif', body=GIF) if r.request.resource_type == 'image'
+                   else r.abort() if r.request.resource_type in ('media', 'font') else r.continue_())
         n, last, ok, bad = 1, 1, 0, 0
         while n <= last:
             for t in range(3):
@@ -133,6 +136,7 @@ def ps_full():
             items.append([int(m[1]), re.sub(r'\s*[-‐–]?\s*[(（]?\s*PS4\s*[&＆/]\s*(?:PS)?5\s*[)）]?\s*$', '', name), p[0], p[1], 0, img, 0])
     rate = crawl(lambda n: f'https://store.playstation.com/ja-jp/pages/browse/{n}',
                  'main a[href*="/concept/"]', r'結果([\d,]+)件', 24, page)
+    print('画像', sum(1 for i in items if i[5]), '本')
     save('ps', keep_missing(items, load('ps')['items'], rate))
 
 
@@ -148,7 +152,7 @@ def pc_items(ids):
 
 
 def main():
-    full = sys.argv[1:] != ['prices']
+    mode = sys.argv[1] if len(sys.argv) > 1 else 'full'
     failed = []
 
     def run(name, fn):
@@ -158,8 +162,10 @@ def main():
             failed.append(name)
             print(f'{name}: 失敗（前回のまま）: {e!r}'[:400], file=sys.stderr, flush=True)
 
-    if full:
+    if mode != 'prices':
         jobs = [('ns', ns_full), ('ps', ps_full), ('pc', lambda: save('pc', pc_items(steam_search({'filter': 'topsellers'}, STEAM_N))))]
+        if mode != 'full':        # ns / ps / pc … そのストアだけ作り直す
+            jobs = [j for j in jobs if j[0] == mode]
     else:
         jobs = [('ns', lambda: save('ns', ns_prices(load('ns')['items']))), ('pc', lambda: save('pc', pc_items([i[0] for i in load('pc')['items']])))]
     ts = [threading.Thread(target=run, args=j) for j in jobs]

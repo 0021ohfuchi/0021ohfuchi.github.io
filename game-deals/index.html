@@ -204,14 +204,17 @@ footer p{margin:0 0 8px}
     const i=t.indexOf(hits[0].k);
     let rest=t.slice(0,i)+t.slice(i+len);
     if(ROMAN.indexOf(rest)>0) rest=String(ROMAN.indexOf(rest));
-    const full=[...new Set(use.flatMap(h=>h.g.full))];
-    if(!rest) return n=>full.some(f=>n.includes(f))?2:t.length>3||!/^[a-z0-9]+$/.test(t)?lit(n):0;
+    // 短いカタカナ（ニーア・イース・スト など）は、別の言葉の途中（マニア・テスト）には当てない
+    const inWord=x=>/^[ァ-ヶ]{1,3}(?![ァ-ヶ])/.test(x)?(r=>n=>r.test(n))(new RegExp('(?<![ァ-ヶ])'+x)):n=>n.includes(x);
+    const full=[...new Set(use.flatMap(h=>h.g.full))], tests=full.map(inWord), any=n=>tests.some(f=>f(n));
+    const has=inWord(t), abbr=/^[a-z0-9]+$/.test(hits[0].k)&&len<4, same=n=>!abbr&&has(n)?1:0;
+    if(!rest) return n=>any(n)?2:same(n);
     if(/^\d{1,2}$/.test(rest)){          // ナンバリング: 7 と VII のどちらの表記でも
-      const r=ROMAN[+rest], digit=new RegExp('(^|\\D)'+rest+'(?!\\d)'), rom=r?full.map(f=>new RegExp(f+r+'(?![ivx])')):[];
-      return n=>full.some(f=>n.includes(f))&&(digit.test(n)||rom.some(x=>x.test(n)))?2:lit(n);
+      const r=ROMAN[+rest], digit=new RegExp('(^|\\D)'+rest+'(?!\\d)'), rom=r?full.map(f=>new RegExp(f+r+'(?![ivx](?!2))')):[];
+      return n=>any(n)&&(digit.test(n)||rom.some(x=>x.test(n)))?2:same(n);
     }
     const more=matcher(rest,(deep||0)+1);
-    return n=>lit(n)||(full.some(f=>n.includes(f))&&more(n)?2:0);
+    return n=>any(n)&&more(n)?2:same(n);
   }
   function finderOf(q){
     const ts=q.split(/\s+/).map(sk).filter(Boolean), whole=matcher(sk(q)), each=ts.map(t=>matcher(t));

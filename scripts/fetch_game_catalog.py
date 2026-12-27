@@ -1,13 +1,13 @@
 # 「ゲーム最安チェッカー」（/game-deals/）の検索に使う、セール中でないものも含めた全作品の一覧を作る。
-# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作）・catalog-xb.json（Xbox）に書く。
+# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作）・catalog-xb.json（Xbox）・catalog-gog.json（GOG）に書く。
 # 作品の説明は info/、価格の記録は history/ に、64個に分けて書く（ページでは開いた作品の分だけ読み込む）。
 # GitHub Actions（.github/workflows/game-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
 #   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
 #   prices … 毎日の更新。Xbox はセール中のものだけを調べ直し、ほかは一覧ごと作り直す
 # 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル, 発売日, 評価(%), 評価の数]。並びは各ストアの人気順。
-# 発売日 = エポックからの日数。Switch は評価が公開されておらず、発売日も一覧の「新しい順」の位置から推定する
-import base64, json, os, re, sys, threading, time
-from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_search, steam_items, NOW, \
+# 発売日 = エポックからの日数。Switch は評価が公開されておらず、発売日も一覧の「新しい順」の位置から推定する。Steam だけ、最後に英語の題名が付く（日本語と違うとき）
+import base64, json, os, re, sys, threading, time, urllib.parse
+from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_search, steam_items, steam_names, NOW, \
     norm, genres, XB_SALE, ns_info, ps_page, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
 
 INFO = {}            # 今回わかった説明
@@ -43,7 +43,7 @@ def save(name, items):
     known = {i[0]: i for i in load(name)['items']}
     none = [0] * 11
     # 前に調べたジャンル・画像・発売日・評価は引き継ぐ
-    items = [[*i[:5], i[5] or known.get(i[0], none)[5] or '', i[6], *((i[n] if n < len(i) else 0) or known.get(i[0], none)[n] for n in range(7, 11))] for i in items]
+    items = [[*i[:5], i[5] or known.get(i[0], none)[5] or '', i[6], *((i[n] if n < len(i) else 0) or known.get(i[0], none)[n] for n in range(7, 11)), *i[11:]] for i in items]
     write(name, items)
 
 
@@ -242,6 +242,38 @@ def pc_items(ids):
     return out
 
 
+# ---------- GOG ----------
+GOG_IMG = 'https://images.gog-statics.com/'
+GOG_GENRES = [(r'role-playing|rpg', 1), (r'shooter|fps', 2), (r'fighting', 4), (r'racing', 8), (r'sport', 16), (r'music|rhythm', 32), (r'horror', 64),
+              (r'puzzle', 128), (r'strategy|tactical|4x', 256), (r'simulat|managerial|building', 512), (r'card|board|party|chess', 1024),
+              (r'visual novel|romance', 2048), (r'adventure|point-and-click', 4096), (r'action|platformer|arcade|metroidvania|roguelike', 8192)]
+
+
+def gog_full():
+    """GOG のゲーム（本編とセット）を全部。1ページ100本、人気順。日本円の価格"""
+    items, seen, page, last = [], set(), 1, 1
+    while page <= min(last, 100):
+        d = get('https://catalog.gog.com/v1/catalog?' + urllib.parse.urlencode(
+            {'limit': 100, 'page': page, 'order': 'desc:trending', 'productType': 'in:game,pack', 'countryCode': 'JP', 'currencyCode': 'JPY', 'locale': 'en-US'}), .8)
+        last = d['pages']
+        for x in d['products']:
+            pr = x.get('price') or {}
+            if x['slug'] in seen or (pr.get('finalMoney') or {}).get('currency') != 'JPY':
+                continue
+            seen.add(x['slug'])
+            words = ' '.join(g['name'] for g in (x.get('genres') or []) + (x.get('tags') or [])).lower()
+            day = re.match(r'(\d{4})\.(\d\d)\.(\d\d)', x.get('releaseDate') or '')
+            img = x.get('coverHorizontal') or ''
+            items.append([x['slug'], x['title'], round(float(pr['finalMoney']['amount'])), round(float(pr['baseMoney']['amount'])), 0,
+                          re.sub(r'\.\w+$', '', img[len(GOG_IMG):]) if img.startswith(GOG_IMG) else '', 0,
+                          sum(b for w, b in GOG_GENRES if re.search(w, words)) or (1 << 14 if words else 0),
+                          day_of(iso('-'.join(day.groups()) + 'T00:00:00+00:00')) if day else 0, 0, 0])
+        page += 1
+    if len(items) < 3000:
+        raise RuntimeError(f'GOG の一覧が {len(items)} 本しか読めない')
+    save('gog', items)
+
+
 # ---------- Xbox ----------
 def xb_sale():
     """セール中の作品をすべて開き、価格を入れ直す。前回セール中で今回一覧に無いものは通常価格に戻す"""
@@ -290,7 +322,7 @@ def shards(folder):
     return {f'{n:02d}': load_json(f'{folder}/{n:02d}.json', {}) for n in range(SHARDS)}
 
 
-PRE = {'ns': 'n', 'ps': 'c', 'pc': 'a', 'xb': 'x'}
+PRE = {'ns': 'n', 'ps': 'c', 'pc': 'a', 'xb': 'x', 'gog': 'o'}
 
 
 def add_history(names):
@@ -351,7 +383,13 @@ def add_info():
 
 
 def pc_full():
-    save('pc', pc_items(steam_search({'filter': 'topsellers'}, STEAM_N)))
+    items = pc_items(steam_search({'filter': 'topsellers'}, STEAM_N))
+    en = {i[0]: i[11] for i in load('pc')['items'] if len(i) > 11}
+    try:
+        en.update(steam_names([i[0] for i in items if i[0] not in en]))
+    except Exception as e:
+        print('pc: 英語の題名を読めなかった:', repr(e)[:150], file=sys.stderr)
+    save('pc', [i + [en[i[0]]] if en.get(i[0]) and norm(en[i[0]]) != norm(i[1]) else i for i in items])
 
 
 def main():
@@ -368,11 +406,11 @@ def main():
     if mode == 'info':            # 説明だけ
         jobs = []
     elif mode != 'prices':
-        jobs = [('ns', ns_full), ('ps', ps_full), ('pc', pc_full), ('xb', xb_full)]
-        if mode != 'full':        # ns / ps / pc / xb …  そのストアだけ作り直す
-            jobs = [j for j in jobs if j[0] == mode]
+        jobs = [('ns', ns_full), ('ps', ps_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_full)]
+        if mode != 'full':        # ns / ps / pc / gog / xb …  そのストアだけ作り直す（gog,pc のように並べてもよい）
+            jobs = [j for j in jobs if j[0] in mode.split(',')]
     else:
-        jobs = [('ns', ns_full), ('pc', pc_full), ('xb', xb_sale), ('ps', ps_full)]
+        jobs = [('ns', ns_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_sale), ('ps', ps_full)]
     print('集めるもの:', [j[0] for j in jobs], flush=True)
     ts = [threading.Thread(target=run, args=j) for j in jobs]
     for t in ts:

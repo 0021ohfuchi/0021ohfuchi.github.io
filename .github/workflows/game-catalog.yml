@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'full = 一覧を作り直す / prices = 価格だけ / ns・ps・pc・xb = そのストアだけ作り直す / info = 説明だけ'
+        description: 'full = 一覧を作り直す / prices = 価格だけ / ns・ps・pc・gog・xb = そのストアだけ作り直す（gog,pc のように複数も可） / info = 説明だけ'
         default: full
       info_ns:
         description: '説明を調べる Switch 作品の数（空欄なら 400）'

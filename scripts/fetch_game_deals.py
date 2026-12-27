@@ -218,6 +218,16 @@ def steam_search(params, limit):
     return ids[:limit]
 
 
+def steam_names(ids):
+    """英語の題名。GOG など英語の題名しか無いストアと、同じゲームを見分けるために使う"""
+    out = {}
+    for part in chunks(ids, 50):
+        q = {'ids': [{'appid': i} for i in part], 'context': {'language': 'english', 'country_code': 'JP'}, 'data_request': {}}
+        d = get('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?' + urllib.parse.urlencode({'input_json': json.dumps(q)}), 1)
+        out.update({x['appid']: x['name'] for x in d['response'].get('store_items', []) if x.get('success') == 1 and x.get('name')})
+    return out
+
+
 def steam_items(ids):
     out = {}
     for part in chunks(ids, 50):
@@ -743,7 +753,7 @@ def epic_free():
         slug = re.sub(r'/home$', '', slug) if slug and slug != '[]' else ''
         imgs = {i['type']: i['url'] for i in e.get('keyImages') or []}
         yen = ((e.get('price') or {}).get('totalPrice') or {}).get('originalPrice') or 0
-        base = {'title': e['title'], 'store': 'Epic Games', 'exact': 1,
+        base = {'title': e['title'], 'store': 'Epic Games', 'exact': 1, 'offer': f"{e['namespace']}-{e['id']}",     # offer … まとめて購入画面に送るときの番号
                 'url': 'https://store.epicgames.com/ja/' + (('p/' + slug) if slug else 'free-games')}
         img = imgs.get('OfferImageWide') or imgs.get('DieselStoreFrontWide') or imgs.get('Thumbnail')
         if re.search(r'[ぁ-んァ-ヶ]', e.get('description') or ''):

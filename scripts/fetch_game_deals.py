@@ -9,6 +9,11 @@
 #   GamerPower … そのほかの無料配布（リンク表記が利用条件）
 #   Nintendo   … Nintendo Store のセール・ランキングのソフトと、その円価格・セール終了日（Switch / Switch 2）
 #   PlayStation… PlayStation Store の「すべてのセール」の円価格（PS5 / PS4）
+#   Yahoo!ショッピング・楽天市場（ゲオの楽天市場店を含む）… Switch / PlayStation のパッケージ版（新品・中古）
+#     公式の API を使うので、リポジトリの Secrets に次のキーがあるときだけ動く。
+#       YAHOO_CLIENT_ID                       … Yahoo!デベロッパーネットワークの Client ID
+#       RAKUTEN_APP_ID と RAKUTEN_ACCESS_KEY  … 楽天ウェブサービスのアプリ ID とアクセスキー
+#     Amazon は自動での価格収集を規約で禁じ、公式 API にも販売実績が要るため、ページから検索リンクだけを出す。
 # Nintendo と PlayStation の一覧は画面を開かないと中身が出ないので、Playwright（Chromium）で開いて読む。
 # どれかが取れなくても、その部分だけ前回の内容を残して先へ進む。
 import json, os, re, sys, time, unicodedata, urllib.parse, urllib.request, urllib.error
@@ -19,16 +24,17 @@ UA = '0021ohfuchi-game-deals/1.0 (+https://0021ohfuchi.github.io/game-deals/)'
 STEAM_TOP = 150     # Steam の売れ筋から見る本数
 NS_PAGES = 10       # Nintendo Store のセール一覧（人気順）を見るページ数（1ページ18本）
 PS_PAGES = 8        # PlayStation Store のセール一覧を見るページ数（1ページ24件、追加コンテンツは除く）
+PK_MAX = 80         # パッケージ版の価格を1回に調べる本数（前に調べたのが古い順。残りは次回以降）
 GOG_MAX = 80        # GOG の円価格を調べる本数（1本ごとに1回の通信になるため）
 DAY = 86400
 NOW = int(time.time())
 CS = 'https://www.cheapshark.com/api/1.0/'
 
 
-def get(url, wait=0.0):
+def get(url, wait=0.0, headers=None):
     for n in range(3):
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'})
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json', **(headers or {})})
             body = urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
             if wait:
                 time.sleep(wait)
@@ -121,7 +127,7 @@ def ids_of(g):
 
 
 def yen_low(offers, h):
-    v = [o['p'] for o in offers if o.get('y') and plat(o) == h]
+    v = [o['p'] for o in offers if o.get('y') and plat(o) == h and not o.get('pk')]
     return min(v) if v else None
 
 
@@ -313,14 +319,14 @@ def playstation():
             words = [re.sub(r'^(?:text|generic|paragraph|deletion)\b[^:]*: *', '', x).strip('"') for x in lines]
             text = ' '.join(words)
             pr = re.search(r'特別価格 (¥[\d,]+|無料) 通常価格 ¥([\d,]+)', text)
-            if not pr or any(w in PS_SKIP for w in words) or any(k in text.split() for k in PS_SKIP):
+            if not pr or re.search(r'DLC|(?:シーズン|エクスパンション|エキスパンション)・?パス', name) or any(w in PS_SKIP for w in words) or any(k in text.split() for k in PS_SKIP):
                 continue
             cut = 0 if pr[1] == '無料' else int(re.sub(r'\D', '', pr[1]))
             n = int(pr[2].replace(',', ''))
             hw = ' / '.join(k for k in ('PS5', 'PS4') if k in text) or 'PlayStation'
             u = 'https://store.playstation.com/ja-jp/product/' + m[1]
             img = re.sub(r'\?.*$', '?w=440', imgs.get(href) or '')
-            title = re.sub(r'\s*[-‐–]?\s*PS4\s*[&＆/]\s*PS5\s*$', '', name)
+            title = re.sub(r'\s*[-‐–]?\s*[(（]?\s*PS4\s*[&＆/]\s*(?:PS)?5\s*[)）]?\s*$', '', name)
             if n and not cut:
                 f = {'title': title, 'store': 'PlayStation Store', 'h': 'PS', 'yen': n, 'url': u}
                 free.append({**f, 'img': img} if img else f)
@@ -339,7 +345,7 @@ def split(games, h):
     keep = {'PC': ('app', 'id', 'ja', 'rate', 'revs', 'low'), 'NS': ('ns',), 'PS': ('ps',)}[h]
     out = []
     for g in games:
-        o = [x for x in g['offers'] if plat(x) == h]
+        o = [x for x in g['offers'] if plat(x) == h and not x.get('pk')]
         if o:
             out.append({**{k: v for k, v in g.items() if k in keep or k in ('title', 'img')}, 'offers': o})
     return out
@@ -379,6 +385,102 @@ def merge_games(lists, prev):
             g['drop'] = d
     out.sort(key=lambda g: rank[id(g)])
     return out
+
+
+# ---------- パッケージ版（新品・中古） ----------
+PK_NG = re.compile(r'周辺機器|サウンドトラック|サントラ|攻略|ガイドブック|設定資料|画集|アートブック|ケースのみ|空箱|ソフト無|ソフトなし|特典のみ|フィルム|カバー|'
+                   r'ダウンロード版|DL版|ダウンロードコード|オンラインコード|コード販売|プロダクトコード|追加コンテンツ|ポスター|フィギュア|ぬいぐるみ|'
+                   r'アミーボ|amiibo|キーホルダー|Tシャツ|本体|同梱|コントローラー|ジョイコン|Joy-?Con|セーブデータ|代行|輸入版|海外版|北米版|アジア版|欧州版', re.I)
+
+
+def pk_hw(name, h):
+    """商品名から機種を読み取る。その機種のソフトに見えなければ None"""
+    n = unicodedata.normalize('NFKC', name)
+    if h == 'NS':
+        if re.search(r'(?:Switch|スイッチ)\s*2(?!\d)', n, re.I):
+            return 'Switch 2'
+        return 'Switch' if re.search(r'Switch|スイッチ|\bNSW?\b', n, re.I) else None
+    v = re.findall(r'(?:PS|プレイステーション|プレステ|PlayStation)\s*([45])(?!\d)', n, re.I)
+    return ' / '.join('PS' + x for x in sorted(set(v), reverse=True)) or None
+
+
+def pk_match(name, title):
+    """商品名がその題名のソフトか。続編（題名のすぐ後に数字が続くもの）や周辺商品は除く"""
+    if PK_NG.search(name.replace(title, '')):
+        return False
+    a, b = norm(name), norm(title)
+    i = a.find(b)
+    if len(b) < 3 or i < 0:
+        return False
+    rest = a[i + len(b):]
+    return not re.match(r'(?:\d|ii|iv|vi)', rest)
+
+
+def pk_search(title, h, hw, low):
+    """[(店, 商品名, 価格, 中古か, 送料込みか, URL)]"""
+    word = 'Switch' if h == 'NS' else 'PS5' if 'PS5' in hw else 'PS4'
+    q = re.sub(r'[^\w ]+', ' ', unicodedata.normalize('NFKC', re.sub(r'[™®©]', '', title)), flags=re.U).strip() + ' ' + word
+    out = []
+    if os.environ.get('YAHOO_CLIENT_ID', '').strip():
+        for cond in ('new', 'used'):
+            d = get('https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch?' + urllib.parse.urlencode(
+                {'appid': os.environ['YAHOO_CLIENT_ID'].strip(), 'query': q, 'condition': cond, 'in_stock': 'true', 'sort': '+price',
+                 'price_from': low, 'results': 50}), 1.2)
+            out += [('Yahoo!ショッピング', (x.get('seller') or {}).get('name', ''), x['name'], int(x['price']), x.get('condition') == 'used',
+                     (x.get('shipping') or {}).get('code') == 2, x['url']) for x in d.get('hits', []) if x.get('inStock', True)]
+    if os.environ.get('RAKUTEN_APP_ID', '').strip() and os.environ.get('RAKUTEN_ACCESS_KEY', '').strip():
+        for shop in ({}, {'shopCode': 'geoonline1'}):
+            d = get('https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?' + urllib.parse.urlencode(
+                {'applicationId': os.environ['RAKUTEN_APP_ID'].strip(), 'keyword': q, 'availability': 1, 'sort': '+itemPrice', 'minPrice': low,
+                 'hits': 30, 'formatVersion': 2, **shop}), 1.2,
+                {'accessKey': os.environ['RAKUTEN_ACCESS_KEY'].strip(), 'Referer': 'https://0021ohfuchi.github.io/'})
+            for x in d.get('items') or d.get('Items') or []:
+                geo = x.get('shopCode') == 'geoonline1' or bool(shop)
+                out.append(('ゲオ（楽天市場店）' if geo else '楽天市場', '' if geo else x.get('shopName', ''), x['itemName'], int(x['itemPrice']),
+                            '中古' in x['itemName'], x.get('postageFlag') == 0, x['itemUrl']))
+    return out
+
+
+def add_packages(games, prev, refresh=True):
+    old = {i: g for g in prev for i in ids_of(g)}
+    for g in games:               # 前に調べた分を引き継ぐ（4日より古いものは捨てる）
+        was = next((old[i] for i in ids_of(g) if i in old), None)
+        if was and was.get('pkAt') and NOW - was['pkAt'] < 4 * DAY:
+            g['pkAt'] = was['pkAt']
+            g['offers'] += [o for o in was['offers'] if o.get('pk')]
+    todo = [g for g in games if any(o.get('h') and not o.get('pk') for o in g['offers'])]
+    done = err = 0
+    for g in sorted(todo, key=lambda g: g.get('pkAt', 0))[:PK_MAX] if refresh else []:
+        title = re.sub(r'\s*for Nintendo Switch$', '', g['title'])
+        found = {}
+        try:
+            if not re.search(r'デジタル|Digital|Deluxe|デラックス|Bundle|バンドル', title, re.I):
+                for h in ('NS', 'PS'):
+                    dl = [o for o in g['offers'] if o.get('h') == h and not o.get('pk')]
+                    if not dl:
+                        continue
+                    n = max(o['n'] for o in dl)
+                    for s, shop, name, p, used, free, u in pk_search(title, h, dl[0].get('hw', ''), max(300, round(n * .12))):
+                        hw = pk_hw(name, h)
+                        if not hw or not pk_match(name, title) or p > n * 3:
+                            continue
+                        k = (s, h, hw, used)
+                        if k not in found or p < found[k]['p']:
+                            found[k] = {'s': s, 'h': h, 'hw': hw, 'pk': 'used' if used else 'new', 'p': p, 'n': max(p, n), 'u': u, 'y': 1,
+                                        **({'shop': shop} if shop else {}), **({'fs': 1} if free else {})}
+        except Exception as e:
+            err += 1
+            # URL にキーが入っているので、エラーは種類だけを記録に残す
+            print('パッケージ版:', g['title'], type(e).__name__, getattr(e, 'code', ''), file=sys.stderr)
+            if err >= 3 and not done:
+                raise RuntimeError('ショップの検索に続けて失敗') from None
+            continue
+        done += 1
+        g['pkAt'] = NOW
+        g['offers'] = [o for o in g['offers'] if not o.get('pk')] + list(found.values())
+    for g in games:
+        g['offers'].sort(key=lambda o: o['p'])
+    return done
 
 
 # ---------- 無料配布 ----------
@@ -509,11 +611,17 @@ def main():
     ns, ns_free = run('switch', nintendo, None) or (split(old, 'NS'), [f for f in live if f['store'] == 'Nintendo Store'])
     ps, ps_free = run('playstation', playstation, None) or (split(old, 'PS'), [f for f in live if f['store'] == 'PlayStation Store'])
     data['games'] = merge_games([pc if pc is not None else split(old, 'PC'), ns, ps], old)
+    keys = [k for k in ('YAHOO_CLIENT_ID', 'RAKUTEN_APP_ID') if os.environ.get(k, '').strip()]
+    if keys:
+        run('package', lambda: add_packages(data['games'], old), None)
+    else:
+        add_packages(data['games'], old, refresh=False)
+    data['pk'] = [k.split('_')[0].lower() for k in keys]
     data['free'] = merge_free([now, steam, ns_free, ps_free, gp], prev)
     data['soon'] = sorted(soon, key=lambda f: f['start'])
     data['updated'] = NOW
 
-    if len(failed) == 7:
+    if len(set(failed) - {'package'}) == 7:
         sys.exit('すべての取得元で失敗したので、書き換えない')
     with open(OUT, 'w', encoding='utf-8') as fp:
         json.dump(data, fp, ensure_ascii=False, separators=(',', ':'))

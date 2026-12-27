@@ -88,6 +88,8 @@ s{color:var(--sub)}
 .best{grid-column:2/4;font-size:13px;font-variant-numeric:tabular-nums}
 .best strong{font-size:19px;margin-right:4px}
 .abroad{margin:6px 0 0;font-size:12px;color:var(--sub)}
+.find{margin:4px 0 8px;line-height:2;font-size:13px}
+main>.find{margin-top:20px;text-align:center}
 details{margin-top:4px;font-size:13px}
 summary{padding:8px 0;cursor:pointer;color:var(--sub);width:max-content;max-width:100%}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -129,8 +131,9 @@ footer p{margin:0 0 8px}
 </div></nav>
 <main class="wrap" id="main"></main>
 <footer><div class="wrap">
-  <p>「円」の価格はSteam・GOG・Nintendo Store・PlayStation Storeの日本向けダウンロード版の価格です（PlayStation Plus加入者だけの割引は含みません）。「約」が付く価格は海外向けのドル価格を円に換算した目安で、実際の金額とは変わります。日本から買えない、または日本のアカウントで登録できない商品もあるので、購入前に各ストアで確認してください。</p>
+  <p>「円」の価格はSteam・GOG・Nintendo Store・PlayStation Storeの日本向けダウンロード版の価格です（PlayStation Plus加入者だけの割引は含みません）。パッケージ版は商品名から自動で探しているので、別の版や別の商品が混ざることがあります。機種・状態・送料は購入前に確認してください。「約」が付く価格は海外向けのドル価格を円に換算した目安で、実際の金額とは変わります。日本から買えない、または日本のアカウントで登録できない商品もあるので、購入前に各ストアで確認してください。</p>
   <p>データ: <a href="https://www.cheapshark.com/">CheapShark</a>・<a href="https://www.gamerpower.com/">GamerPower</a>・Steam・GOG・Epic Games Store・Nintendo Store・PlayStation Store・<a href="https://www.exchangerate-api.com">ExchangeRate-API</a>。各社とは関係のない個人のツールです。</p>
+  <p id="credit" hidden></p>
 </div></footer>
 <script id="embedded" type="application/json"></script>
 <script>
@@ -146,10 +149,10 @@ footer p{margin:0 0 8px}
   const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
   const keys=g=>[g.app&&'a'+g.app,g.ns&&'n'+g.ns,g.ps&&'p'+g.ps,g.id&&'g'+g.id].filter(Boolean);
   const key=g=>keys(g)[0];
-  const H={PC:'PC',NS:'Switch',PS:'PlayStation'}, plat=o=>o.h||'PC';
+  const H={PC:'PC',NS:'Switch',PS:'PlayStation'}, PK={new:'パッケージ新品',used:'中古'}, plat=o=>o.h||'PC';
 
   let data={free:[],soon:[],games:[],ok:{}}, tab='free', shown=40, found=null, busy=false, stores=null, seq=0, query='';
-  let sort='pop', abroad=!!load('deals.abroad',false), watch=load('deals.watch',[]), hw=load('deals.hw','');
+  let sort='pop', abroad=!!load('deals.abroad',false), watch=load('deals.watch',[]), hw=load('deals.hw',''), used=!!load('deals.used',false);
   if(!H[hw]) hw='';
   const fresh=new Set();   // このページを開いてから価格を確認し直したウォッチ
   if(!Array.isArray(watch)) watch=[];
@@ -158,8 +161,8 @@ footer p{margin:0 0 8px}
   // 日本円の価格がわかるストアを優先する。海外ストアは「海外も含める」のとき、または円の価格が無いときだけ最安の対象にする
   const mine=g=>g.offers.filter(o=>!hw||plat(o)===hw);   // 選んでいる機種の価格
   function best(g){
-    const all=mine(g), jp=all.filter(o=>o.y);
-    const pool=abroad||!jp.length?all:jp;
+    const all=mine(g), jp=all.filter(o=>o.y&&(used||o.pk!=='used'));
+    const pool=abroad?all.filter(o=>!o.y||jp.includes(o)):jp.length?jp:all;
     return pool.reduce((a,b)=>b.p<a.p?b:a);
   }
   const off=o=>o.n>o.p?Math.round((1-o.p/o.n)*100):0;
@@ -186,16 +189,18 @@ footer p{margin:0 0 8px}
       (fresh?'<i class="tag" style="font-style:normal">新着</i> ':'')+(f.key?'<i class="tag plain" style="font-style:normal">キー配布・条件あり</i>':'')+'</a></li>';
   }
   function row(g,w){
-    const os=mine(g), b=best(g), d=off(b), alt=os.reduce((a,c)=>c.p<a.p?c:a);
+    const os=mine(g), b=best(g), d=off(b), ab=os.filter(o=>!o.y), alt=ab.length?ab.reduce((a,c)=>c.p<a.p?c:a):b,
+      old=os.filter(o=>o.pk==='used').reduce((a,c)=>!a||c.p<a.p?c:a,null);
     const name=g.ja||g.title, on=watch.some(x=>keys(g).includes(x.k)), stale=w&&!byKey(w.k)&&!fresh.has(w.k);
     let h='<li class="row"><div class="head">'+pic(name,g.img)+
       '<div class="ttl"><a href="'+url(b.u)+'" target="_blank" rel="noopener" style="text-decoration-thickness:1px">'+esc(name)+'</a></div>'+
       '<button class="star" data-star="'+esc(key(g))+'" aria-pressed="'+on+'" aria-label="'+esc(name)+'をウォッチ">'+(on?'★':'☆')+'</button>'+
       '<div class="best"><strong>'+yen(b)+'</strong>'+(d?'<span class="tag">-'+d+'%</span> ':'')+
-      (g.drop&&b.y&&g.drop.h===plat(b)?'<span class="tag hot">値下げ</span> ':'')+
-      '<span class="meta">'+esc(b.s)+(b.hw?'（'+esc(b.hw)+'）':'')+(d?' ・ 通常 '+(b.y?'':'約')+'¥'+num(b.n):'')+(b.e&&b.e>now()?' ・ '+date(b.e,false)+'まで':'')+'</span></div></div>';
-    const hs=Object.keys(H).filter(h=>os.some(o=>o.y&&plat(o)===h));
-    if(hs.length>1) h+='<p class="abroad">'+hs.map(x=>H[x]+' ¥'+num(Math.min(...os.filter(o=>o.y&&plat(o)===x).map(o=>o.p)))).join(' ・ ')+'</p>';
+      (g.drop&&b.y&&!b.pk&&g.drop.h===plat(b)?'<span class="tag hot">値下げ</span> ':'')+
+      '<span class="meta">'+esc(b.s)+(b.hw?'（'+esc(b.hw)+(b.pk?'・'+PK[b.pk]:'')+'）':'')+(d?' ・ 通常 '+(b.y?'':'約')+'¥'+num(b.n):'')+(b.e&&b.e>now()?' ・ '+date(b.e,false)+'まで':'')+'</span></div></div>';
+    const hs=Object.keys(H).filter(h=>os.some(o=>o.y&&plat(o)===h&&(used||o.pk!=='used')));
+    if(hs.length>1) h+='<p class="abroad">'+hs.map(x=>H[x]+' ¥'+num(Math.min(...os.filter(o=>o.y&&plat(o)===x&&(used||o.pk!=='used')).map(o=>o.p)))).join(' ・ ')+'</p>';
+    if(old&&old!==b&&old.p<b.p) h+='<p class="abroad">中古なら '+esc(old.s)+' が¥'+num(old.p)+'（'+esc(old.hw)+'）</p>';
     if(stale) h+='<p class="abroad">いまはセール一覧にないため、最後に確認したときの価格です。現在の価格はストアで確認してください。</p>';
     if(!alt.y&&alt!==b&&alt.p<b.p*.97) h+='<p class="abroad">海外ストアの目安では '+esc(alt.s)+' が約¥'+num(alt.p)+'（日本で使えるか要確認）</p>';
     if(w){
@@ -204,11 +209,19 @@ footer p{margin:0 0 8px}
         (hit?'<span class="tag">希望価格以下になっています</span>':!stale&&w.goal?'<span class="meta">あと¥'+num(b.p-w.goal)+'</span>':'')+'</div>';
     }
     h+='<details><summary>'+(os.length>1?os.length+'件の価格を比べる':'くわしく見る')+'</summary><table>'+os.map(o=>
-      '<tr'+(o===b?' class="win"':'')+'><td><a href="'+url(o.u)+'" target="_blank" rel="noopener">'+esc(o.s)+'</a>'+(o.y?(o.hw?' <small>'+esc(o.hw)+'</small>':''):' <small>海外価格の目安</small>')+'</td><td>'+
-      yen(o)+(off(o)?' <small>-'+off(o)+'%</small>':'')+(o.usd!=null?'<br><small>$'+o.usd.toFixed(2)+'</small>':'')+'</td></tr>').join('')+'</table>'+
+      '<tr'+(o===b?' class="win"':'')+'><td><a href="'+url(o.u)+'" target="_blank" rel="noopener">'+esc(o.s)+'</a>'+(o.y?(o.hw?' <small>'+esc(o.hw)+' '+(o.pk?PK[o.pk]:'ダウンロード版')+(o.shop?'<br>'+esc(o.shop):'')+'</small>':''):' <small>海外価格の目安</small>')+'</td><td>'+
+      yen(o)+(off(o)?' <small>-'+off(o)+'%</small>':'')+(o.pk?'<br><small>'+(o.fs?'送料込み':'送料別の場合あり')+'</small>':'')+(o.usd!=null?'<br><small>$'+o.usd.toFixed(2)+'</small>':'')+'</td></tr>').join('')+'</table>'+
       '<p class="meta">'+[g.low?'過去最安の目安 約¥'+num(g.low.p)+(g.low.d?'（'+new Date(g.low.d*1000).getFullYear()+'年、海外価格）':''):'',
-        g.rate?'Steam評価 '+g.rate+'%（'+num(g.revs)+'件）':''].filter(Boolean).join('<br>')+'</p></details>';
+        g.rate?'Steam評価 '+g.rate+'%（'+num(g.revs)+'件）':''].filter(Boolean).join('<br>')+'</p>'+(os.some(o=>o.h)?finder(name,os.find(o=>o.h)):'')+'</details>';
     return h+'</li>';
+  }
+
+  // パッケージ版は各ショップの検索へのリンクも出す（Amazon は価格の自動収集が規約で禁止されているため、リンクだけ）
+  function finder(name,o){
+    const w=!o?'':plat(o)==='NS'?' Switch':/PS5/.test(o.hw||'')?' PS5':' PS4';
+    const q=encodeURIComponent(String(name).replace(/[™®©]/g,'').replace(/\s*for Nintendo Switch$/,'').replace(/\//g,' ')+w), a=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
+    return '<p class="find">パッケージ版を探す: '+[a('https://www.amazon.co.jp/s?k='+q,'Amazon'),a('https://search.rakuten.co.jp/search/mall/'+q+'/?sid=332322','ゲオ（楽天市場店）'),
+      a('https://search.rakuten.co.jp/search/mall/'+q+'/','楽天市場'),a('https://shopping.yahoo.co.jp/search?p='+q,'Yahoo!ショッピング')].join(' ・ ')+'</p>';
   }
 
   // ---------- 画面 ----------
@@ -237,11 +250,11 @@ footer p{margin:0 0 8px}
       if(sort==='low') v.sort((a,b)=>best(a).p-best(b).p);
       if(sort==='rate') v.sort((a,b)=>(b.rate||0)-(a.rate||0)||(b.revs||0)-(a.revs||0));
       if(sort==='drop') v.sort((a,b)=>(b.drop?b.drop.at:0)-(a.drop?a.drop.at:0));
-      h='<div class="tools"><select id="sort" aria-label="並び順">'+[['pop','人気順'],['off','割引率が高い順'],['low','安い順'],['rate','評価が高い順'],['drop','最近の値下げ順']].map(o=>'<option value="'+o[0]+'"'+(o[0]===sort?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+(!hw||hw==='PC'?abroadBox():'')+'</div>'+
+      h='<div class="tools"><select id="sort" aria-label="並び順">'+[['pop','人気順'],['off','割引率が高い順'],['low','安い順'],['rate','評価が高い順'],['drop','最近の値下げ順']].map(o=>'<option value="'+o[0]+'"'+(o[0]===sort?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+(!hw||hw==='PC'?abroadBox():'')+usedBox()+'</div>'+
         '<ul class="list">'+v.slice(0,shown).map(g=>row(g)).join('')+'</ul>'+(v.length>shown?'<button class="btn more" id="more">もっと見る</button>':'')+(v.length?'':'<p class="empty">価格のデータがまだありません。</p>');
     }else if(tab==='watch'){
       const v=watch.map(w=>[byKey(w.k)||w.g,w]).filter(x=>x[0]&&x[0].offers&&has(x[0]));
-      h=v.length?'<p class="note">ページを開くと、そのときの価格と希望価格を比べます。このブラウザにだけ保存されます。</p><div class="tools">'+abroadBox()+'</div><ul class="list">'+v.map(x=>row(x[0],x[1])).join('')+'</ul>'
+      h=v.length?'<p class="note">ページを開くと、そのときの価格と希望価格を比べます。このブラウザにだけ保存されます。</p><div class="tools">'+abroadBox()+usedBox()+'</div><ul class="list">'+v.map(x=>row(x[0],x[1])).join('')+'</ul>'
         :'<p class="empty">気になるゲームの ☆ を押すと、ここに並びます。<br>希望価格を入れておくと、下回ったときに印が付きます。</p>';
     }else{
       if(busy) h='<p class="empty">価格を調べています…</p>';
@@ -251,11 +264,12 @@ footer p{margin:0 0 8px}
       if(!busy&&found&&found.msg) h+='<p class="empty">'+esc(found.msg)+'</p>';
       const q=encodeURIComponent(query);
       if(hw!=='PC') h+='<div class="shops">'+(hw!=='PS'?'<a class="btn" target="_blank" rel="noopener" href="https://store-jp.nintendo.com/search/?q='+q+'">Nintendo Storeで探す</a>':'')+
-        (hw!=='NS'?'<a class="btn" target="_blank" rel="noopener" href="https://store.playstation.com/ja-jp/search/'+q+'">PlayStation Storeで探す</a>':'')+'</div>';
+        (hw!=='NS'?'<a class="btn" target="_blank" rel="noopener" href="https://store.playstation.com/ja-jp/search/'+q+'">PlayStation Storeで探す</a>':'')+'</div>'+finder(query,hw?{h:hw,hw:'PS5'}:null);
     }
     main.innerHTML=h;
   }
   const abroadBox=()=>'<label><input type="checkbox" id="abroad"'+(abroad?' checked':'')+'>海外ストアも最安に含める</label>';
+  const usedBox=()=>data.games.some(g=>g.offers.some(o=>o.pk==='used'))?'<label><input type="checkbox" id="used"'+(used?' checked':'')+'>中古も最安に含める</label>':'';
   function go(t){tab=t; shown=40; render(); if(scrollY>main.offsetTop) scrollTo(0,main.offsetTop-60);}
 
   // ---------- CheapShark をその場で調べる（検索・ウォッチの更新） ----------
@@ -319,6 +333,7 @@ footer p{margin:0 0 8px}
   main.onchange=e=>{
     if(e.target.id==='sort'){sort=e.target.value; shown=40; render();}
     if(e.target.id==='abroad'){abroad=e.target.checked; save('deals.abroad',abroad); render();}
+    if(e.target.id==='used'){used=e.target.checked; save('deals.used',used); render();}
     if(e.target.dataset.goal){const w=watch.find(w=>w.k===e.target.dataset.goal); w.goal=Math.max(0,+e.target.value)||0; save('deals.watch',watch); render();}
   };
 
@@ -331,6 +346,11 @@ footer p{margin:0 0 8px}
       u.textContent=date(data.updated,true)+' 更新'+(age>12?'（'+Math.floor(age)+'時間前。自動更新が止まっている可能性があります）':'');
       u.classList.toggle('old',age>12);
     }catch(e){$('updated').textContent='データを読み込めませんでした。時間をおいて開き直してください。';}
+    // 使っている API のクレジット（各社の利用条件）
+    const pk=data.pk||[], c=[];
+    if(pk.includes('yahoo')) c.push('<!-- Begin Yahoo! JAPAN Web Services Attribution Snippet --><span style="margin:15px 15px 15px 15px"><a href="https://developer.yahoo.co.jp/sitemap/">Webサービス by Yahoo! JAPAN</a></span><!-- End Yahoo! JAPAN Web Services Attribution Snippet -->');
+    if(pk.includes('rakuten')) c.push('<a href="https://developers.rakuten.com/" target="_blank" rel="noopener">Supported by Rakuten Developers</a>');
+    $('credit').innerHTML=c.join(' '); $('credit').hidden=!c.length;
     render(); refreshWatch();
   })();
 })();

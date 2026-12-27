@@ -129,7 +129,7 @@ footer p{margin:0 0 8px}
   <h1>ゲーム最安チェッカー</h1>
   <p id="updated">読み込み中…</p>
   <form id="form" role="search">
-    <input id="q" type="search" placeholder="ゲーム名で価格を調べる" aria-label="ゲーム名" autocomplete="off">
+    <input id="q" type="search" placeholder="ゲーム名・略称で価格を調べる" aria-label="ゲーム名" autocomplete="off">
     <button class="btn main">検索</button>
   </form>
   <div class="plats" id="plats" role="group" aria-label="機種">
@@ -148,6 +148,7 @@ footer p{margin:0 0 8px}
   <p>データ: <a href="https://www.cheapshark.com/">CheapShark</a>・<a href="https://www.gamerpower.com/">GamerPower</a>・Steam・GOG・Epic Games Store・Nintendo Store・PlayStation Store・<a href="https://www.exchangerate-api.com">ExchangeRate-API</a>。各社とは関係のない個人のツールです。</p>
   <p id="credit" hidden></p>
 </div></footer>
+<script src="aliases.js"></script>
 <script id="embedded" type="application/json"></script>
 <script>
 (function(){
@@ -155,12 +156,11 @@ footer p{margin:0 0 8px}
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   const url=u=>/^https:\/\//.test(u||'')?esc(u):'#';
   const num=n=>Math.round(n).toLocaleString('ja-JP');
-  const yen=o=>o.y?'¥'+num(o.p):'約¥'+num(o.p);
-  const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  const yen=o=>o.p===0?'無料':o.y?'¥'+num(o.p):'約¥'+num(o.p);
   const now=()=>Date.now()/1000;
   const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
   const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
-  const keys=g=>[g.app&&'a'+g.app,g.ns&&'n'+g.ns,g.ps&&'p'+g.ps,g.id&&'g'+g.id].filter(Boolean);
+  const keys=g=>[g.app&&'a'+g.app,g.ns&&'n'+g.ns,g.ps&&'p'+g.ps,g.pc&&'c'+g.pc,g.id&&'g'+g.id].filter(Boolean);
   const key=g=>keys(g)[0];
   const H={PC:'PC',NS:'Switch',PS:'PlayStation'}, PK={new:'パッケージ新品',used:'中古'}, plat=o=>o.h||'PC';
 
@@ -180,6 +180,83 @@ footer p{margin:0 0 8px}
   }
   const off=o=>o.n>o.p?Math.round((1-o.p/o.n)*100):0;
   const date=(t,time)=>new Date(t*1000).toLocaleString('ja-JP',Object.assign({timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'},time?{hour:'numeric',minute:'2-digit'}:{}));
+
+  // ---------- 略称・別名での検索 ----------
+  // 比べるための形: 全角半角・大文字小文字・ひらがなカタカナ・記号・長音・アクセント記号の違いを無くす
+  const sk=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFKC').toLowerCase()
+    .replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/[^\p{L}\p{N}]|ー/gu,'');
+  const ALIAS=(window.GAME_ALIASES||'').trim().split('\n').map(l=>{
+    const [a,b]=l.split('=>'); if(!b) return null;
+    const out=b.split(',').map(x=>x.trim()), full=out.map(sk);
+    return {keys:[...new Set(a.split(',').map(sk).concat(full))].filter(Boolean),full,en:out.find(x=>/^[\x20-\x7eé]+$/.test(x))};
+  }).filter(Boolean);
+  const KEYS=ALIAS.flatMap(g=>g.keys.map(k=>({k,g}))).sort((x,y)=>y.k.length-x.k.length);
+  const ROMAN=['','i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii','xiii','xiv','xv','xvi'];
+  // 短い英数字の略称（FF など）は、その語だけか、後ろにナンバリングが付くときだけ
+  const hitKey=(t,k)=>/^[a-z0-9]+$/.test(k)&&k.length<4?t.startsWith(k)&&/^(\d*|[ivx]+)$/.test(t.slice(k.length)):t.includes(k);
+  // 語 → 題名（sk した形）を受け取って、2=正式名で一致 / 1=文字がそのまま一致 / 0=不一致 を返す関数
+  function matcher(t,deep){
+    const lit=n=>n.includes(t)?1:0;
+    if(deep>3) return lit;
+    const hits=KEYS.filter(({k})=>hitKey(t,k));
+    if(!hits.length) return lit;
+    const len=hits[0].k.length, use=hits.filter(h=>h.k.length===len&&h.k===hits[0].k);
+    const i=t.indexOf(hits[0].k);
+    let rest=t.slice(0,i)+t.slice(i+len);
+    if(ROMAN.indexOf(rest)>0) rest=String(ROMAN.indexOf(rest));
+    const full=[...new Set(use.flatMap(h=>h.g.full))];
+    if(!rest) return n=>full.some(f=>n.includes(f))?2:t.length>3||!/^[a-z0-9]+$/.test(t)?lit(n):0;
+    if(/^\d{1,2}$/.test(rest)){          // ナンバリング: 7 と VII のどちらの表記でも
+      const r=ROMAN[+rest], digit=new RegExp('(^|\\D)'+rest+'(?!\\d)'), rom=r?full.map(f=>new RegExp(f+r+'(?![ivx])')):[];
+      return n=>full.some(f=>n.includes(f))&&(digit.test(n)||rom.some(x=>x.test(n)))?2:lit(n);
+    }
+    const more=matcher(rest,(deep||0)+1);
+    return n=>lit(n)||(full.some(f=>n.includes(f))&&more(n)?2:0);
+  }
+  function finderOf(q){
+    const ts=q.split(/\s+/).map(sk).filter(Boolean), whole=matcher(sk(q)), each=ts.map(t=>matcher(t));
+    return n=>Math.max(whole(n),each.length>1?Math.min(...each.map(m=>m(n))):0);
+  }
+  // CheapShark は英語の題名でしか探せないので、略称を英語の正式名に直す
+  function english(q){
+    const t=sk(q), h=KEYS.find(({k})=>hitKey(t,k));
+    if(!h||!h.g.en) return q;
+    const rest=t.replace(h.k,'');
+    return h.g.en+(/^[a-z0-9]+$/.test(rest)?' '+rest:'');
+  }
+
+  // ---------- 全作品の一覧（検索・ウォッチで使う。最初の検索のときに読み込む） ----------
+  let cat=[], catWait=null, catFail=false;
+  const IMG={ns:'https://store-jp.nintendo.com/dw/image/v2/BFGJ_PRD/on/demandware.static/-/Sites-all-master-catalog/ja_JP/',ps:'https://image.api.playstation.com/',pc:'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'};
+  const CAT={
+    ns:i=>({id:{ns:i[0]},o:{s:'Nintendo Store',h:'NS',hw:i[6]===2?'Switch 2':'Switch',u:'https://store-jp.nintendo.com/item/software/D'+i[0]},q:'?sw=346&strip=false'}),
+    ps:i=>({id:{pc:i[0]},o:{s:'PlayStation Store',h:'PS',u:'https://store.playstation.com/ja-jp/concept/'+i[0]},q:'?w=440'}),
+    pc:i=>({id:{app:i[0]},o:{s:'Steam',u:'https://store.steampowered.com/app/'+i[0]+'/'},q:''})};
+  const tkey=t=>sk(String(t).replace(/\s*for Nintendo Switch$/,''));
+  function loadCatalog(){
+    return catWait||(catWait=Promise.all(['ns','ps','pc'].map(async k=>{
+      try{
+        const r=await fetch('catalog-'+k+'.json',{cache:'no-cache'}); if(!r.ok) throw new Error(r.status);
+        return [k,await r.json()];
+      }catch(e){catFail=true; return [k,{items:[]}];}
+    })).then(all=>{
+      // 同じ題名は1つにまとめる。セール一覧にある機種の価格は、そちらのほうが新しいので使わない
+      const by=new Map(), t=now();
+      data.games.forEach(g=>[g.title,g.ja].forEach(x=>{const k=tkey(x); if(k&&!by.has(k)) by.set(k,g);}));
+      const ids=new Set(data.games.flatMap(keys));
+      all.forEach(([k,c])=>c.items.forEach((i,n)=>{
+        const m=CAT[k](i), key1=keys(m.id)[0]; if(ids.has(key1)) return;
+        const over=i[4]&&i[4]<t, o=Object.assign({},m.o,{p:over?i[3]:i[2],n:i[3],y:1,at:c.at},i[4]&&!over?{e:i[4]}:{});
+        const tk=tkey(i[1]), g=by.get(tk);
+        if(g&&g.offers.some(x=>plat(x)===plat(o)&&x.s===o.s&&(!x.hw||!o.hw||x.hw===o.hw))){if(!g.at) return;}
+        else if(g){g.offers.push(o); g.offers.sort((a,b)=>a.p-b.p); Object.keys(m.id).forEach(x=>{if(!g[x]) g[x]=m.id[x];}); return;}
+        const w=Object.assign({title:i[1],offers:[o],at:c.at,rank:n},m.id,i[5]?{img:IMG[k]+i[5]+m.q}:{});
+        by.set(tk,w); cat.push(w);
+      }));
+      cat.sort((a,b)=>a.rank-b.rank);
+      cat.forEach(g=>{g.k=sk(g.title);});
+    }));
+  }
 
   // ---------- 部品 ----------
   const pic=(t,img)=>'<div class="pic" aria-hidden="true">'+esc(Array.from(t||'?')[0])+(img?'<img src="'+url(img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</div>';
@@ -210,11 +287,11 @@ footer p{margin:0 0 8px}
       '<button class="star" data-star="'+esc(key(g))+'" aria-pressed="'+on+'" aria-label="'+esc(name)+'をウォッチ">'+(on?'★':'☆')+'</button>'+
       '<div class="best"><strong>'+yen(b)+'</strong>'+(d?'<span class="tag">-'+d+'%</span> ':'')+
       (g.drop&&b.y&&!b.pk&&g.drop.h===plat(b)?'<span class="tag hot">値下げ</span> ':'')+
-      '<span class="meta">'+esc(b.s)+(b.hw?'（'+esc(b.hw)+(b.pk?'・'+PK[b.pk]:'')+'）':'')+(d?' <span class="nb">・ 通常 '+(b.y?'':'約')+'¥'+num(b.n)+'</span>':'')+(b.e&&b.e>now()?' <span class="nb">・ '+date(b.e,false)+'まで</span>':'')+'</span></div></div>';
+      '<span class="meta">'+esc(b.s)+(b.p===0?' ・ 基本プレイ無料':'')+(b.hw?'（'+esc(b.hw)+(b.pk?'・'+PK[b.pk]:'')+'）':'')+(d?' <span class="nb">・ 通常 '+(b.y?'':'約')+'¥'+num(b.n)+'</span>':'')+(b.e&&b.e>now()?' <span class="nb">・ '+date(b.e,false)+'まで</span>':'')+'</span></div></div>';
     const hs=Object.keys(H).filter(h=>os.some(o=>o.y&&plat(o)===h&&(used||o.pk!=='used')));
     if(hs.length>1) h+='<p class="abroad">'+hs.map(x=>H[x]+' ¥'+num(Math.min(...os.filter(o=>o.y&&plat(o)===x&&(used||o.pk!=='used')).map(o=>o.p)))).join(' ・ ')+'</p>';
     if(old&&old!==b&&old.p<b.p) h+='<p class="abroad">中古なら '+esc(old.s)+' が¥'+num(old.p)+'（'+esc(old.hw)+'）</p>';
-    if(stale) h+='<p class="abroad">いまはセール一覧にないため、最後に確認したときの価格です。現在の価格はストアで確認してください。</p>';
+    if(stale) h+='<p class="abroad">いまは作品一覧にないため、最後に確認したときの価格です。現在の価格はストアで確認してください。</p>';
     if(!alt.y&&alt!==b&&alt.p<b.p*.97) h+='<p class="abroad">海外ストアの目安では '+esc(alt.s)+' が約¥'+num(alt.p)+'（日本で使えるか要確認）</p>';
     if(w){
       const hit=!stale&&w.goal&&b.p<=w.goal;
@@ -225,7 +302,7 @@ footer p{margin:0 0 8px}
       '<tr'+(o===b?' class="win"':'')+'><td><a href="'+url(o.u)+'" target="_blank" rel="noopener">'+esc(o.s)+'</a>'+(o.y?(o.hw?' <small>'+esc(o.hw)+' '+(o.pk?PK[o.pk]:'ダウンロード版')+(o.shop?'<br>'+esc(o.shop):'')+'</small>':''):' <small>海外価格の目安</small>')+'</td><td>'+
       yen(o)+(off(o)?' <small>-'+off(o)+'%</small>':'')+(o.pk?'<br><small>'+(o.fs?'送料込み':'送料別の場合あり')+'</small>':'')+(o.usd!=null?'<br><small>$'+o.usd.toFixed(2)+'</small>':'')+'</td></tr>').join('')+'</table>'+
       '<p class="meta">'+[g.low?'過去最安の目安 約¥'+num(g.low.p)+(g.low.d?'（'+new Date(g.low.d*1000).getFullYear()+'年、海外価格）':''):'',
-        g.rate?'Steam評価 '+g.rate+'%（'+num(g.revs)+'件）':''].filter(Boolean).join('<br>')+'</p>'+(os.some(o=>o.h)?finder(name,os.find(o=>o.h)):'')+'</details>';
+        g.rate?'Steam評価 '+g.rate+'%（'+num(g.revs)+'件）':''].filter(Boolean).join('<br>')+(os.some(o=>o.at)?'<br>'+date(Math.min(...os.filter(o=>o.at).map(o=>o.at)),false)+'時点の価格':'')+'</p>'+(os.some(o=>o.h)?finder(name,os.find(o=>o.h)):'')+'</details>';
     return h+'</li>';
   }
 
@@ -238,7 +315,7 @@ footer p{margin:0 0 8px}
   }
 
   // ---------- 画面 ----------
-  const byKey=k=>data.games.find(g=>keys(g).includes(k))||(found||[]).find(g=>keys(g).includes(k));
+  const byKey=k=>data.games.find(g=>keys(g).includes(k))||cat.find(g=>keys(g).includes(k))||(found||[]).find(g=>keys(g).includes(k));
   const has=g=>mine(g).length>0;
   const liveFree=()=>data.free.filter(f=>(!f.end||f.end>now())&&(!hw||plat(f)===hw));
   function render(){
@@ -272,7 +349,7 @@ footer p{margin:0 0 8px}
     }else{
       if(busy) h='<p class="empty">価格を調べています…</p>';
       const v=(found||[]).filter(has);
-      if(!busy&&v.length) h='<ul class="list">'+v.map(g=>row(g)).join('')+'</ul>';
+      if(!busy&&v.length) h='<p class="note">'+v.length+'件見つかりました</p><ul class="list">'+v.slice(0,shown).map(g=>row(g)).join('')+'</ul>'+(v.length>shown?'<button class="btn more" id="more">もっと見る</button>':'');
       else if(!busy&&found&&!found.msg) h='<p class="empty">'+(hw?H[hw]+'の一覧には見つかりませんでした。':'見つかりませんでした。')+'</p>';
       if(!busy&&found&&found.msg) h+='<p class="empty">'+esc(found.msg)+'</p>';
       const q=encodeURIComponent(query);
@@ -301,29 +378,52 @@ footer p{margin:0 0 8px}
     }).filter(Boolean);
   }
   async function search(q){
-    const n=norm(q), me=++seq; if(!n) return;
-    query=q;
-    found=data.games.filter(g=>norm(g.title).includes(n)||norm(g.ja).includes(n)).slice(0,20);
-    const local=found, known=k=>local.some(g=>keys(g).includes(k));
-    busy=!local.length; tab='search'; render();
+    const me=++seq; if(!sk(q)) return;
+    query=q; found=null; busy=true; shown=40; tab='search'; render();
+    const match=finderOf(q);
+    const pick=()=>{
+      const hit=(L,f)=>L.map(g=>[f(g),g]).filter(x=>x[0]);
+      // 正式名で一致したものを先に、その中ではセール中・人気順
+      return hit(data.games,g=>Math.max(match(sk(g.title)),match(sk(g.ja)))).concat(hit(cat,g=>match(g.k))).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+    };
+    await loadCatalog(); if(me!==seq) return;
+    found=pick(); busy=!found.length; render();
     let msg='';
-    try{
-      const r=await api('games?limit=15&title='+encodeURIComponent(q));
-      const ids=r.map(x=>String(x.gameID)).filter(id=>!local.some(g=>g.id===id));
-      const more=(await details(ids)).filter(g=>!keys(g).some(known)).map(g=>data.games.find(x=>keys(x).includes(key(g)))||g);
+    const en=english(q);
+    if(/[a-z0-9]/i.test(en)&&!/[^\x00-\xff]/.test(en)) try{
+      const r=await api('games?limit=15&title='+encodeURIComponent(en.normalize('NFKD').replace(/[\u0300-\u036f]/g,'')));
+      const local=found, known=k=>local.some(g=>keys(g).includes(k));
+      const ids=r.map(x=>String(x.gameID)).filter(id=>!known('g'+id));
+      const more=[];
+      (await details(ids)).forEach(g=>{
+        const a=byKey(key(g));
+        if(!a){more.push(g); return;}
+        // 日本の価格がわかっている作品には、海外ストアの価格だけを足す
+        if(a.at&&!a.id){
+          a.id=g.id; a.low=g.low;
+          a.offers=a.offers.concat(g.offers.filter(o=>o.s!=='Steam')).sort((x,y)=>x.p-y.p);
+        }
+        if(!local.includes(a)&&!more.includes(a)) more.push(a);
+      });
       if(me!==seq) return;
       found=local.concat(more);
-      if(!found.length) msg=/[^\x00-\x7F]/.test(q)?'見つかりませんでした。英語のタイトルでも試してください（例: Monster Hunter）。':'見つかりませんでした。つづりを変えて試してください。';
     }catch(e){
       if(me!==seq) return;
-      msg='全ストアの検索に接続できませんでした。少し待ってからもう一度試してください。';
+      msg='海外ストアの価格には接続できませんでした。少し待ってからもう一度試してください。';
     }
+    if(!found.length&&!msg) msg='見つかりませんでした。別の呼び方や、題名の一部でも試してください。';
+    if(catFail) msg=(msg?msg+' ':'')+'作品一覧の一部を読み込めなかったため、出ていない作品があります。';
     found.msg=msg; busy=false; render();
   }
   async function refreshWatch(){
     watch.forEach(w=>{const g=data.games.find(g=>keys(g).includes(w.k)); if(g) w.g=g;});   // 一覧から外れたときのために控えておく
     if(watch.length) save('deals.watch',watch);
-    const ids=watch.filter(w=>!data.games.some(g=>keys(g).includes(w.k))&&w.g&&w.g.id).map(w=>w.g.id);
+    if(watch.some(w=>!data.games.some(g=>keys(g).includes(w.k)))){
+      await loadCatalog();
+      watch.forEach(w=>{const g=cat.find(g=>keys(g).includes(w.k)); if(g) w.g=g;}); save('deals.watch',watch);
+      if(tab==='watch'&&!main.contains(document.activeElement)) render();
+    }
+    const ids=watch.filter(w=>!byKey(w.k)&&w.g&&w.g.id).map(w=>w.g.id);
     for(let i=0;i<ids.length;i+=25){
       try{(await details(ids.slice(i,i+25))).forEach(g=>{const w=watch.find(w=>keys(g).includes(w.k)); if(w){w.g=g; fresh.add(w.k);}});}catch(e){return;}
     }

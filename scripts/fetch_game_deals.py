@@ -1,0 +1,525 @@
+# 「ゲーム最安チェッカー」（/game-deals/）のデータを集めて game-deals/data.json に書く。
+# GitHub Actions（.github/workflows/game-deals.yml）が定期的に実行する。API キーは要らない。
+#
+# 取得元
+#   Steam      … 日本のセール売れ筋、日本円の価格、日本語の名前、期間限定の無料
+#   GOG        … 日本円の価格
+#   CheapShark … 海外を含む約15ストアのドル価格と過去最安値（円に換算して「目安」として出す）
+#   Epic       … 毎週の無料配布（開始・終了の時刻が正確）
+#   GamerPower … そのほかの無料配布（リンク表記が利用条件）
+#   Nintendo   … Nintendo Store のセール・ランキングのソフトと、その円価格・セール終了日（Switch / Switch 2）
+#   PlayStation… PlayStation Store の「すべてのセール」の円価格（PS5 / PS4）
+# Nintendo と PlayStation の一覧は画面を開かないと中身が出ないので、Playwright（Chromium）で開いて読む。
+# どれかが取れなくても、その部分だけ前回の内容を残して先へ進む。
+import json, os, re, sys, time, unicodedata, urllib.parse, urllib.request, urllib.error
+from datetime import datetime, timezone
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals', 'data.json')
+UA = '0021ohfuchi-game-deals/1.0 (+https://0021ohfuchi.github.io/game-deals/)'
+STEAM_TOP = 150     # Steam の売れ筋から見る本数
+NS_PAGES = 10       # Nintendo Store のセール一覧（人気順）を見るページ数（1ページ18本）
+PS_PAGES = 8        # PlayStation Store のセール一覧を見るページ数（1ページ24件、追加コンテンツは除く）
+GOG_MAX = 80        # GOG の円価格を調べる本数（1本ごとに1回の通信になるため）
+DAY = 86400
+NOW = int(time.time())
+CS = 'https://www.cheapshark.com/api/1.0/'
+
+
+def get(url, wait=0.0):
+    for n in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'})
+            body = urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
+            if wait:
+                time.sleep(wait)
+            return json.loads(body)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 and e.code < 500 or n == 2:
+                raise
+            time.sleep(min(int(e.headers.get('Retry-After') or 0) or 20 * (n + 1), 90))
+        except urllib.error.URLError:
+            if n == 2:
+                raise
+            time.sleep(5)
+
+
+def norm(s):
+    """ストアごとの表記ゆれ（記号・大文字小文字）を消して、同じゲームかどうかを比べる"""
+    s = re.sub(r'[™®©]', '', s or '')
+    s = unicodedata.normalize('NFKC', s).lower()
+    return ''.join(c for c in s if c.isalnum())
+
+
+def chunks(a, n):
+    return [a[i:i + n] for i in range(0, len(a), n)]
+
+
+def iso(s):
+    return int(datetime.fromisoformat(s.replace('Z', '+00:00')).timestamp())
+
+
+# ---------- Steam ----------
+def steam_search(params, limit):
+    ids, start = [], 0
+    while len(ids) < limit:
+        q = {'query': '', 'category1': 998, 'cc': 'jp', 'l': 'japanese', 'json': 1, 'start': start, 'count': 50, **params}
+        items = get('https://store.steampowered.com/search/results/?' + urllib.parse.urlencode(q), 1).get('items') or []
+        new = [int(m[1]) for m in (re.search(r'/apps/(\d+)/', i.get('logo', '')) for i in items) if m]
+        new = [i for i in new if i not in ids]
+        if not new:
+            break
+        ids += new
+        start += len(items)
+    return ids[:limit]
+
+
+def steam_items(ids):
+    out = {}
+    for part in chunks(ids, 50):
+        q = {'ids': [{'appid': i} for i in part], 'context': {'language': 'japanese', 'country_code': 'JP'},
+             'data_request': {'include_assets': True}}
+        d = get('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?' +
+                urllib.parse.urlencode({'input_json': json.dumps(q)}), 1)
+        for x in d['response'].get('store_items', []):
+            if x.get('success') != 1 or not x.get('visible'):
+                continue
+            it = {'ja': x['name'], 'type': x.get('type', 0)}
+            a = x.get('assets') or {}
+            if a.get('asset_url_format') and a.get('header'):
+                it['img'] = 'https://shared.fastly.steamstatic.com/store_item_assets/' + \
+                    a['asset_url_format'].replace('${FILENAME}', a['header'])
+            b = x.get('best_purchase_option')
+            if b and b.get('final_price_in_cents') is not None:
+                it['p'] = round(int(b['final_price_in_cents']) / 100)
+                it['n'] = round(int(b.get('original_price_in_cents') or b['final_price_in_cents']) / 100)
+                ends = [e['discount_end_date'] for e in b.get('active_discounts') or [] if e.get('discount_end_date')]
+                if ends:
+                    it['e'] = min(ends)
+            out[x['appid']] = it
+    return out
+
+
+# ---------- GOG ----------
+def gog_price(title):
+    d = get('https://catalog.gog.com/v1/catalog?' + urllib.parse.urlencode(
+        {'limit': 8, 'query': 'like:' + re.sub(r'[™®©]', '', title), 'countryCode': 'JP', 'currencyCode': 'JPY', 'locale': 'en-US'}), .4)
+    for p in d.get('products', []):
+        pr = p.get('price') or {}
+        if p.get('productType') == 'game' and norm(p['title']) == norm(title) and (pr.get('finalMoney') or {}).get('currency') == 'JPY':
+            return {'s': 'GOG', 'p': round(float(pr['finalMoney']['amount'])), 'n': round(float(pr['baseMoney']['amount'])),
+                    'u': p['storeLink'], 'y': 1}
+    return None
+
+
+# ---------- 価格の比較 ----------
+def plat(o):
+    return o.get('h', 'PC')     # 機種: PC（書かない）/ NS = Switch / PS = PlayStation
+
+
+def ids_of(g):
+    return [(k, g[k]) for k in ('app', 'ns', 'ps', 'id') if g.get(k)]
+
+
+def yen_low(offers, h):
+    v = [o['p'] for o in offers if o.get('y') and plat(o) == h]
+    return min(v) if v else None
+
+
+def build_pc(rate):
+    top = steam_search({'filter': 'topsellers', 'specials': 1}, STEAM_TOP)
+    if not top:
+        raise RuntimeError('Steam の売れ筋が空')
+    stores = {s['storeID']: s['storeName'] for s in get(CS + 'stores', 1.5) if s['isActive']}
+    meta = {}   # Steam の appid → CheapShark の情報
+    for part in chunks(top, 25):
+        for d in get(CS + 'deals?' + urllib.parse.urlencode({'steamAppID': ','.join(map(str, part)), 'storeID': 1, 'pageSize': 60}), 1.5):
+            meta.setdefault(int(d['steamAppID']), d)
+    for page in (0, 1):   # 売れ筋以外の、評価が高くて割引も大きいゲーム
+        for d in get(CS + 'deals?' + urllib.parse.urlencode(
+                {'onSale': 1, 'steamRating': 80, 'metacritic': 70, 'sortBy': 'DealRating', 'pageSize': 60, 'pageNumber': page}), 1.5):
+            if d.get('steamAppID') and float(d['salePrice']) > 0:
+                meta.setdefault(int(d['steamAppID']), d)
+    apps = top + [a for a in meta if a not in top]
+    steam = steam_items(apps)
+
+    detail = {}
+    for part in chunks([m['gameID'] for m in meta.values()], 25):
+        r = get(CS + 'games?ids=' + ','.join(part), 1.5)
+        if isinstance(r, dict):
+            detail.update(r)
+
+    games, gog_n = [], 0
+    for app in apps:
+        s, m = steam.get(app), meta.get(app)
+        if s and s['type'] != 0:      # DLC などは除く
+            continue
+        if not s and not m:
+            continue
+        g = {'app': app, 'title': m['title'] if m else s['ja'], 'offers': []}
+        if m:
+            g['id'] = m['gameID']
+            if int(m['steamRatingPercent'] or 0):
+                g['rate'], g['revs'] = int(m['steamRatingPercent']), int(m['steamRatingCount'])
+        if s:
+            g['ja'] = s['ja']
+        img = (s or {}).get('img') or (m or {}).get('thumb')
+        if img:
+            g['img'] = img
+        if s and s.get('p'):
+            o = {'s': 'Steam', 'p': s['p'], 'n': s['n'], 'u': f'https://store.steampowered.com/app/{app}/', 'y': 1}
+            if s.get('e'):
+                o['e'] = s['e']
+            g['offers'].append(o)
+        info = detail.get(m['gameID']) if m else None
+        if info:
+            low = info.get('cheapestPriceEver') or {}
+            if low.get('price'):
+                g['low'] = {'p': round(float(low['price']) * rate), 'd': low.get('date')}
+            for d in info['deals']:
+                name = stores.get(d['storeID'])
+                if not name or float(d['price']) <= 0:
+                    continue
+                if name == 'Steam' and any(o['s'] == 'Steam' for o in g['offers']):
+                    continue          # 日本の価格がわかっているので、アメリカの価格は出さない
+                if name == 'GOG' and gog_n < GOG_MAX:
+                    gog_n += 1
+                    try:
+                        o = gog_price(m['title'])
+                    except Exception as e:
+                        print('GOG:', m['title'], e, file=sys.stderr)
+                        o = None
+                    if o:
+                        g['offers'].append(o)
+                        continue
+                g['offers'].append({'s': name, 'p': round(float(d['price']) * rate), 'n': round(float(d['retailPrice']) * rate),
+                                    'usd': float(d['price']), 'u': 'https://www.cheapshark.com/redirect?dealID=' + d['dealID']})
+        if not g['offers']:
+            continue
+        g['offers'].sort(key=lambda o: o['p'])
+        games.append(g)
+    return games
+
+
+# ---------- Switch / PlayStation ----------
+def read_pages(urls, link):
+    """ページを順に開いて [(画面の読み上げ用テキスト, {リンク先: 画像})] を返す。link = 商品へのリンクの CSS セレクタ"""
+    from playwright.sync_api import sync_playwright
+    out = []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        page = b.new_page(locale='ja-JP', timezone_id='Asia/Tokyo', viewport={'width': 1280, 'height': 1600})
+        for u in urls:
+            try:
+                page.goto(u, wait_until='domcontentloaded', timeout=60000)
+                page.wait_for_selector(link, state='attached', timeout=30000)
+                for _ in range(6):    # 下の方の画像も読み込ませる
+                    page.mouse.wheel(0, 1500)
+                    page.wait_for_timeout(300)
+                imgs = page.evaluate("""sel => Object.fromEntries([...document.querySelectorAll(sel)].map(a => {
+                    const box = a.closest('li') || a;
+                    const src = [...box.querySelectorAll('img')].map(i => i.currentSrc || i.src).filter(x => x.startsWith('https://'));
+                    return [a.getAttribute('href'), src.pop() || ''];
+                }))""", link)
+                out.append((page.locator('main').first.aria_snapshot(), imgs))
+            except Exception as e:
+                print('ページを読めませんでした:', u, repr(e)[:200], file=sys.stderr)
+            time.sleep(1)
+        b.close()
+    if not out:
+        raise RuntimeError('1ページも読めなかった')
+    return out
+
+
+def snap_links(snap):
+    """読み上げ用テキストから (リンクの名前, リンク先, 次のリンクまでの行) を取り出す"""
+    out = []
+    for raw in snap.splitlines():
+        t = raw.strip()
+        t = t[2:] if t.startswith('- ') else t
+        if t.startswith("'"):           # 名前に : などがあると、行全体が ' ' で囲まれる
+            t = t[1:].replace("''", "'")
+        m = re.match(r'link "((?:[^"\\]|\\.)*)"', t)
+        if m:
+            out.append([re.sub(r'\\(.)', r'\1', m[1]), '', []])
+        elif out and t.startswith('/url:') and not out[-1][1]:
+            out[-1][1] = t[5:].strip().strip('"')
+        elif out:
+            out[-1][2].append(t)
+    return out
+
+
+def nintendo():
+    base = 'https://store-jp.nintendo.com'
+    urls = [f'{base}/list/software/?isSale=true&softType=TITLE&srule=most-popular&page={n}' for n in range(1, NS_PAGES + 1)]
+    items = {}
+    for snap, imgs in read_pages(urls + [base + '/software/ranking/switch/'], 'a[href*="/item/software/D7"]'):
+        for name, href, _ in snap_links(snap):
+            m = re.search(r'/item/software/D(7\d{13})', href)
+            if not m or int(m[1]) in items:
+                continue
+            sw2 = name.startswith('Switch 2 のロゴ')
+            name = re.sub(r'^Switch 2 のロゴ\s*', '', name)
+            # 「題名 （順位） ソフト 題名 価格 円 …」の形なので、前後で同じ部分を題名とする
+            t = re.match(r'(.+) (?:\d+ )?(?:ソフト|ソフトセット) \1(?: |$)', name)
+            title = t[1] if t else re.split(r' (?:\d+ )?(?:ソフト|ソフトセット) ', name)[0]
+            items[int(m[1])] = {'title': title, 'img': imgs.get(href), 'hw': 'Switch 2' if sw2 else 'Switch'}
+    if not items:
+        raise RuntimeError('Nintendo Store の一覧が空')
+    prices = {}
+    for part in chunks(list(items), 50):
+        d = get('https://api.ec.nintendo.com/v1/price?country=JP&lang=ja&ids=' + ','.join(map(str, part)), 1)
+        prices.update({p['title_id']: p for p in d['prices']})
+    games, free = [], []
+    for i, it in items.items():
+        p = prices.get(i) or {}
+        if p.get('sales_status') != 'onsale' or not p.get('regular_price'):
+            continue
+        n = int(p['regular_price']['raw_value'])
+        d = p.get('discount_price')
+        cut = int(d['raw_value']) if d else n
+        u = f'{base}/item/software/D{i}'
+        end = iso(d['end_datetime']) if d and d.get('end_datetime') else None
+        if n and not cut:
+            f = {'title': it['title'], 'store': 'Nintendo Store', 'h': 'NS', 'yen': n, 'url': u}
+            if it['img']:
+                f['img'] = it['img']
+            if end:
+                f['end'], f['exact'] = end, 1
+            free.append(f)
+        elif cut:
+            o = {'s': 'Nintendo Store', 'h': 'NS', 'hw': it['hw'], 'p': cut, 'n': n, 'u': u, 'y': 1}
+            if end:
+                o['e'] = end
+            g = {'ns': i, 'title': it['title'], 'offers': [o]}
+            if it['img']:
+                g['img'] = it['img']
+            games.append(g)
+    return games, free
+
+
+PS_SALE = 'https://store.playstation.com/ja-jp/category/3f772501-f6f8-49b7-abac-874a88ca4897/'
+PS_SKIP = {'追加コンテンツ', 'エピソード', 'アドオン', 'シーズンパス', 'ゲーム内通貨', '仮想通貨', 'コスチューム', 'アバター', 'テーマ', 'アイテム',
+           'レベル', 'マップ', 'キャラクター', '車両', '武器', '楽曲', '追加パック', '拡張パック', 'アドオンパック', 'サウンドトラック', 'バンドル（追加コンテンツ）'}
+
+
+def playstation():
+    games, free, seen = [], [], set()
+    for snap, imgs in read_pages([PS_SALE + str(n) for n in range(1, PS_PAGES + 1)], 'main a[href*="/product/"]'):
+        for name, href, lines in snap_links(snap):
+            m = re.search(r'/product/([\w-]+)', href)
+            if not m or m[1] in seen:
+                continue
+            seen.add(m[1])
+            words = [re.sub(r'^(?:text|generic|paragraph|deletion)\b[^:]*: *', '', x).strip('"') for x in lines]
+            text = ' '.join(words)
+            pr = re.search(r'特別価格 (¥[\d,]+|無料) 通常価格 ¥([\d,]+)', text)
+            if not pr or any(w in PS_SKIP for w in words) or any(k in text.split() for k in PS_SKIP):
+                continue
+            cut = 0 if pr[1] == '無料' else int(re.sub(r'\D', '', pr[1]))
+            n = int(pr[2].replace(',', ''))
+            hw = ' / '.join(k for k in ('PS5', 'PS4') if k in text) or 'PlayStation'
+            u = 'https://store.playstation.com/ja-jp/product/' + m[1]
+            img = re.sub(r'\?.*$', '?w=440', imgs.get(href) or '')
+            title = re.sub(r'\s*[-‐–]?\s*PS4\s*[&＆/]\s*PS5\s*$', '', name)
+            if n and not cut:
+                f = {'title': title, 'store': 'PlayStation Store', 'h': 'PS', 'yen': n, 'url': u}
+                free.append({**f, 'img': img} if img else f)
+                continue
+            g = {'ps': m[1], 'title': title,
+                 'offers': [{'s': 'PlayStation Store', 'h': 'PS', 'hw': hw, 'p': cut, 'n': n, 'u': u, 'y': 1}]}
+            games.append({**g, 'img': img} if img else g)
+    if not games:
+        raise RuntimeError('PlayStation Store の一覧が空')
+    return games, free
+
+
+# ---------- 機種をまたいでまとめる ----------
+def split(games, h):
+    """前回のデータから、その機種の分だけを取り出す（取得に失敗したときに使う）"""
+    keep = {'PC': ('app', 'id', 'ja', 'rate', 'revs', 'low'), 'NS': ('ns',), 'PS': ('ps',)}[h]
+    out = []
+    for g in games:
+        o = [x for x in g['offers'] if plat(x) == h]
+        if o:
+            out.append({**{k: v for k, v in g.items() if k in keep or k in ('title', 'img')}, 'offers': o})
+    return out
+
+
+def merge_games(lists, prev):
+    """題名が同じものは1つにまとめて、機種ごとの価格を並べる。並び順は各ストアでの人気の順位を交互に混ぜる"""
+    out, by, rank = [], {}, {}
+    for games in lists:
+        for n, g in enumerate(games):
+            names = {norm(re.sub(r'\s*for Nintendo Switch$', '', t)) for t in (g['title'], g.get('ja')) if t} - {''}
+            hit = next((by[k] for k in names if k in by), None)
+            if hit is not None and plat(g['offers'][0]) != 'PC':
+                hit['offers'] += g['offers']
+                for k in ('ns', 'ps'):
+                    if k in g:
+                        hit.setdefault(k, g[k])
+                rank[id(hit)] = min(rank[id(hit)], n)
+                continue
+            out.append(g)
+            rank[id(g)] = n
+            for k in names:
+                by.setdefault(k, g)
+    old = {i: g for g in prev for i in ids_of(g)}
+    for g in out:
+        g['offers'].sort(key=lambda o: o['p'])
+        # 前回より円の最安値が下がった機種があれば印を付ける（3日間）
+        was = next((old[i] for i in ids_of(g) if i in old), None)
+        if not was:
+            continue
+        for h in ('PC', 'NS', 'PS'):
+            a, b = yen_low(was['offers'], h), yen_low(g['offers'], h)
+            if a and b and b < a:
+                g['drop'] = {'h': h, 'from': a, 'at': NOW}
+        d = was.get('drop')
+        if d and 'drop' not in g and NOW - d['at'] < 3 * DAY and yen_low(was['offers'], d['h']) == yen_low(g['offers'], d['h']):
+            g['drop'] = d
+    out.sort(key=lambda g: rank[id(g)])
+    return out
+
+
+# ---------- 無料配布 ----------
+def epic_free():
+    d = get('https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=ja&country=JP&allowCountries=JP')
+    now, soon = [], []
+    for e in d['data']['Catalog']['searchStore']['elements']:
+        pr = e.get('promotions') or {}
+        maps = (e.get('offerMappings') or []) + ((e.get('catalogNs') or {}).get('mappings') or [])
+        slug = maps[0].get('pageSlug') if maps else e.get('productSlug')
+        slug = re.sub(r'/home$', '', slug) if slug and slug != '[]' else ''
+        imgs = {i['type']: i['url'] for i in e.get('keyImages') or []}
+        yen = ((e.get('price') or {}).get('totalPrice') or {}).get('originalPrice') or 0
+        base = {'title': e['title'], 'store': 'Epic Games', 'exact': 1,
+                'url': 'https://store.epicgames.com/ja/' + (('p/' + slug) if slug else 'free-games')}
+        img = imgs.get('OfferImageWide') or imgs.get('DieselStoreFrontWide') or imgs.get('Thumbnail')
+        if img:
+            base['img'] = img + '?h=270&w=480&resize=1'
+        if yen:
+            base['yen'] = yen
+        for key, dest in (('promotionalOffers', now), ('upcomingPromotionalOffers', soon)):
+            for grp in pr.get(key) or []:
+                for o in grp['promotionalOffers']:
+                    if o['discountSetting']['discountPercentage'] != 0:   # 0 = 無料（「元の価格の0%」）
+                        continue
+                    st, en = iso(o['startDate']), iso(o['endDate'])
+                    if en > NOW:
+                        dest.append({**base, 'start': st, 'end': en})
+    return now, soon
+
+
+def steam_free():
+    ids = steam_search({'specials': 1, 'maxprice': 'free'}, 50)
+    out = []
+    for app, x in (steam_items(ids) if ids else {}).items():
+        if x['type'] == 0 and x.get('p') == 0 and x.get('n'):
+            f = {'title': x['ja'], 'store': 'Steam', 'yen': x['n'], 'url': f'https://store.steampowered.com/app/{app}/'}
+            if x.get('img'):
+                f['img'] = x['img']
+            if x.get('e'):
+                f['end'], f['exact'] = x['e'], 1
+            out.append(f)
+    return out
+
+
+STORE_NAMES = {'epicgames': 'Epic Games', 'epicgamesstore': 'Epic Games', 'itchio': 'itch.io', 'steam': 'Steam', 'gog': 'GOG',
+               'indiegala': 'IndieGala', 'stove': 'STOVE'}
+
+
+def gamerpower_free(rate):
+    out, found = [], {}
+    for h, platform in (('PC', 'pc'), ('PS', 'ps5'), ('PS', 'ps4'), ('NS', 'switch')):
+        r = get('https://www.gamerpower.com/api/giveaways?type=game&platform=' + platform, .5)
+        for x in r if isinstance(r, list) else []:    # 配布が無いときは一覧ではなくメッセージが返る
+            found.setdefault(x['id'], (h, x))
+    for h, x in found.values():
+        if x.get('status') != 'Active':
+            continue
+        m = re.match(r'^(.*?)\s*\(([^()]*)\)\s*((?:\w+\s+)?Key\s+)?Giveaway\s*$', x['title'], re.I)
+        title = m[1] if m else re.sub(r'\s*Giveaway\s*$', '', x['title'], flags=re.I)
+        store = m[2] if m else ''
+        f = {'title': title, 'store': STORE_NAMES.get(norm(store), store or 'その他'), 'url': x['open_giveaway_url'],
+             'img': x['thumbnail'], 'gp': 1}
+        if h != 'PC':
+            f['h'] = h
+        if re.search(r'\bkey\b', x['title'], re.I):
+            f['key'] = 1             # キー配布は、会員登録やポイントなどの条件が付くことが多い
+        w = re.match(r'\$([\d.]+)', x.get('worth') or '')
+        if w:
+            f['yen'], f['about'] = round(float(w[1]) * rate), 1
+        if re.match(r'\d{4}-', x.get('end_date') or ''):
+            f['end'] = int(datetime.strptime(x['end_date'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc).timestamp())
+            if f['end'] < NOW:
+                continue
+        out.append(f)
+    return out
+
+
+def merge_free(lists, prev):
+    """正確な情報（Epic・Steam 公式）を先に入れ、同じゲーム・同じストアの重複は足りない項目だけ補う"""
+    seen, out = {}, []
+    first = {(norm(f['title']), f['store']): f.get('since') for f in prev}
+    for f in [f for li in lists for f in li]:
+        k = (norm(f['title']), f['store'])
+        if k in seen:
+            for a in ('yen', 'about', 'img'):
+                if a in f and a not in seen[k] and not (a == 'about' and 'yen' in seen[k] and seen[k]['yen'] != f.get('yen')):
+                    seen[k][a] = f[a]
+            continue
+        seen[k] = f
+        f['since'] = first.get(k) or NOW
+        out.append(f)
+    out.sort(key=lambda f: f.get('end') or 9e12)
+    return out
+
+
+def main():
+    try:
+        with open(OUT, encoding='utf-8') as fp:
+            data = json.load(fp)
+    except (OSError, ValueError):
+        data = {}
+    ok = data.setdefault('ok', {})    # 取得元ごとの、最後に成功した時刻
+    failed = []
+
+    def run(name, fn, default):
+        try:
+            r = fn()
+            ok[name] = NOW
+            return r
+        except Exception as e:
+            failed.append(name)
+            print(f'{name}: 取得できませんでした: {e!r}', file=sys.stderr)
+            return default
+
+    data['rate'] = run('rate', lambda: round(get('https://open.er-api.com/v6/latest/USD')['rates']['JPY'], 2), data.get('rate'))
+    if not data['rate']:
+        sys.exit('為替レートが取れず、前回の値も無い')
+
+    prev = data.get('free', [])
+    live = [f for f in prev if not f.get('end') or f['end'] > NOW]
+    epic = run('epic', epic_free, None)
+    now, soon = epic if epic else ([f for f in live if f.get('exact') and f['store'] == 'Epic Games'], data.get('soon', []))
+    steam = run('steamFree', steam_free, [f for f in live if f['store'] == 'Steam' and not f.get('gp')])
+    gp = run('gamerpower', lambda: gamerpower_free(data['rate']), [f for f in live if f.get('gp')])
+    old = data.get('games', [])
+    pc = run('games', lambda: build_pc(data['rate']), None)
+    ns, ns_free = run('switch', nintendo, None) or (split(old, 'NS'), [f for f in live if f['store'] == 'Nintendo Store'])
+    ps, ps_free = run('playstation', playstation, None) or (split(old, 'PS'), [f for f in live if f['store'] == 'PlayStation Store'])
+    data['games'] = merge_games([pc if pc is not None else split(old, 'PC'), ns, ps], old)
+    data['free'] = merge_free([now, steam, ns_free, ps_free, gp], prev)
+    data['soon'] = sorted(soon, key=lambda f: f['start'])
+    data['updated'] = NOW
+
+    if len(failed) == 7:
+        sys.exit('すべての取得元で失敗したので、書き換えない')
+    with open(OUT, 'w', encoding='utf-8') as fp:
+        json.dump(data, fp, ensure_ascii=False, separators=(',', ':'))
+        fp.write('\n')
+    print(f"無料 {len(data['free'])} 本 / 価格 {len(data['games'])} 本 / 1ドル {data['rate']} 円 / 失敗: {failed or 'なし'}")
+
+
+if __name__ == '__main__':
+    main()

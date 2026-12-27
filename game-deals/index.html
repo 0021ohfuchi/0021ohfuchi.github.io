@@ -53,11 +53,21 @@ button,input,select{font:inherit;color:inherit}
 /* ゲーム画面のような背景: 昼（ライト）は青空、夜（ダーク）は星空。絵は bg/ にある */
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--far) repeat-x center bottom/1440px 520px,linear-gradient(var(--sky2),var(--field) 55%)}
 header{position:relative;overflow:hidden;padding:16px 0 112px;background:linear-gradient(var(--sky),var(--sky2))}
-header::before{content:"";position:absolute;inset:0;background:var(--orb) no-repeat calc(50% + min(42vw,470px)) 62px/54px 54px,var(--deco) repeat-x 0 6px/var(--decosize);animation:drift 120s linear infinite}
+header::before{content:"";position:absolute;inset:0;background:var(--deco) repeat-x 0 6px/var(--decosize);animation:drift 120s linear infinite}
 header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:138px;background:var(--scene) repeat-x center bottom/960px 138px}
 header .wrap{position:relative;z-index:2}
+#orb{position:absolute;z-index:3;top:50px;right:max(10px,calc(50% - 500px));width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--orb) no-repeat center/54px 54px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#orb:hover{filter:brightness(1.12)}
+#orb.go{animation:rise .7s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes rise{from{transform:translateY(90px)}to{transform:none}}
+#help{margin:2px 0 0 8px;padding:2px 10px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);font-size:12px;font-weight:700;cursor:pointer}
+dialog ul{margin:0 0 12px;padding-left:1.3em}
+dialog li{margin:0 0 6px;line-height:1.6}
+dialog h4{margin:14px 0 6px;font-size:14px}
+#about{width:min(560px,calc(100vw - 24px));max-height:85vh;overflow:auto}
+@media (prefers-reduced-motion:reduce){#orb.go{animation:none}}
 .hero{position:absolute;z-index:1;left:0;bottom:17px;width:30px;height:36px;background:url(bg/hero.svg) 0 0/60px 36px;animation:step .36s steps(2) infinite,walk 46s linear infinite}
-@keyframes drift{to{background-position:calc(50% + min(42vw,470px)) 62px,960px 6px}}
+@keyframes drift{to{background-position:960px 6px}}
 @keyframes step{to{background-position:-60px 0}}
 @keyframes walk{from{transform:translateX(-40px)}to{transform:translateX(100vw)}}
 @media (prefers-reduced-motion:reduce){header::before,.hero{animation:none}.hero{left:12%}}
@@ -209,13 +219,14 @@ footer p{margin:0 0 8px}
       <path fill="var(--tag-ink)" d="M322 8h12v4h-12zM318 12h4v4h-4zM334 12h4v4h-4zM318 16h4v4h-4zM318 20h4v4h-4zM318 24h4v4h-4zM318 28h4v4h-4zM334 28h4v4h-4zM322 32h12v4h-12zM342 8h4v4h-4zM358 8h4v4h-4zM342 12h4v4h-4zM358 12h4v4h-4zM342 16h4v4h-4zM358 16h4v4h-4zM342 20h20v4h-20zM342 24h4v4h-4zM358 24h4v4h-4zM342 28h4v4h-4zM358 28h4v4h-4zM342 32h4v4h-4zM358 32h4v4h-4zM366 8h20v4h-20zM366 12h4v4h-4zM366 16h4v4h-4zM366 20h16v4h-16zM366 24h4v4h-4zM366 28h4v4h-4zM366 32h20v4h-20zM394 8h12v4h-12zM390 12h4v4h-4zM406 12h4v4h-4zM390 16h4v4h-4zM390 20h4v4h-4zM390 24h4v4h-4zM390 28h4v4h-4zM406 28h4v4h-4zM394 32h12v4h-12zM414 8h4v4h-4zM430 8h4v4h-4zM414 12h4v4h-4zM426 12h4v4h-4zM414 16h4v4h-4zM422 16h4v4h-4zM414 20h8v4h-8zM414 24h4v4h-4zM422 24h4v4h-4zM414 28h4v4h-4zM426 28h4v4h-4zM414 32h4v4h-4zM430 32h4v4h-4zM438 8h20v4h-20zM438 12h4v4h-4zM438 16h4v4h-4zM438 20h16v4h-16zM438 24h4v4h-4zM438 28h4v4h-4zM438 32h20v4h-20zM462 8h16v4h-16zM462 12h4v4h-4zM478 12h4v4h-4zM462 16h4v4h-4zM478 16h4v4h-4zM462 20h16v4h-16zM462 24h4v4h-4zM470 24h4v4h-4zM462 28h4v4h-4zM474 28h4v4h-4zM462 32h4v4h-4zM478 32h4v4h-4z"/></g>
     </svg></h1>
     <p class="sub">ゲーム価格比較サイト</p>
-    <p id="updated">読み込み中…</p>
+    <p id="updated">読み込み中…</p><button id="help" type="button">このサイトでできること</button>
   </div>
   <form id="form" role="search">
     <input id="q" type="search" placeholder="ゲーム名・略称で価格を調べる" aria-label="ゲーム名" autocomplete="off">
     <button class="btn main">検索</button>
   </form>
-</div><div class="hero" aria-hidden="true"></div></header>
+</div><div class="hero" aria-hidden="true"></div>
+<button id="orb" type="button"></button></header>
 <nav><div class="wrap" role="tablist">
   <button role="tab" data-tab="all">すべて <small id="nAll"></small></button>
   <button role="tab" data-tab="deals">セール中 <small id="nDeals"></small></button>
@@ -225,6 +236,27 @@ footer p{margin:0 0 8px}
 </div></nav>
 <div class="wrap"><div id="news" role="status" hidden></div></div>
 <main class="wrap" id="main"></main>
+<dialog id="about" aria-labelledby="aboutT">
+  <h3 id="aboutT" tabindex="-1" autofocus style="outline:0">このサイトでできること</h3>
+  <p>PC・Switch・PlayStation・Xboxのゲームの価格を集めて、どこで買うのが安いかを比べられるサイトです。</p>
+  <ul>
+    <li><b>価格を比べる</b><br>ゲームを押すと、説明、各ストアの価格、価格の推移グラフが出ます。ストアを押すと、そのページが開きます。</li>
+    <li><b>セール中のゲームを探す</b><br>ジャンルやストアで絞り込み、人気・新しさ・割引率・安さ・評価の順に並べ替えられます。</li>
+    <li><b>無料で配布中のゲームを受け取る</b><br>「無料配布」で、受け取りページを全部またはストアごとに順番に開けます。受け取るには各ストアのアカウントが必要です。</li>
+    <li><b>略称で検索する</b><br>「スマブラ」「あつ森」「FF7」のような呼び方でも探せます。</li>
+    <li><b>最低価格の更新を知る</b><br>☆を押すとウィッシュリストに入り、これまでの最低価格を下回ったときにお知らせします。</li>
+    <li><b>見た目を変える</b><br>カードの大きさは大・中・小から選べます。右上の太陽や月を押すと、昼と夜が入れ替わります。</li>
+  </ul>
+  <h4>知っておいてほしいこと</h4>
+  <ul>
+    <li>このサイトでは購入できません。価格は変わるので、買う前に各ストアで確認してください。</li>
+    <li>価格グラフは2026年12月27日からの記録です。</li>
+    <li>「約」が付く価格は、海外ストアのドル価格を円に直した目安です。「海外ストアも含める」にチェックを入れると表示します。</li>
+    <li>ウィッシュリストや設定は、このブラウザの中だけに保存されます。</li>
+  </ul>
+  <p class="meta">データ: <a href="https://www.cheapshark.com/">CheapShark</a>、<a href="https://www.gamerpower.com/">GamerPower</a>、<a href="https://www.exchangerate-api.com">ExchangeRate-API</a>、各ストア。各社とは関係のない個人のサイトです。</p>
+  <div class="btns"><button class="btn main" id="aboutX">閉じる</button></div>
+</dialog>
 <dialog id="claim" aria-label="無料配布をまとめて受け取る"></dialog>
 <button id="up" aria-label="いちばん上へ戻る" hidden>▲</button>
 <footer><div class="wrap">
@@ -267,6 +299,8 @@ footer p{margin:0 0 8px}
 
   // ---------- 価格 ----------
   // 日本円の価格がわかるストアを優先する。海外ストアは「海外も含める」のとき、または円の価格が無いときだけ最安の対象にする
+  // 海外ストアは「含める」のときだけ扱う。日本円の価格が1つも無い作品だけは、海外の目安を出す
+  const shownOffers=g=>abroad||!g.offers.some(o=>o.y)?g.offers:g.offers.filter(o=>o.y);
   const mine=g=>g.offers.filter(o=>!store||storeOf(o)===store);   // 選んでいるストアの価格
   function best(g){
     const own=mine(g), all=own.length?own:g.offers, jp=all.filter(o=>o.y&&(used||o.pk!=='used'));
@@ -353,7 +387,7 @@ footer p{margin:0 0 8px}
       const learn=(g,k,i,n)=>{
         const rk=g.rk||(g.rk={}), dy=g.dy||(g.dy={}), rv=g.rv||(g.rv={});
         if(rk[k]==null||n<rk[k]) rk[k]=n;
-        if(i[8]&&(!dy[k]||i[8]<dy[k])) dy[k]=i[8];
+        const day=i[8]<0?99999:i[8]; if(day&&(!dy[k]||day<dy[k])) dy[k]=day;     // 99999 = 発売前で日付は不明
         if(i[10]&&(!rv[k]||i[10]>rv[k][1])) rv[k]=[i[9],i[10]];
       };
       all.forEach(([k,c])=>c.items.forEach((i,n)=>{
@@ -486,7 +520,7 @@ footer p{margin:0 0 8px}
     return tile(o.u,storeOf(o).replace(' Store',''),yen(o),(off(o)?'<span class="tag off">-'+off(o)+'%</span>':'')+(info?'<small>'+esc(info)+'</small>':''),win);
   }
   function panel(x){
-    const f=x.f, g=x.g||(f&&gameOf(f)), os=g?g.offers:[], b=g?best(g):null, name=titleOf(x), chips=chipsOf(gnOf({g,f}));
+    const f=x.f, g=x.g||(f&&gameOf(f)), os=g?shownOffers(g):[], b=g?best(g):null, name=titleOf(x), chips=chipsOf(gnOf({g,f}));
     let h='<li class="panel" data-p="'+esc(x.k)+'"><button class="close" aria-label="閉じる">×</button><h3>'+esc(name)+'</h3>'+
       '<div class="chips">'+chips.map(c=>'<span class="tag">'+c+'</span>').join('')+(g?[['pc','Steam'],['ps','PlayStation'],['xb','Xbox']].filter(([k])=>g.rv&&g.rv[k]).map(([k,t])=>'<span class="tag">'+t+'の評価 '+(k==='pc'?g.rv[k][0]+'%':'★'+(g.rv[k][0]/20).toFixed(1))+'（'+many(g.rv[k][1])+'）</span>').join('')+(release(g)?'<span class="tag">'+dayText(release(g))+'</span>':''):'')+'</div><p class="desc">説明を読み込んでいます…</p>';
     if(isStale(x)) h+='<p class="note">いまは作品一覧にないため、最後に確認したときの価格です。</p>';
@@ -536,16 +570,15 @@ footer p{margin:0 0 8px}
   const money=v=>v===0?'無料':'¥'+num(v);
   function drawGraph(box,series,g){
     const t1=now()/3600, first=Math.min(...series.map(s=>s.pts[0][0])), t0=Math.min(first,t1-24*7), W=Math.max(260,box.clientWidth), Hh=210, L=50, Rr=10, T=10, Bm=24;
-    const reg=Math.max(...g.offers.filter(o=>o.y&&!o.pk).map(o=>o.n),0), top=Math.max(reg,g.low?g.low.p:0,...series.flatMap(s=>s.pts.map(p=>p[1])),100);
+    const top=Math.max(g.low?g.low.p:0,...series.flatMap(s=>s.pts.map(p=>p[1])),100);
     const raw=top/3.4, mag=10**Math.floor(Math.log10(raw)), step=[1,2,5,10].find(m=>m*mag>=raw)*mag, max=Math.max(step*Math.ceil(top/step),step);
     const X=t=>L+(t-t0)/(t1-t0)*(W-L-Rr), Y=v=>T+(1-v/max)*(Hh-T-Bm);
     let v='';
     for(let y=0;y<=max+1;y+=step) v+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(y)+'" y2="'+Y(y)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+num(y)+'</text>';
     [0,.5,1].forEach(k=>{v+='<text x="'+X(t0+(t1-t0)*k)+'" y="'+(Hh-6)+'" text-anchor="'+['start','middle','end'][k*2]+'">'+(k===1?'今日':day(t0+(t1-t0)*k))+'</text>';});
-    if(reg) v+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(reg)+'" y2="'+Y(reg)+'" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="'+(L+4)+'" y="'+(Y(reg)+14)+'">通常価格 ¥'+num(reg)+'</text>';
     if(g.low){       // 記録を始める前の過去最安（CheapShark、海外ストアを含むドル価格の円換算）
-      const y=Y(g.low.p), near=reg&&Math.abs(Y(reg)-y)<16;
-      v+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="2 4"/><text x="'+(W-Rr-4)+'" y="'+(near?y-6:y+14)+'" text-anchor="end">過去最安の目安 約¥'+num(g.low.p)+(g.low.d?'（'+new Date(g.low.d*1000).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric'})+'）':'')+'</text>';
+      const y=Y(g.low.p);
+      v+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="2 4"/><text x="'+(W-Rr-4)+'" y="'+(y+14)+'" text-anchor="end">過去最安の目安 約¥'+num(g.low.p)+(g.low.d?'（'+new Date(g.low.d*1000).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric'})+'）':'')+'</text>';
     }
     series.forEach((s,i)=>{
       let d='', prev=-1;
@@ -564,7 +597,7 @@ footer p{margin:0 0 8px}
       const r=plot.getBoundingClientRect(), x=Math.min(W-Rr,Math.max(L,(e.clientX-r.left)*W/r.width)), t=t0+(x-L)/(W-L-Rr)*(t1-t0);
       cur.setAttribute('x1',x); cur.setAttribute('x2',x); cur.setAttribute('visibility','visible');
       const have=series.filter(s=>at(s,t)>=0);
-      tip.innerHTML='<strong>'+day(t)+'</strong><br>'+(have.map(s=>'<i style="background:var(--c'+s.c+')"></i>'+LINE[s.c]+' '+money(at(s,t))).join('<br>')||'まだ記録がありません')+(reg?'<br>通常価格 ¥'+num(reg):'');
+      tip.innerHTML='<strong>'+day(t)+'</strong><br>'+(have.map(s=>'<i style="background:var(--c'+s.c+')"></i>'+LINE[s.c]+' '+money(at(s,t))).join('<br>')||'まだ記録がありません');
       tip.hidden=false; const px=x*r.width/W; tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,px>r.width/2?px-tip.offsetWidth-10:px+10))+'px';
     };
     plot.onpointermove=move; plot.onpointerdown=move; plot.onpointerleave=()=>{tip.hidden=true; cur.setAttribute('visibility','hidden');};
@@ -621,7 +654,7 @@ footer p{margin:0 0 8px}
   const rating=g=>{const r=g.rv||{}, k=KEY[store], v=k?[r[k]].filter(Boolean):Object.values(r), n=v.reduce((a,x)=>a+x[1],0); return n?{n,p:v.reduce((a,x)=>a+x[0]*x[1],0)/n}:null;};
   const today=()=>Math.floor((now()+9*3600)/86400);
   const release=g=>{const d=g.dy||{}, k=KEY[store], v=(k?[k]:Object.keys(d)).filter(x=>d[x]).map(x=>[d[x],x]).sort((a,b)=>a[0]-b[0])[0]; return v?{d:v[0],k:v[1]}:null;};
-  const dayText=r=>new Date(r.d*864e5).toLocaleDateString('ja-JP',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'})+(r.k==='ns'?'ごろ':'')+(r.d>today()?'発売予定':'発売');
+  const dayText=r=>r.d===99999?'発売前':new Date(r.d*864e5).toLocaleDateString('ja-JP',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'})+(r.k==='ns'?'ごろ':'')+(r.d>today()?'発売予定':'発売');
   const many=n=>n>=1e4?num(n/1e4)+'万件':num(n)+'件';
   const SORTS={
     free:[['end','終了が近い順'],['new','配布が新しい順'],['yen','通常価格が高い順']],
@@ -636,7 +669,7 @@ footer p{margin:0 0 8px}
   function toolbar(all,checks){
     const opt=(v,t,on)=>'<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(t)+'</option>', cnt={};
     // ストアの件数は商品の数（同じゲームの Switch 版と Switch 2 版は、カードは1枚でも2と数える）。「セール中」では、そのストアでセール中のものだけ
-    all.filter(inGenre).forEach(x=>(x.f?[x.f]:x.g.offers).forEach(o=>{if(tab!=='deals'||off(o)>0){const s=storeOf(o); cnt[s]=(cnt[s]||0)+1;}}));
+    all.filter(inGenre).forEach(x=>(x.f?[x.f]:shownOffers(x.g)).forEach(o=>{if(tab!=='deals'||off(o)>0){const s=storeOf(o); cnt[s]=(cnt[s]||0)+1;}}));
     const st=STORES.concat(Object.keys(cnt).filter(s=>!STORES.includes(s)).sort((a,b)=>cnt[b]-cnt[a])).filter(s=>cnt[s]||s===store);
     if(store&&!st.includes(store)) st.push(store);
     const inS=all.filter(inStore), gs=GENRES.map((n,i)=>[i,n,inS.filter(x=>gnOf(x)>>i&1).length]).filter(x=>x[2]||String(x[0])===genre), so=sorts[tab];
@@ -703,7 +736,7 @@ footer p{margin:0 0 8px}
     }else{
       if(busy) h='<p class="empty">価格を調べています…</p>';
       const v=(found||[]).map(gi);
-      if(!busy&&v.length) h='<p class="note">「'+esc(query)+'」で'+v.length+'件見つかりました</p>'+toolbar(v)+list(v);
+      if(!busy&&v.length) h='<p class="note">「'+esc(query)+'」で'+v.length+'件見つかりました</p>'+toolbar(v,abroadBox()+usedBox())+list(v);
       if(!busy&&found&&found.msg) h+='<p class="empty">'+esc(found.msg)+'</p>';
       const q=encodeURIComponent(query), a=(s,u)=>!store||store===s?'<a class="btn" target="_blank" rel="noopener" href="'+u+'">'+s+'で探す</a>':'';
       h+='<div class="shops">'+a('Nintendo Store','https://store-jp.nintendo.com/search/?q='+q)+a('PlayStation Store','https://store.playstation.com/ja-jp/search/'+q)+a('Xbox','https://www.xbox.com/ja-JP/search/results/games?q='+q)+'</div>'+finder(query,null);
@@ -712,7 +745,7 @@ footer p{margin:0 0 8px}
     const x=openKey&&items.find(i=>i.k===openKey||!i.f&&keys(i.g).includes(openKey)); if(x) openKey=x.k;   // 作品をまとめ直すと番号が増えて k が変わることがある
     if(x) showPanel(x); else openKey=null;
   }
-  const abroadBox=()=>'<label class="c"><input type="checkbox" id="abroad"'+(abroad?' checked':'')+'>海外ストアも最安に含める</label>';
+  const abroadBox=()=>'<label class="c"><input type="checkbox" id="abroad"'+(abroad?' checked':'')+'>海外ストアも含める</label>';
   const usedBox=()=>data.games.some(g=>g.offers.some(o=>o.pk==='used'))?'<label class="c"><input type="checkbox" id="used"'+(used?' checked':'')+'>中古も最安に含める</label>':'';
   function go(t){tab=t; openKey=null; if(t==='watch') $('news').hidden=true; shown=40; render(); if(scrollY>main.offsetTop) scrollTo(0,main.offsetTop-60);}
 
@@ -880,12 +913,24 @@ footer p{margin:0 0 8px}
     if(e.target.id==='genre'){genre=e.target.value; shown=40; render();}
     if(e.target.id==='store'){store=e.target.value; shown=40; render();}
     if(e.target.id==='hideGot'){hideGot=e.target.checked; save('deals.hideGot',hideGot); render();}
-    if(e.target.id==='abroad'){abroad=e.target.checked; save('deals.abroad',abroad); render();}
+    if(e.target.id==='abroad'){abroad=e.target.checked; save('deals.abroad',abroad); if(!abroad&&store&&!STORES.includes(store)) store=''; render();}
     if(e.target.id==='used'){used=e.target.checked; save('deals.used',used); render();}
   };
 
   $('news').onclick=e=>{const b=e.target.closest('[data-news]'); if(!b) return; $('news').hidden=true; if(b.dataset.news) go('watch'); else{watch.forEach(w=>{if(w.news) w.seen=1;}); saveWatch(); badge();}};
   if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='watch') go('watch');});
+  // 太陽・月を押すと昼夜（ライト・ダーク）が入れ替わる。設定はトップページと共通
+  const root=document.documentElement, orbName=()=>{$('orb').setAttribute('aria-label',root.dataset.theme==='dark'?'昼（明るい表示）に切り替える':'夜（暗い表示）に切り替える'); $('orb').title=$('orb').getAttribute('aria-label');};
+  orbName();
+  $('orb').onclick=()=>{
+    const t=root.dataset.theme==='dark'?'light':'dark'; root.dataset.theme=t;
+    try{localStorage.setItem('home.theme',t);}catch(e){}
+    document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#0b1030':'#9bdcff';
+    $('orb').classList.remove('go'); void $('orb').offsetWidth; $('orb').classList.add('go'); orbName();
+  };
+  $('help').onclick=()=>{$('about').showModal(); $('about').scrollTop=0;};
+  $('aboutX').onclick=()=>$('about').close();
+  $('about').onclick=e=>{if(e.target===$('about')) $('about').close();};
   $('up').onclick=()=>scrollTo({top:0});
   addEventListener('scroll',()=>{$('up').hidden=scrollY<1200;},{passive:true});
   let wide=innerWidth;

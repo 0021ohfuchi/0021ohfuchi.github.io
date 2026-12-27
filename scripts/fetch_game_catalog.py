@@ -3,11 +3,11 @@
 # 作品の説明は info/、価格の記録は history/ に、64個に分けて書く（ページでは開いた作品の分だけ読み込む）。
 # GitHub Actions（.github/workflows/game-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
 #   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
-#   prices … 作品の一覧はそのままで、価格だけを新しくする（Switch・Steam と、Xbox の人気作。PlayStation は full のときだけ）
+#   prices … 作品の一覧はそのままで、価格だけを新しくする（Xbox はセール中のものだけを調べ直し、PlayStation は一覧ごと作り直す）
 # 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル]。並びは人気順。
 import base64, json, os, re, sys, threading, time
 from fetch_game_deals import get, chunks, iso, snap_links, ns_title, ps_price, steam_search, steam_items, NOW, \
-    norm, ns_info, ps_info, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
+    norm, genres, XB_SALE, ns_info, ps_info, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
 
 INFO = {}            # 今回わかった説明
 SHARDS = 64
@@ -15,7 +15,8 @@ DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals
 STEAM_N = 5000       # Steam は人気順にこの本数まで
 XB_CLICKS = 760      # Xbox の一覧で「もっと表示する」を押す回数の上限（1回25件）
 INFO_N = {'ns': int(os.environ.get('INFO_NS') or 400), 'ps': int(os.environ.get('INFO_PS') or 200)}   # 説明とジャンルを調べる本数（1回の実行で、人気順）
-IMG_N = 6000         # 画像の URL を入れる本数（ファイルを小さくするため、人気の低いものは省く）
+IMG_N = 3000         # 一覧のファイルに画像を入れる本数。それより後ろの作品の画像は img/ に500本ずつ分けて、表示するときに読む
+IMG_CHUNK = 500
 GIF = base64.b64decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')
 PAUSE = .7           # ストアに負担をかけないための、1ページごとの待ち時間（秒）
 NS_IMG = 'https://store-jp.nintendo.com/dw/image/v2/BFGJ_PRD/on/demandware.static/-/Sites-all-master-catalog/ja_JP/'
@@ -29,18 +30,28 @@ def load(name):
         with open(os.path.join(DIR, f'catalog-{name}.json'), encoding='utf-8') as fp:
             d = json.load(fp)
             d['items'] = [i + [0] * (8 - len(i)) for i in d['items']]
+            for n in range(IMG_N, len(d['items']), IMG_CHUNK):      # 分けておいた画像を戻す
+                for i, img in zip(d['items'][n:n + IMG_CHUNK], load_json(f'img/{name}-{n // IMG_CHUNK:02d}.json', [])):
+                    i[5] = i[5] or img
             return d
     except (OSError, ValueError):
         return {'at': 0, 'items': []}
 
 
 def save(name, items):
-    known = {i[0]: i[7] for i in load(name)['items']}
-    items = [[*i[:7], i[7] or known.get(i[0], 0)] for i in items]      # 前に調べたジャンルは引き継ぐ
+    known = {i[0]: i for i in load(name)['items']}
+    none = [0] * 8
+    # 前に調べたジャンルと画像は引き継ぐ
+    items = [[*i[:5], i[5] or known.get(i[0], none)[5] or '', i[6], i[7] or known.get(i[0], none)[7]] for i in items]
     write(name, items)
 
 
 def write(name, items, at=None):
+    os.makedirs(os.path.join(DIR, 'img'), exist_ok=True)
+    for n in range(IMG_N, len(items), IMG_CHUNK):
+        with open(os.path.join(DIR, 'img', f'{name}-{n // IMG_CHUNK:02d}.json'), 'w', encoding='utf-8') as fp:
+            fp.write(json.dumps([i[5] for i in items[n:n + IMG_CHUNK]], separators=(',', ':')).replace('","', '",\n"') + '\n')
+    items = [i if n < IMG_N else [*i[:5], '', *i[6:]] for n, i in enumerate(items)]
     with open(os.path.join(DIR, f'catalog-{name}.json'), 'w', encoding='utf-8') as fp:
         rows = ',\n'.join(json.dumps(i, ensure_ascii=False, separators=(',', ':')) for i in items)
         fp.write(f'{{"at":{at or NOW},"items":[\n{rows}\n]}}\n')
@@ -117,19 +128,32 @@ def ns_prices(items):
 
 
 def ns_full():
-    items, seen = [], set()
+    items, seen, tags, last = [], set(), {}, [0]
 
     def page(snap, imgs):
+        last[0] = 0
         for name, href, _ in snap_links(snap):
-            m = re.search(r'/item/software/D(7\d{13})', href)
+            m = re.search(r'/item/software/D(70(?:01|07)\d{10})', href)       # 7001 = ソフト、7007 = ソフトセット
             if m and int(m[1]) not in seen:
                 seen.add(int(m[1]))
                 title, hw = ns_title(name)
                 img = (imgs.get(href) or '').split('?')[0]
-                img = img[len(NS_IMG):] if img.startswith(NS_IMG) and len(items) < IMG_N else ''
-                items.append([int(m[1]), title, 0, 0, 0, img, 2 if hw == 'Switch 2' else 1, 0])
-    rate = crawl(lambda n: f'https://store-jp.nintendo.com/list/software/?softType=TITLE&srule=most-popular&page={n}',
+                if m[1].startswith('7007'):        # ソフトセット
+                    hw = 'set' + hw
+                img = img[len(NS_IMG):] if img.startswith(NS_IMG) else ''
+                items.append([int(m[1]), title, 0, 0, 0, img, (2 if 'Switch 2' in hw else 1) + (4 if hw.startswith('set') else 0), 0])
+                tags[int(m[1])] = []
+                last[0] = int(m[1])
+            elif m:
+                last[0] = 0
+            t = re.search(r'/list/tag/(\d{4})', href)       # 商品のすぐ後ろに、その商品のタグが並ぶ
+            if t and last[0] and (int(t[1]) <= 39 or t[1] in ('0053', '0054')):
+                tags[last[0]].append(name)
+    rate = crawl(lambda n: f'https://store-jp.nintendo.com/list/software/?srule=most-popular&page={n}',
                  'a[href*="/item/software/D7"]', r'([\d,]+)件', 18, page)
+    for i in items:
+        i[7] = genres(tags[i[0]])
+    print('ソフトセット', sum(1 for i in items if i[6] & 4), 'ジャンルあり', sum(1 for i in items if i[7]))
     save('ns', ns_prices(keep_missing(items, load('ns')['items'], rate)))
 
 
@@ -147,7 +171,7 @@ def ps_full():
                 continue
             seen.add(int(m[1]))
             img = (imgs.get(href) or '').split('?')[0]
-            img = img[len(PS_IMG):] if img.startswith(PS_IMG) and len(items) < IMG_N else ''
+            img = img[len(PS_IMG):] if img.startswith(PS_IMG) else ''
             items.append([int(m[1]), re.sub(r'\s*[-‐–]?\s*[(（]?\s*PS4\s*[&＆/]\s*(?:PS)?5\s*[)）]?\s*$', '', name), p[0], p[1], 0, img, 0, 0])
     rate = crawl(lambda n: f'https://store.playstation.com/ja-jp/pages/browse/{n}',
                  'main a[href*="/concept/"]', r'結果([\d,]+)件', 24, page)
@@ -168,16 +192,35 @@ def pc_items(ids):
 
 
 # ---------- Xbox ----------
-def xb_full(clicks=XB_CLICKS):
+def xb_sale():
+    """セール中の作品をすべて開き、価格を入れ直す。前回セール中で今回一覧に無いものは通常価格に戻す"""
+    new = xb_rows(xbox_browse(XB_SALE, 170, 45))
+    if len(new) < 500:
+        raise RuntimeError(f'Xbox のセールが {len(new)} 本しか読めない')
+    by = {i[0]: i for i in new}
+    old = load('xb')['items']
+    items = []
+    for i in old:
+        n = by.pop(i[0], None)
+        items.append([*n[:5], i[5] or n[5], *n[6:]] if n else [i[0], i[1], i[3], i[3], 0, *i[5:]])
+    save('xb', items + list(by.values()))
+
+
+def xb_rows(found):
     rows = []
-    for x in xbox_browse('https://www.xbox.com/ja-JP/games/browse', clicks, 75):
+    for x in found:
         it = xbox_item(x)
         if not it:
             continue
         img = it.get('img') or ''
-        rows.append([it['id'], it['title'], it['p'], it['n'], it.get('e', 0), img[len(XB_IMG):] if img.startswith(XB_IMG) and len(rows) < 4000 else '',
+        rows.append([it['id'], it['title'], it['p'], it['n'], it.get('e', 0), img[len(XB_IMG):] if img.startswith(XB_IMG) else '',
                      (1 if 'Series' in it['hw'] else 0) + (2 if 'One' in it['hw'] else 0), it['gn']])
         INFO['x' + it['id']] = it['d']
+    return rows
+
+
+def xb_full():
+    rows = xb_rows(xbox_browse('https://www.xbox.com/ja-JP/games/browse', XB_CLICKS, 75))
     old = load('xb')['items']
     if len(rows) < 100:
         raise RuntimeError(f'Xbox の一覧が {len(rows)} 本しか読めない')
@@ -232,7 +275,7 @@ def add_info():
         for i in items['items']:
             v = new.get(f'{PRE[name]}{i[0]}')
             if v:
-                i[7] = v[0]
+                i[7] = v[0] or i[7]
         if new:
             write(name, items['items'], items['at'])
     ts = [threading.Thread(target=one, args=a) for a in (('ns', ns_info), ('ps', lambda i: ps_info(f'concept/{i}')))]
@@ -264,7 +307,8 @@ def main():
         if mode != 'full':        # ns / ps / pc / xb …  そのストアだけ作り直す
             jobs = [j for j in jobs if j[0] == mode]
     else:
-        jobs = [('ns', lambda: save('ns', ns_prices(load('ns')['items']))), ('pc', lambda: save('pc', pc_items([i[0] for i in load('pc')['items']]))), ('xb', lambda: xb_full(160))]     # Xbox は開くほど遅くなるので、毎日は人気の約4000本だけ
+        jobs = [('ns', lambda: save('ns', ns_prices(load('ns')['items']))), ('pc', lambda: save('pc', pc_items([i[0] for i in load('pc')['items']]))), ('xb', xb_sale), ('ps', ps_full)]
+    print('集めるもの:', [j[0] for j in jobs], flush=True)
     ts = [threading.Thread(target=run, args=j) for j in jobs]
     for t in ts:
         t.start()

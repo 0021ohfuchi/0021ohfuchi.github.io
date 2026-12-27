@@ -1,10 +1,10 @@
-# ゲーム最安チェッカー（/game-deals/）の検索用に、全作品の一覧 game-deals/catalog-*.json と、説明（info/）・価格の記録（history/）を更新する
+# ゲーム最安チェッカー（/game-deals/）の検索用に、全作品の一覧 game-deals/catalog-*.json と、説明（info/）・価格の記録（history/）・画像（img/）を更新する
 name: ゲーム最安チェッカーの作品一覧
 
 on:
   schedule:
     - cron: '47 18 * * 1'         # 毎週火曜 3:47（日本時間）… 一覧を作り直す
-    - cron: '47 18 * * 0,2-6'     # ほかの日の 3:47 … 価格だけ
+    - cron: '47 18 * * 0,2-6'     # ほかの日の 3:47 … 価格と、PlayStation の一覧
   workflow_dispatch:
     inputs:
       mode:
@@ -45,7 +45,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add game-deals/catalog-*.json game-deals/info game-deals/history
+          git add game-deals/catalog-*.json game-deals/info game-deals/history game-deals/img
           if git diff --cached --quiet; then
             echo "変更なし"
           else

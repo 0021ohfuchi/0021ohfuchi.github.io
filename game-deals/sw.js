@@ -2,7 +2,7 @@
 // ホーム画面に追加した Android の Chrome などが、1日1回ほど periodicsync を起こす（起こす間隔はブラウザが決める）。
 // 何をウィッシュリストしているかは、ページ側が Cache Storage の state.json に書いておく。
 const STATE='game-deals-state', KEY=new URL('state.json',self.registration.scope).href;
-const CAT={a:'S',n:'N',x:'X',c:'P'}, NAME={S:'Steam',N:'Nintendo Store',P:'PlayStation Store',X:'Xbox',G:'GOG'};
+const CAT={a:'S',n:'N',x:'X',c:'P',o:'G'}, NAME={S:'Steam',N:'Nintendo Store',P:'PlayStation Store',X:'Xbox',G:'GOG'};
 const shard=k=>{let n=0; for(const c of k) n=(n*31+c.charCodeAt(0))%65521; return String(n%64).padStart(2,'0');};
 const last=h=>h&&h.length?h[h.length-1]:-1;
 self.addEventListener('install',()=>self.skipWaiting());

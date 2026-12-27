@@ -89,7 +89,7 @@ def steam_items(ids):
         for x in d['response'].get('store_items', []):
             if x.get('success') != 1 or not x.get('visible'):
                 continue
-            it = {'ja': x['name'], 'type': x.get('type', 0)}
+            it = {'ja': x['name'], 'type': x.get('type', 0), 'adult': bool({3, 4} & set(x.get('content_descriptorids') or []))}
             a = x.get('assets') or {}
             if a.get('asset_url_format') and a.get('header'):
                 it['img'] = 'https://shared.fastly.steamstatic.com/store_item_assets/' + \
@@ -254,6 +254,29 @@ def snap_links(snap):
     return out
 
 
+def ns_title(name):
+    """Nintendo Store の商品リンクの名前から (題名, 機種) を取り出す"""
+    hw = 'Switch 2' if name.startswith('Switch 2 のロゴ') else 'Switch'
+    name = re.sub(r'^Switch 2 のロゴ\s*', '', name)
+    # 「題名 （順位） ソフト 題名 価格 円 …」の形なので、前後で同じ部分を題名とする
+    t = re.match(r'(.+) (?:\d+ )?(?:ソフト|ソフトセット) \1(?: |$)', name)
+    return (t[1] if t else re.split(r' (?:\d+ )?(?:ソフト|ソフトセット) ', name)[0]), hw
+
+
+def ps_price(lines):
+    """PlayStation Store の商品の行から (価格, 通常価格)。無料は 0、価格が無ければ None"""
+    words = [re.sub(r'^(?:text|generic|paragraph|deletion)\b[^:]*: *', '', x).strip('"') for x in lines]
+    m = re.search(r'特別価格 (¥[\d,]+|無料) 通常価格 ¥([\d,]+)', ' '.join(words))
+    if m:
+        return (0 if m[1] == '無料' else int(re.sub(r'\D', '', m[1]))), int(m[2].replace(',', ''))
+    for w in words:
+        if w == '無料':
+            return 0, 0
+        if re.fullmatch(r'¥[\d,]+', w):
+            return (int(re.sub(r'\D', '', w)),) * 2
+    return None
+
+
 def nintendo():
     base = 'https://store-jp.nintendo.com'
     urls = [f'{base}/list/software/?isSale=true&softType=TITLE&srule=most-popular&page={n}' for n in range(1, NS_PAGES + 1)]
@@ -263,12 +286,8 @@ def nintendo():
             m = re.search(r'/item/software/D(7\d{13})', href)
             if not m or int(m[1]) in items:
                 continue
-            sw2 = name.startswith('Switch 2 のロゴ')
-            name = re.sub(r'^Switch 2 のロゴ\s*', '', name)
-            # 「題名 （順位） ソフト 題名 価格 円 …」の形なので、前後で同じ部分を題名とする
-            t = re.match(r'(.+) (?:\d+ )?(?:ソフト|ソフトセット) \1(?: |$)', name)
-            title = t[1] if t else re.split(r' (?:\d+ )?(?:ソフト|ソフトセット) ', name)[0]
-            items[int(m[1])] = {'title': title, 'img': imgs.get(href), 'hw': 'Switch 2' if sw2 else 'Switch'}
+            title, hw = ns_title(name)
+            items[int(m[1])] = {'title': title, 'img': imgs.get(href), 'hw': hw}
     if not items:
         raise RuntimeError('Nintendo Store の一覧が空')
     prices = {}

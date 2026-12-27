@@ -1,0 +1,50 @@
+# ゲーム最安チェッカー（/game-deals/）の検索用に、全作品の一覧 game-deals/catalog-*.json を更新する
+name: ゲーム最安チェッカーの作品一覧
+
+on:
+  schedule:
+    - cron: '47 18 * * 1'         # 毎週火曜 3:47（日本時間）… 一覧を作り直す
+    - cron: '47 18 * * 0,2-6'     # ほかの日の 3:47 … 価格だけ
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'full = 一覧を作り直す / prices = 価格だけ'
+        default: full
+
+permissions:
+  contents: write
+
+concurrency:
+  group: game-catalog
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      MODE: ${{ github.event.schedule == '47 18 * * 0,2-6' && 'prices' || github.event.inputs.mode || 'full' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: ストアのページを開くためのブラウザを入れる
+        if: env.MODE == 'full'
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: 作品と価格を集める
+        run: python scripts/fetch_game_catalog.py "$MODE"
+      - name: コミットする
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add game-deals/catalog-*.json
+          if git diff --cached --quiet; then
+            echo "変更なし"
+          else
+            git commit -m "ゲームの作品一覧を更新 ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'))"
+            git pull --rebase --autostash
+            git push
+          fi

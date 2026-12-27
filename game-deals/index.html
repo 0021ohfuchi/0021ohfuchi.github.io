@@ -185,6 +185,8 @@ footer p{margin:0 0 8px}
   // 比べるための形: 全角半角・大文字小文字・ひらがなカタカナ・記号・長音・アクセント記号の違いを無くす
   const sk=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFKC').toLowerCase()
     .replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/[^\p{L}\p{N}]|ー/gu,'');
+  // 題名側は、短い英単語（Ys・NieR など）を単語の区切りで調べられるように、元の表記も後ろに付けておく
+  const skey=s=>s?sk(s)+'\n'+String(s).normalize('NFKC').toLowerCase():'';
   const ALIAS=(window.GAME_ALIASES||'').trim().split('\n').map(l=>{
     const [a,b]=l.split('=>'); if(!b) return null;
     const out=b.split(',').map(x=>x.trim()), full=out.map(sk);
@@ -205,7 +207,7 @@ footer p{margin:0 0 8px}
     let rest=t.slice(0,i)+t.slice(i+len);
     if(ROMAN.indexOf(rest)>0) rest=String(ROMAN.indexOf(rest));
     // 短いカタカナ（ニーア・イース・スト など）は、別の言葉の途中（マニア・テスト）には当てない
-    const inWord=x=>/^[ァ-ヶ]{1,3}(?![ァ-ヶ])/.test(x)?(r=>n=>r.test(n))(new RegExp('(?<![ァ-ヶ])'+x)):n=>n.includes(x);
+    const inWord=x=>/^[a-z]{1,4}$/.test(x)?(r=>n=>r.test(n))(new RegExp('\\n.*(?<![a-z])'+x+'(?![a-z])')):/^[ァ-ヶ]{1,3}(?![ァ-ヶ])/.test(x)?(r=>n=>r.test(n))(new RegExp('(?<![ァ-ヶ])'+x)):n=>n.includes(x);
     const full=[...new Set(use.flatMap(h=>h.g.full))], tests=full.map(inWord), any=n=>tests.some(f=>f(n));
     const has=inWord(t), abbr=/^[a-z0-9]+$/.test(hits[0].k)&&len<4, same=n=>!abbr&&has(n)?1:0;
     if(!rest) return n=>any(n)?2:same(n);
@@ -257,7 +259,7 @@ footer p{margin:0 0 8px}
         by.set(tk,w); cat.push(w);
       }));
       cat.sort((a,b)=>a.rank-b.rank);
-      cat.forEach(g=>{g.k=sk(g.title);});
+      cat.forEach(g=>{g.k=skey(g.title);});
     }));
   }
 
@@ -387,7 +389,7 @@ footer p{margin:0 0 8px}
     const pick=()=>{
       const hit=(L,f)=>L.map(g=>[f(g),g]).filter(x=>x[0]);
       // 正式名で一致したものを先に、その中ではセール中・人気順
-      return hit(data.games,g=>Math.max(match(sk(g.title)),match(sk(g.ja)))).concat(hit(cat,g=>match(g.k))).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+      return hit(data.games,g=>Math.max(match(skey(g.title)),match(skey(g.ja)))).concat(hit(cat,g=>match(g.k))).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
     };
     await loadCatalog(); if(me!==seq) return;
     found=pick(); busy=!found.length; render();

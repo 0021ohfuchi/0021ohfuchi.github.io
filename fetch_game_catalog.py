@@ -1,0 +1,427 @@
+# 「ゲーム最安チェッカー」（/game-deals/）の検索に使う、セール中でないものも含めた全作品の一覧を作る。
+# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作）・catalog-xb.json（Xbox）・catalog-gog.json（GOG）に書く。
+# 作品の説明は info/、価格の記録は history/ に、64個に分けて書く（ページでは開いた作品の分だけ読み込む）。
+# GitHub Actions（.github/workflows/game-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
+#   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
+#   prices … 毎日の更新。Xbox はセール中のものだけを調べ直し、ほかは一覧ごと作り直す
+# 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル, 発売日, 評価(%), 評価の数]。並びは各ストアの人気順。
+# 発売日 = エポックからの日数。Switch は評価が公開されておらず、発売日も一覧の「新しい順」の位置から推定する。Steam だけ、最後に英語の題名が付く（日本語と違うとき）
+import base64, json, os, re, sys, threading, time, urllib.parse
+from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_search, steam_items, steam_names, NOW, \
+    norm, genres, XB_SALE, ns_info, ps_page, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
+
+INFO = {}            # 今回わかった説明
+SHARDS = 64
+DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals')
+STEAM_N = 5000       # Steam は人気順にこの本数まで
+XB_CLICKS = 760      # Xbox の一覧で「もっと表示する」を押す回数の上限（1回25件）
+INFO_N = {'ns': int(os.environ.get('INFO_NS') or 400), 'ps': int(os.environ.get('INFO_PS') or 200)}   # 説明とジャンルを調べる本数（1回の実行で、人気順）
+IMG_N = 3000         # 一覧のファイルに画像を入れる本数。それより後ろの作品の画像は img/ に500本ずつ分けて、表示するときに読む
+IMG_CHUNK = 500
+GIF = base64.b64decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')
+PAUSE = .7           # ストアに負担をかけないための、1ページごとの待ち時間（秒）
+NS_IMG = 'https://store-jp.nintendo.com/dw/image/v2/BFGJ_PRD/on/demandware.static/-/Sites-all-master-catalog/ja_JP/'
+PS_IMG = 'https://image.api.playstation.com/'
+XB_IMG = 'https://store-images.s-microsoft.com/image/'
+PC_IMG = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'
+
+
+def load(name):
+    try:
+        with open(os.path.join(DIR, f'catalog-{name}.json'), encoding='utf-8') as fp:
+            d = json.load(fp)
+            d['items'] = [i + [0] * (11 - len(i)) for i in d['items']]
+            for n in range(IMG_N, len(d['items']), IMG_CHUNK):      # 分けておいた画像を戻す
+                for i, img in zip(d['items'][n:n + IMG_CHUNK], load_json(f'img/{name}-{n // IMG_CHUNK:02d}.json', [])):
+                    i[5] = i[5] or img
+            return d
+    except (OSError, ValueError):
+        return {'at': 0, 'items': []}
+
+
+def save(name, items):
+    known = {i[0]: i for i in load(name)['items']}
+    none = [0] * 11
+    # 前に調べたジャンル・画像・発売日・評価は引き継ぐ
+    items = [[*i[:5], i[5] or known.get(i[0], none)[5] or '', i[6], *((i[n] if n < len(i) else 0) or known.get(i[0], none)[n] for n in range(7, 11)), *i[11:]] for i in items]
+    write(name, items)
+
+
+def write(name, items, at=None):
+    os.makedirs(os.path.join(DIR, 'img'), exist_ok=True)
+    for n in range(IMG_N, len(items), IMG_CHUNK):
+        with open(os.path.join(DIR, 'img', f'{name}-{n // IMG_CHUNK:02d}.json'), 'w', encoding='utf-8') as fp:
+            fp.write(json.dumps([i[5] for i in items[n:n + IMG_CHUNK]], separators=(',', ':')).replace('","', '",\n"') + '\n')
+    items = [i if n < IMG_N else [*i[:5], '', *i[6:]] for n, i in enumerate(items)]
+    with open(os.path.join(DIR, f'catalog-{name}.json'), 'w', encoding='utf-8') as fp:
+        rows = ',\n'.join(json.dumps(i, ensure_ascii=False, separators=(',', ':')) for i in items)
+        fp.write(f'{{"at":{at or NOW},"items":[\n{rows}\n]}}\n')
+    print(f'{name}: {len(items)} 本')
+
+
+def crawl(url, link, count_re, per_page, on_page):
+    """全ページを順に開き、on_page(読み上げ用テキスト, {リンク先: 画像}) を呼ぶ。読めたページの割合を返す"""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        # 縦に長い画面で開くと、下の方の画像の URL も最初から入る。画像そのものは読み込まない
+        page = b.new_page(locale='ja-JP', timezone_id='Asia/Tokyo', viewport={'width': 1280, 'height': 7000})
+        # 読み込みを失敗させると画像の枠ごと消えるストアがあるので、1ピクセルの画像を返す
+        page.route('**/*', lambda r: r.fulfill(content_type='image/gif', body=GIF) if r.request.resource_type == 'image'
+                   else r.abort() if r.request.resource_type in ('media', 'font') else r.continue_())
+        n, last, ok, bad = 1, 1, 0, 0
+        while n <= last:
+            for t in range(3):
+                try:
+                    page.goto(url(n), wait_until='domcontentloaded', timeout=60000)
+                    page.wait_for_selector(link, state='attached', timeout=30000)
+                    page.wait_for_timeout(400)
+                    snap = page.locator('main').first.aria_snapshot()
+                    if n == 1:
+                        m = re.search(count_re, snap)
+                        last = -(-int(m[1].replace(',', '')) // per_page)
+                        print(url(1), '全', m[1], '件', last, 'ページ', flush=True)
+                    imgs = page.evaluate("""sel => Object.fromEntries([...document.querySelectorAll(sel)].map(a => {
+                        const src = [...(a.closest('li') || a).querySelectorAll('img')].map(i => i.currentSrc || i.src).filter(x => x.startsWith('https://'));
+                        return [a.getAttribute('href'), src.pop() || ''];
+                    }))""", link)
+                    on_page(snap, imgs)
+                    ok += 1
+                    break
+                except Exception as e:
+                    if t == 2:
+                        bad += 1
+                        print('読めないページ:', url(n), repr(e)[:150], file=sys.stderr, flush=True)
+                        if n == 1 or bad > 30:
+                            raise RuntimeError('ページを読めない') from None
+                    time.sleep(3 * (t + 1))
+            if n % 100 == 0:
+                print(url(n).split('/')[2], n, '/', last, flush=True)
+            n += 1
+            time.sleep(PAUSE)
+        b.close()
+    return ok / last
+
+
+def keep_missing(new, old, rate):
+    """読めなかったページがあるときは、前回あった作品を消さずに残す"""
+    if rate < 1:
+        seen = {i[0] for i in new}
+        new += [i for i in old if i[0] not in seen]
+    return new
+
+
+# ---------- Switch ----------
+def ns_prices(items):
+    price = {}
+    for part in chunks([i[0] for i in items], 50):
+        d = get('https://api.ec.nintendo.com/v1/price?country=JP&lang=ja&ids=' + ','.join(map(str, part)), .6)
+        price.update({p['title_id']: p for p in d['prices']})
+    out = []
+    for i in items:
+        p = price.get(i[0]) or {}
+        if p.get('sales_status') not in ('onsale', 'preorder') or not p.get('regular_price'):
+            continue          # 販売が終わったもの・まだ買えないもの
+        d = p.get('discount_price')
+        n = int(p['regular_price']['raw_value'])
+        out.append([i[0], i[1], int(d['raw_value']) if d else n, n, iso(d['end_datetime']) if d and d.get('end_datetime') else 0, *i[5:]])
+    return out
+
+
+def ns_list(order):
+    """Nintendo Store の一覧を最後まで読む。1ページ18本の商品の情報が、ページの中に JSON で入っている"""
+    out, dec, bad = {}, json.JSONDecoder(), 0
+    for n in range(1, 1600):
+        try:
+            h = get(f'https://store-jp.nintendo.com/list/software/?srule={order}&page={n}', .45, text=True)
+            i = h.index('"resultProducts":') + 17
+            rows = dec.raw_decode(re.sub(r':undefined(?=[,}])', ':null', h[i:]))[0]
+        except Exception as e:
+            bad += 1
+            print('読めないページ:', order, n, repr(e)[:100], file=sys.stderr, flush=True)
+            if n == 1 or bad > 20:
+                raise RuntimeError('Nintendo Store の一覧を読めない') from None
+            continue
+        new = [x for x in rows if x['id'] not in out]
+        if not new:
+            break
+        for x in new:
+            out[x['id']] = (x, n)
+        if n % 200 == 0:
+            print('ns', order, n, flush=True)
+    print('ns', order, len(out), '本', '読めないページ', bad, flush=True)
+    return out, bad
+
+
+def ns_days():
+    """「新しい順」の何ページ目かと、そのページの作品の販売開始日から、全作品の発売日を推定する"""
+    found, _ = ns_list('new-arrival')
+    pages = {}
+    for i, (x, n) in found.items():
+        if re.fullmatch(r'7001\d{10}', i):
+            pages.setdefault(n, []).append(int(i))
+    last = max(pages)
+    marks = []
+    for n in [*range(1, 60, 3), *range(60, 200, 10), *range(200, last, 25), last]:
+        if n not in pages:
+            continue
+        ds = []
+        for i in pages[n][:3]:         # 予約中のものなどが混ざるので、3本の真ん中を使う
+            try:
+                m = re.search(r'"validFrom":\{"default":"(\d{4}-[^"]+)"', get(f'https://store-jp.nintendo.com/item/software/D{i}', .45, text=True))
+                if m:
+                    ds.append(day_of(iso(m[1])))
+            except Exception:
+                pass
+        if ds:
+            marks.append([n, sorted(ds)[len(ds) // 2]])
+    for a, b in zip(marks, marks[1:]):      # 後ろのページほど古いはずなので、そろえる
+        b[1] = min(a[1], b[1])
+    print('ns 発売日の目印', marks[:4], '…', marks[-2:])
+    out = {}
+    for i, (x, n) in found.items():
+        if not i.isdigit():
+            continue
+        a = max((m for m in marks if m[0] <= n), default=marks[0])
+        b = min((m for m in marks if m[0] >= n), default=marks[-1])
+        out[int(i)] = a[1] if a[0] == b[0] else round(a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0]))
+    return out
+
+
+def ns_full():
+    found, bad = ns_list('most-popular')
+    try:
+        days = ns_days()
+    except Exception as e:
+        days = {}
+        print('ns: 発売日は前回のまま:', repr(e)[:200], file=sys.stderr)
+    items = []
+    for i, (x, _) in found.items():
+        if not re.fullmatch(r'70(?:01|07)\d{10}', i):       # 7001 = ソフト、7007 = ソフトセット。パッケージ版だけの商品は除く
+            continue
+        img = ((x.get('imageUrl') or {}).get('squareHeroBanner') or '').split('?')[0]
+        tags = [t['displayName'] for t in x.get('displayTags') or [] if (t.get('link') or '')[-4:].isdigit() and (int(t['link'][-4:]) <= 39 or t['link'][-4:] in ('0053', '0054'))]
+        items.append([int(i), x['name'], 0, 0, 0, img[len(NS_IMG):] if img.startswith(NS_IMG) else '',
+                      (2 if x.get('productClassCode') == 'BEE' else 1) + (4 if i.startswith('7007') else 0), genres(tags), days.get(int(i), 0), 0, 0])
+    if len(items) < 10000:
+        raise RuntimeError(f'Nintendo Store の一覧が {len(items)} 本しか読めない')
+    save('ns', ns_prices(keep_missing(items, load('ns')['items'], 0 if bad else 1)))
+
+
+# ---------- PlayStation ----------
+def ps_full():
+    items, seen = [], set()
+
+    def page(snap, imgs):
+        for name, href, lines in snap_links(snap):
+            m = re.search(r'/concept/(\d+)', href)
+            if not m or int(m[1]) in seen:
+                continue
+            p = ps_price(lines)
+            if not p:
+                continue
+            seen.add(int(m[1]))
+            img = (imgs.get(href) or '').split('?')[0]
+            img = img[len(PS_IMG):] if img.startswith(PS_IMG) else ''
+            items.append([int(m[1]), re.sub(r'\s*[-‐–]?\s*[(（]?\s*PS4\s*[&＆/]\s*(?:PS)?5\s*[)）]?\s*$', '', name), p[0], p[1], 0, img, 0, 0, 0, 0, 0])
+    rate = crawl(lambda n: f'https://store.playstation.com/ja-jp/pages/browse/{n}',
+                 'main a[href*="/concept/"]', r'結果([\d,]+)件', 24, page)
+    print('画像', sum(1 for i in items if i[5]), '本')
+    save('ps', keep_missing(items, load('ps')['items'], rate))
+
+
+# ---------- PC（Steam） ----------
+def pc_items(ids):
+    out = []
+    for app, x in steam_items(ids).items():
+        if x['type'] != 0 or x.get('adult') or 'p' not in x:
+            continue
+        img = (x.get('img') or '').split('?')[0]
+        out.append([app, x['ja'], x['p'], x['n'], x.get('e', 0), img[len(PC_IMG):] if img.startswith(PC_IMG) else '', 0, x['gn'], x['day'], *x['rv']])
+        INFO[f'a{app}'] = x['d']
+    return out
+
+
+# ---------- GOG ----------
+GOG_IMG = 'https://images.gog-statics.com/'
+GOG_GENRES = [(r'role-playing|rpg', 1), (r'shooter|fps', 2), (r'fighting', 4), (r'racing', 8), (r'sport', 16), (r'music|rhythm', 32), (r'horror', 64),
+              (r'puzzle', 128), (r'strategy|tactical|4x', 256), (r'simulat|managerial|building', 512), (r'card|board|party|chess', 1024),
+              (r'visual novel|romance', 2048), (r'adventure|point-and-click', 4096), (r'action|platformer|arcade|metroidvania|roguelike', 8192)]
+
+
+def gog_full():
+    """GOG のゲーム（本編とセット）を全部。1ページ100本、人気順。日本円の価格"""
+    items, seen, page, last = [], set(), 1, 1
+    while page <= min(last, 100):
+        d = get('https://catalog.gog.com/v1/catalog?' + urllib.parse.urlencode(
+            {'limit': 100, 'page': page, 'order': 'desc:trending', 'productType': 'in:game,pack', 'countryCode': 'JP', 'currencyCode': 'JPY', 'locale': 'en-US'}), .8)
+        last = d['pages']
+        for x in d['products']:
+            pr = x.get('price') or {}
+            if x['slug'] in seen or (pr.get('finalMoney') or {}).get('currency') != 'JPY':
+                continue
+            seen.add(x['slug'])
+            words = ' '.join(g['name'] for g in (x.get('genres') or []) + (x.get('tags') or [])).lower()
+            day = re.match(r'(\d{4})\.(\d\d)\.(\d\d)', x.get('releaseDate') or '')
+            img = x.get('coverHorizontal') or ''
+            items.append([x['slug'], x['title'], round(float(pr['finalMoney']['amount'])), round(float(pr['baseMoney']['amount'])), 0,
+                          re.sub(r'\.\w+$', '', img[len(GOG_IMG):]) if img.startswith(GOG_IMG) else '', 0,
+                          sum(b for w, b in GOG_GENRES if re.search(w, words)) or (1 << 14 if words else 0),
+                          day_of(iso('-'.join(day.groups()) + 'T00:00:00+00:00')) if day else 0, 0, 0])
+        page += 1
+    if len(items) < 3000:
+        raise RuntimeError(f'GOG の一覧が {len(items)} 本しか読めない')
+    save('gog', items)
+
+
+# ---------- Xbox ----------
+def xb_sale():
+    """セール中の作品をすべて開き、価格を入れ直す。前回セール中で今回一覧に無いものは通常価格に戻す"""
+    new = xb_rows(xbox_browse(XB_SALE, 170, 45))
+    if len(new) < 500:
+        raise RuntimeError(f'Xbox のセールが {len(new)} 本しか読めない')
+    by = {i[0]: i for i in new}
+    old = load('xb')['items']
+    items = []
+    for i in old:
+        n = by.pop(i[0], None)
+        items.append([*n[:5], i[5] or n[5], *n[6:]] if n else [i[0], i[1], i[3], i[3], 0, *i[5:]])
+    save('xb', items + list(by.values()))
+
+
+def xb_rows(found):
+    rows = []
+    for x in found:
+        it = xbox_item(x)
+        if not it:
+            continue
+        img = it.get('img') or ''
+        rows.append([it['id'], it['title'], it['p'], it['n'], it.get('e', 0), img[len(XB_IMG):] if img.startswith(XB_IMG) else '',
+                     (1 if 'Series' in it['hw'] else 0) + (2 if 'One' in it['hw'] else 0), it['gn'], it['day'], *it['rv']])
+        INFO['x' + it['id']] = it['d']
+    return rows
+
+
+def xb_full():
+    rows = xb_rows(xbox_browse('https://www.xbox.com/ja-JP/games/browse', XB_CLICKS, 75))
+    old = load('xb')['items']
+    if len(rows) < 100:
+        raise RuntimeError(f'Xbox の一覧が {len(rows)} 本しか読めない')
+    save('xb', keep_missing(rows, old, 0 if len(rows) < len(old) * .9 else 1))
+
+
+# ---------- 説明・価格の記録 ----------
+def shard(key):
+    n = 0
+    for c in key:
+        n = (n * 31 + ord(c)) % 65521
+    return f'{n % SHARDS:02d}'
+
+
+def shards(folder):
+    return {f'{n:02d}': load_json(f'{folder}/{n:02d}.json', {}) for n in range(SHARDS)}
+
+
+PRE = {'ns': 'n', 'ps': 'c', 'pc': 'a', 'xb': 'x', 'gog': 'o'}
+
+
+def add_history(names):
+    hist = shards('history')
+    for name in PRE:
+        d = load(name)
+        for i in d['items']:
+            k = f'{PRE[name]}{i[0]}'
+            if name in names:
+                record(hist[shard(k)], k, i[2])
+            elif k not in hist[shard(k)]:       # まだ記録の無い作品は、一覧を作ったときの価格から始める
+                hist[shard(k)][k] = [d['at'] // 3600, i[2]]
+    for n, d in hist.items():
+        save_rows(f'history/{n}.json', d)
+
+
+def add_info():
+    """Steam と Xbox は一覧と一緒に説明が取れる。Switch と PlayStation は、同じ題名がそちらに無い作品だけ、人気順に少しずつ調べる"""
+    info = shards('info')
+    for k, d in INFO.items():
+        if d:
+            info[shard(k)][k] = d
+    known = {norm(i[1]) for n in ('pc', 'xb') for i in load(n)['items']}
+    done = {}
+
+    def one(name, fn):
+        items = load(name)
+        have = {k: 1 for d in info.values() for k in d}
+        rows = items['items']
+        if name == 'ps':            # PlayStation は、人気の300本と、人気順・番号の新しい順を交互に。発売日と評価もここで調べる
+            have = {f'c{i[0]}': 1 for i in rows if i[8]}
+            top, a, b = rows[:300], rows[300:], sorted(rows, key=lambda i: -i[0])
+            rows = top + [i for p in zip(a, b) for i in p]
+            keep = {i[0] for i in top}
+        else:
+            keep = set()
+        todo = [(f'{PRE[name]}{i[0]}', lambda i=i[0]: fn(i)) for i in rows if i[0] in keep or norm(i[1]) not in known]
+        fill_info(have, todo, INFO_N[name], name)
+        new = {k: v for k, v in have.items() if v != 1}
+        done.update(new)
+        for i in items['items']:
+            v = new.get(f'{PRE[name]}{i[0]}')
+            if v:
+                i[7] = v[0] or i[7]
+                if len(v) > 2:
+                    i[8:11] = v[2:5]
+        if new:
+            write(name, items['items'], items['at'])
+    ts = [threading.Thread(target=one, args=a) for a in (('ns', ns_info), ('ps', lambda i: ps_page(f'concept/{i}')))]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    for k, v in done.items():
+        info[shard(k)][k] = v[1]
+    for n, d in info.items():
+        save_rows(f'info/{n}.json', d)
+
+
+def pc_full():
+    items = pc_items(steam_search({'filter': 'topsellers'}, STEAM_N))
+    en = {i[0]: i[11] for i in load('pc')['items'] if len(i) > 11}
+    try:
+        en.update(steam_names([i[0] for i in items if i[0] not in en]))
+    except Exception as e:
+        print('pc: 英語の題名を読めなかった:', repr(e)[:150], file=sys.stderr)
+    save('pc', [i + [en[i[0]]] if en.get(i[0]) and norm(en[i[0]]) != norm(i[1]) else i for i in items])
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else 'full'
+    failed = []
+
+    def run(name, fn):
+        try:
+            fn()
+        except Exception as e:
+            failed.append(name)
+            print(f'{name}: 失敗（前回のまま）: {e!r}'[:400], file=sys.stderr, flush=True)
+
+    if mode == 'info':            # 説明だけ
+        jobs = []
+    elif mode != 'prices':
+        jobs = [('ns', ns_full), ('ps', ps_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_full)]
+        if mode != 'full':        # ns / ps / pc / gog / xb …  そのストアだけ作り直す（gog,pc のように並べてもよい）
+            jobs = [j for j in jobs if j[0] in mode.split(',')]
+    else:
+        jobs = [('ns', ns_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_sale), ('ps', ps_full)]
+    print('集めるもの:', [j[0] for j in jobs], flush=True)
+    ts = [threading.Thread(target=run, args=j) for j in jobs]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    if jobs and len(failed) == len(jobs):
+        sys.exit('すべて失敗')
+    add_history([j[0] for j in jobs if j[0] not in failed])
+    add_info()
+
+
+if __name__ == '__main__':
+    main()

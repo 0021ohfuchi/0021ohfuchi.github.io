@@ -21,7 +21,8 @@
 })();
 </script>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
   --text:#08131a; --sub:#5b6266; --line:#e8e8e8; --soft:#f5f5f5; --bg:#fff; --border:#d5d5d5;
@@ -57,9 +58,9 @@ form input{flex:1;min-width:0;height:44px;padding:0 14px;font-size:16px;border:1
 .btn.main{background:var(--text);color:var(--bg);border-color:var(--text)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex}
-nav button{flex:1;padding:12px 4px;border:0;border-bottom:3px solid transparent;background:none;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer;white-space:nowrap}
+nav button{flex:1;min-width:0;padding:9px 2px 7px;line-height:1.35;border:0;border-bottom:3px solid transparent;background:none;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer;white-space:nowrap}
 nav button[aria-selected="true"]{color:var(--text);border-color:var(--text)}
-nav small{font-weight:400;font-variant-numeric:tabular-nums}
+nav small{display:block;min-height:15px;font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}
 main.wrap{padding:16px 16px 40px;min-height:60vh}
 h2{margin:28px 0 8px;font-size:16px}
 h2 small{font-size:12px;font-weight:400;color:var(--sub)}
@@ -71,11 +72,12 @@ h2 small{font-size:12px;font-weight:400;color:var(--sub)}
 .tools select{display:block;width:100%;height:42px;margin-top:2px;padding:0 8px;font-size:14px;color:var(--text);border:1px solid var(--border);border-radius:8px;background:var(--bg)}
 .tools .f.on select{border-color:var(--text);font-weight:700}
 .tools .c{display:flex;align-items:center;gap:6px;min-height:36px;margin-right:8px;cursor:pointer}
+@media (max-width:360px){nav button{font-size:12px}}
 .tools input{width:18px;height:18px;accent-color:var(--deal)}
-@media (max-width:520px){.tools .f{flex-basis:calc(50% - 4px)}}
+@media (max-width:520px){.tools .f,.size{flex-basis:calc(50% - 4px)}}
 
 /* 作品の一覧。開いた作品のくわしい内容(.panel)は、その行のすぐ下に横幅いっぱいで入る */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));grid-auto-flow:dense;gap:20px 12px;margin:0;padding:0;list-style:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--col,160px),1fr));grid-auto-flow:dense;gap:20px 12px;margin:0;padding:0;list-style:none}
 .card{position:relative;min-width:0}
 .open{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
 .pic{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:8px;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--sub);font-weight:700;font-size:26px}
@@ -115,8 +117,28 @@ s{color:var(--sub)}
 .panel .note{margin:8px 0 0;font-size:12px}
 .find{margin:8px 0 0;line-height:2;font-size:13px}
 main>.find{margin-top:20px;text-align:center}
-.goal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:13px}
-.goal input{width:110px;height:40px;padding:0 10px;font-size:16px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+/* カードの大きさ（大・中・小） */
+main[data-size="l"]{--col:280px}
+main[data-size="s"]{--col:100px}
+main[data-size="s"] .grid{gap:14px 8px}
+main[data-size="s"] .open b{margin-top:5px;font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+main[data-size="s"] .price{font-size:14px;margin-right:2px}
+main[data-size="s"] .card .tag{font-size:10px;padding:0 4px}
+main[data-size="s"] .card .meta,main[data-size="s"] .end{font-size:11px;line-height:1.4}
+main[data-size="s"] .star{top:3px;right:3px;width:30px;height:30px;font-size:16px}
+main[data-size="l"] .open b{font-size:16px}
+main[data-size="l"] .price{font-size:21px}
+.size{flex:1 1 150px;min-width:0;font-size:12px;color:var(--sub)}
+.size div{display:flex;margin-top:2px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.size button{flex:1;height:40px;padding:0;border:0;background:var(--bg);font-size:14px;color:var(--text);cursor:pointer}
+.size button+button{border-left:1px solid var(--border)}
+.size button[aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:700}
+.box{margin-bottom:16px;padding:12px 14px;border-radius:8px;background:var(--soft);font-size:13px}
+.box .btn{margin-top:8px}
+#news{margin:12px auto 0;max-width:788px;padding:12px 14px;border:1px solid var(--border);border-left:6px solid var(--tag);border-radius:6px;font-size:14px}
+#news p{margin:0 0 8px}
+#news .btn{margin-right:6px}
+nav button i{display:inline-block;width:8px;height:8px;margin-left:3px;border-radius:50%;background:var(--hot);vertical-align:6px}
 .more{display:block;margin:20px auto 0}
 
 /* 価格グラフ */
@@ -157,10 +179,12 @@ footer p{margin:0 0 8px}
 </div></header>
 <nav><div class="wrap" role="tablist">
   <button role="tab" data-tab="free">無料 <small id="nFree"></small></button>
-  <button role="tab" data-tab="deals">セール最安 <small id="nDeals"></small></button>
+  <button role="tab" data-tab="deals">セール中 <small id="nDeals"></small></button>
+  <button role="tab" data-tab="all">すべて <small id="nAll"></small></button>
   <button role="tab" data-tab="watch">ウォッチ <small id="nWatch"></small></button>
-  <button role="tab" data-tab="search" id="tabSearch" hidden>検索</button>
+  <button role="tab" data-tab="search" id="tabSearch" hidden>検索 <small id="nFound"></small></button>
 </div></nav>
+<div class="wrap"><div id="news" role="status" hidden></div></div>
 <main class="wrap" id="main"></main>
 <footer><div class="wrap">
   <p>「円」の価格はSteam・GOG・Nintendo Store・PlayStation Store・Xboxの日本向けダウンロード版の価格です（PlayStation PlusやGame Passの加入者だけの割引は含みません）。パッケージ版は商品名から自動で探しているので、別の版や別の商品が混ざることがあります。機種・状態・送料は購入前に確認してください。「約」が付く価格は海外向けのドル価格を円に換算した目安で、実際の金額とは変わります。日本から買えない、または日本のアカウントで登録できない商品もあるので、購入前に各ストアで確認してください。</p>
@@ -191,8 +215,11 @@ footer p{margin:0 0 8px}
   // 同じストアの呼び方をそろえる（Epic Games Store と Epic Games など）。パッケージ版は店の名前のまま
   const storeOf=o=>o.pk?o.s:HOME[o.h]||((o.s||o.store)==='Epic Games Store'?'Epic Games':o.s||o.store);
   let store='', genre='';      // 絞り込み（空ならすべて。genre は GENRES の番号の文字列）
-  const sorts={free:'end',deals:'pop',watch:'add',search:'hit'};
+  const sorts={free:'end',deals:'pop',all:'pop',watch:'add',search:'hit'};
   let openKey=null;            // くわしく開いている作品。開くのは1つだけ
+  const SIZES={l:'大',m:'中',s:'小'};
+  let size=load('deals.size','m'); if(!SIZES[size]) size='m';
+  main.dataset.size=size;
   let abroad=!!load('deals.abroad',false), watch=load('deals.watch',[]), used=!!load('deals.used',false);
   const fresh=new Set();   // このページを開いてから価格を確認し直したウォッチ
   if(!Array.isArray(watch)) watch=[];
@@ -261,7 +288,7 @@ footer p{margin:0 0 8px}
   let cat=[], catWait=null, catFail=false;
   const IMG={xb:'https://store-images.s-microsoft.com/image/',ns:'https://store-jp.nintendo.com/dw/image/v2/BFGJ_PRD/on/demandware.static/-/Sites-all-master-catalog/ja_JP/',ps:'https://image.api.playstation.com/',pc:'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'};
   const CAT={
-    ns:i=>({id:{ns:i[0]},o:{s:'Nintendo Store',h:'NS',hw:i[6]===2?'Switch 2':'Switch',u:'https://store-jp.nintendo.com/item/software/D'+i[0]},q:'?sw=346&strip=false'}),
+    ns:i=>({id:{ns:i[0]},o:{s:'Nintendo Store',h:'NS',hw:(i[6]&2?'Switch 2':'Switch')+(i[6]&4?' ソフトセット':''),u:'https://store-jp.nintendo.com/item/software/D'+i[0]},q:'?sw=346&strip=false'}),
     ps:i=>({id:{pc:i[0]},o:{s:'PlayStation Store',h:'PS',u:'https://store.playstation.com/ja-jp/concept/'+i[0]},q:'?w=440'}),
     xb:i=>({id:{xb:i[0]},o:{s:'Xbox',h:'XB',hw:[i[6]&1?'Series X|S':'',i[6]&2?'One':''].filter(Boolean).join(' / '),u:'https://www.xbox.com/ja-JP/games/store/game/'+i[0].toLowerCase()},q:'?w=440&h=440'}),
     pc:i=>({id:{app:i[0]},o:{s:'Steam',u:'https://store.steampowered.com/app/'+i[0]+'/'},q:''})};
@@ -284,14 +311,29 @@ footer p{margin:0 0 8px}
         const over=i[4]&&i[4]<t, o=Object.assign({},m.o,{p:over?i[3]:i[2],n:i[3],y:1,at:c.at},i[4]&&!over?{e:i[4]}:{});
         const tk=tkey(i[1]), g=by.get(tk);
         if(g){g.gn=(g.gn||0)|(i[7]||0); Object.keys(m.id).forEach(x=>{if(!g[x]) g[x]=m.id[x];});}
-        if(g&&g.offers.some(x=>plat(x)===plat(o)&&x.s===o.s&&(!x.hw||!o.hw||x.hw===o.hw))){if(!g.at) return;}
-        else if(g){g.offers.push(o); g.offers.sort((a,b)=>a.p-b.p); if(!g.img&&i[5]) g.img=IMG[k]+i[5]+m.q; return;}
-        const w=Object.assign({title:i[1],offers:[o],at:c.at,rank:n,gn:i[7]||0},m.id,i[5]?{img:IMG[k]+i[5]+m.q}:{});
+        const same=g&&g.offers.some(x=>plat(x)===plat(o)&&x.s===o.s&&(!x.hw||!o.hw||x.hw===o.hw));
+        if(same&&k==='ps'&&!g.at) return;                   // PlayStation はセール一覧と番号の付け方が違うだけで、同じ商品
+        if(g&&(!same||k==='ns'||k==='xb')){g.offers.push(o); g.offers.sort((a,b)=>a.p-b.p); if(!g.img&&i[5]) g.img=IMG[k]+i[5]+m.q; return;}
+        const w=Object.assign({title:i[1],offers:[o],at:c.at,rank:n,gn:i[7]||0},m.id,i[5]?{img:IMG[k]+i[5]+m.q}:n>=3000?{im:[k,n,m.q]}:{});
         by.set(tk,w); cat.push(w);
       }));
       cat.sort((a,b)=>a.rank-b.rank);
       cat.forEach(g=>{g.k=skey(g.title);});
     }));
+  }
+
+  // 人気順で3000本より後ろの作品の画像は別のファイルにあるので、画面に出す分だけ読んで入れる
+  function lateImages(){
+    items.forEach(x=>{
+      const g=x.g; if(!g||g.img||!g.im) return;
+      const [k,n,q]=g.im;
+      getJSON('img/'+k+'-'+String(Math.floor(n/500)).padStart(2,'0')+'.json').then(a=>{
+        g.im=null; if(!a[n%500]) return;
+        g.img=IMG[k]+a[n%500]+q;
+        const c=[...main.querySelectorAll('.card')].find(c=>c.dataset.k===x.k);
+        if(c&&!c.querySelector('img')) c.querySelector('.pic').insertAdjacentHTML('beforeend','<img src="'+url(g.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">');
+      }).catch(()=>{});
+    });
   }
 
   // ---------- 部品 ----------
@@ -319,10 +361,10 @@ footer p{margin:0 0 8px}
       h='<span class="meta">'+esc(storeOf(f))+(f.yen?' <s class="nb">'+(f.about?'約':'')+'¥'+num(f.yen)+'</s>':'')+'</span><span class="end'+(e[1]?' hot':'')+'">'+esc(e[0])+'</span>'+
         (isNew?'<span class="tag ok">新着</span> ':'')+(f.key?'<span class="tag">キー配布・条件あり</span>':'');
     }else{
-      const b=best(g), d=off(b), goal=x.w&&x.w.goal&&!isStale(x);
+      const b=best(g), d=off(b), w=x.w;
       h='<span class="price">'+yen(b)+'</span>'+(d?'<span class="tag off">-'+d+'%</span> ':'')+(g.drop&&b.y&&!b.pk&&g.drop.h===plat(b)?'<span class="tag hot">値下げ</span>':'')+
         '<span class="meta">'+esc(storeOf(b))+(b.pk?'（'+PK[b.pk]+'）':'')+(b.p===0?' 基本プレイ無料':'')+(b.e&&b.e>now()?' <span class="nb">'+date(b.e,false)+'まで</span>':'')+'</span>'+
-        (goal?(b.p<=x.w.goal?'<span class="tag ok">希望価格以下</span>':'<span class="meta">希望価格まであと¥'+num(b.p-x.w.goal)+'</span>'):'');
+        (w&&w.low!=null?(w.news&&now()-w.news.at<14*86400?'<span class="tag hot">最低価格を更新</span>':'')+'<span class="meta">これまでの最低 '+(w.low?'¥'+num(w.low):'無料')+'</span>':'');
     }
     return '<li class="card" data-k="'+esc(x.k)+'"><button class="open" aria-expanded="false">'+pic(name,f&&f.img||g&&g.img)+'<b>'+esc(name)+'</b>'+h+'</button>'+(f?'':starBtn(g))+'</li>';
   }
@@ -348,8 +390,7 @@ footer p{margin:0 0 8px}
     const at=os.filter(o=>o.at).map(o=>o.at);
     h+='<p class="note">行を押すと、そのサイトを開きます。'+(at.length?'一部は'+date(Math.min(...at),false)+'時点の価格です。':'')+'</p>';
     if(g) h+='<h4>価格グラフ</h4><div class="graph"><p class="note">価格の記録を読み込んでいます…</p></div>';
-    if(g&&g.low) h+='<p class="note">海外ストアも含めた過去最安の目安は約¥'+num(g.low.p)+(g.low.d?'（'+new Date(g.low.d*1000).getFullYear()+'年）':'')+'です。</p>';
-    if(x.w) h+='<div class="goal"><label for="goal">希望価格 ¥</label><input id="goal" type="number" inputmode="numeric" min="0" data-goal="'+esc(x.w.k)+'" value="'+(x.w.goal||'')+'"><span class="meta">下回ると一覧に印が付きます</span></div>';
+    if(g&&g.low) h+='<p class="note">「過去最安の目安」は海外ストアも含むPC版の過去最安で、ドル価格を円に直しています。</p>';
     const con=os.find(o=>o.h); if(con||!os.length) h+=finder(name,con||(f&&f.h?f:null));
     return h+'</li>';
   }
@@ -388,14 +429,18 @@ footer p{margin:0 0 8px}
   const day=t=>new Date(t*3.6e6).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'});
   const money=v=>v===0?'無料':'¥'+num(v);
   function drawGraph(box,series,g){
-    const t1=now()/3600, first=Math.min(...series.map(s=>s.pts[0][0])), t0=Math.min(first,t1-24*7), W=Math.max(260,box.clientWidth), Hh=190, L=50, Rr=10, T=10, Bm=24;
-    const reg=Math.max(...g.offers.filter(o=>o.y&&!o.pk).map(o=>o.n),0), top=Math.max(reg,...series.flatMap(s=>s.pts.map(p=>p[1])),100);
+    const t1=now()/3600, first=Math.min(...series.map(s=>s.pts[0][0])), t0=Math.min(first,t1-24*7), W=Math.max(260,box.clientWidth), Hh=210, L=50, Rr=10, T=10, Bm=24;
+    const reg=Math.max(...g.offers.filter(o=>o.y&&!o.pk).map(o=>o.n),0), top=Math.max(reg,g.low?g.low.p:0,...series.flatMap(s=>s.pts.map(p=>p[1])),100);
     const raw=top/3.4, mag=10**Math.floor(Math.log10(raw)), step=[1,2,5,10].find(m=>m*mag>=raw)*mag, max=Math.max(step*Math.ceil(top/step),step);
     const X=t=>L+(t-t0)/(t1-t0)*(W-L-Rr), Y=v=>T+(1-v/max)*(Hh-T-Bm);
     let v='';
     for(let y=0;y<=max+1;y+=step) v+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(y)+'" y2="'+Y(y)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+num(y)+'</text>';
     [0,.5,1].forEach(k=>{v+='<text x="'+X(t0+(t1-t0)*k)+'" y="'+(Hh-6)+'" text-anchor="'+['start','middle','end'][k*2]+'">'+(k===1?'今日':day(t0+(t1-t0)*k))+'</text>';});
     if(reg) v+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(reg)+'" y2="'+Y(reg)+'" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="'+(L+4)+'" y="'+(Y(reg)+14)+'">通常価格 ¥'+num(reg)+'</text>';
+    if(g.low){       // 記録を始める前の過去最安（CheapShark、海外ストアを含むドル価格の円換算）
+      const y=Y(g.low.p), near=reg&&Math.abs(Y(reg)-y)<16;
+      v+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="2 4"/><text x="'+(W-Rr-4)+'" y="'+(near?y-6:y+14)+'" text-anchor="end">過去最安の目安 約¥'+num(g.low.p)+(g.low.d?'（'+new Date(g.low.d*1000).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric'})+'）':'')+'</text>';
+    }
     series.forEach((s,i)=>{
       let d='', prev=-1;
       s.pts.forEach(([t,p],n)=>{const x1=X(n+1<s.pts.length?s.pts[n+1][0]:t1); if(p>=0) d+=(prev<0?'M'+X(t)+' '+Y(p):'V'+Y(p))+'H'+x1; prev=p;});
@@ -440,7 +485,7 @@ footer p{margin:0 0 8px}
     // 上で開いていたものが閉じると位置がずれるので、押したカードが見える位置に合わせる
     scrollTo({top:c.getBoundingClientRect().top+scrollY-document.querySelector('nav').offsetHeight-12});
     if(!cat.length) loadCatalog().then(()=>{      // ほかのストアの価格（セール中でないものも）を足す
-      if(openKey!==k||main.contains(document.activeElement)&&document.activeElement.tagName==='INPUT') return;
+      if(openKey!==k||main.contains(document.activeElement)&&document.activeElement.tagName==='SELECT') return;
       const y=items.find(i=>i.k===k); if(y) showPanel(y);
     });
   }
@@ -458,7 +503,7 @@ footer p{margin:0 0 8px}
   const has=g=>mine(g).length>0;
   let items=[];      // いま画面に並んでいるもの
   const liveFree=()=>data.free.filter(f=>!f.end||f.end>now());
-  const inStore=x=>!store||(x.f?storeOf(x.f)===store:has(x.g));
+  const inStore=x=>!store||(x.f?storeOf(x.f)===store:tab==='deals'?x.g.offers.some(o=>storeOf(o)===store&&off(o)>0):has(x.g));
   const inGenre=x=>genre===''||gnOf(x)>>genre&1;
   const mainGenre=x=>{const n=gnOf(x); return n?GENRES.findIndex((_,i)=>n>>i&1):99;};
   const mainStore=x=>x.f?storeOf(x.f):storeOf(best(x.g));
@@ -466,25 +511,27 @@ footer p{margin:0 0 8px}
   const SORTS={
     free:[['end','終了が近い順'],['new','新着順'],['yen','通常価格が高い順']],
     deals:[['pop','人気順'],['off','割引率が高い順'],['low','安い順'],['rate','評価が高い順'],['drop','最近の値下げ順']],
+    all:[['pop','人気順'],['off','割引率が高い順'],['low','安い順'],['rate','評価が高い順']],
     watch:[['add','追加した順'],['off','割引率が高い順'],['low','安い順']],
     search:[['hit','一致した順'],['off','割引率が高い順'],['low','安い順']]};
   const BY=[['genre','ジャンルごと'],['store','ストアごと']];
-  const CMP={off:(a,b)=>off(best(b.g))-off(best(a.g)),low:(a,b)=>best(a.g).p-best(b.g).p,rate:(a,b)=>(b.g.rate||0)-(a.g.rate||0)||(b.g.revs||0)-(a.g.revs||0),
-    drop:(a,b)=>(b.g.drop?b.g.drop.at:0)-(a.g.drop?a.g.drop.at:0),new:(a,b)=>(b.f.since||0)-(a.f.since||0),yen:(a,b)=>(b.f.yen||0)-(a.f.yen||0),
-    genre:(a,b)=>mainGenre(a)-mainGenre(b),store:(a,b)=>rankStore(mainStore(a))-rankStore(mainStore(b))||(mainStore(a)<mainStore(b)?-1:mainStore(a)>mainStore(b)?1:0)};
+  // 並べ替えに使う値（小さいほど先）。作品が多いので、先に1回だけ計算する
+  const VAL={off:x=>-off(best(x.g)),low:x=>best(x.g).p,rate:x=>-(x.g.rate||0)*1e7-(x.g.revs||0),drop:x=>-(x.g.drop?x.g.drop.at:0),new:x=>-(x.f.since||0),yen:x=>-(x.f.yen||0),genre:mainGenre,store:x=>rankStore(mainStore(x))};
+  const sizeBox=()=>'<div class="size">カードの大きさ<div role="group" aria-label="カードの大きさ">'+Object.keys(SIZES).map(k=>'<button data-size="'+k+'" aria-pressed="'+(k===size)+'">'+SIZES[k]+'</button>').join('')+'</div></div>';
   function toolbar(all,checks){
     const opt=(v,t,on)=>'<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(t)+'</option>', cnt={};
-    all.filter(inGenre).forEach(x=>new Set(x.f?[storeOf(x.f)]:x.g.offers.map(storeOf)).forEach(s=>{cnt[s]=(cnt[s]||0)+1;}));
+    // ストアの件数は商品の数（同じゲームの Switch 版と Switch 2 版は、カードは1枚でも2と数える）。「セール中」では、そのストアでセール中のものだけ
+    all.filter(inGenre).forEach(x=>(x.f?[x.f]:x.g.offers).forEach(o=>{if(tab!=='deals'||off(o)>0){const s=storeOf(o); cnt[s]=(cnt[s]||0)+1;}}));
     const st=STORES.concat(Object.keys(cnt).filter(s=>!STORES.includes(s)).sort((a,b)=>cnt[b]-cnt[a])).filter(s=>cnt[s]||s===store);
     if(store&&!st.includes(store)) st.push(store);
     const inS=all.filter(inStore), gs=GENRES.map((n,i)=>[i,n,inS.filter(x=>gnOf(x)>>i&1).length]).filter(x=>x[2]||String(x[0])===genre), so=sorts[tab];
-    return '<div class="tools"><label class="f'+(genre!==''?' on':'')+'">ジャンル<select id="genre">'+opt('','すべて',genre==='')+gs.map(x=>opt(x[0],x[1]+'（'+x[2]+'）',String(x[0])===genre)).join('')+'</select></label>'+
-      '<label class="f'+(store?' on':'')+'">ストア<select id="store">'+opt('','すべて',!store)+st.map(s=>opt(s,s+'（'+(cnt[s]||0)+'）',s===store)).join('')+'</select></label>'+
-      '<label class="f">並び順<select id="sort">'+SORTS[tab].concat(BY).map(o=>opt(o[0],o[1],o[0]===so)).join('')+'</select></label>'+(checks||'')+'</div>';
+    return '<div class="tools"><label class="f'+(genre!==''?' on':'')+'">ジャンル<select id="genre">'+opt('','すべて',genre==='')+gs.map(x=>opt(x[0],x[1]+'（'+num(x[2])+'）',String(x[0])===genre)).join('')+'</select></label>'+
+      '<label class="f'+(store?' on':'')+'">ストア<select id="store">'+opt('','すべて',!store)+st.map(s=>opt(s,s+'（'+num(cnt[s]||0)+'）',s===store)).join('')+'</select></label>'+
+      '<label class="f">並び順<select id="sort">'+SORTS[tab].concat(BY).map(o=>opt(o[0],o[1],o[0]===so)).join('')+'</select></label>'+sizeBox()+(checks||'')+'</div>'+(store&&tab!=='free'&&cnt[store]?'<p class="note">'+esc(store)+'の'+num(cnt[store])+'商品を、同じゲームは1枚にまとめて'+num(inS.filter(inGenre).length)+'本表示しています</p>':'');
   }
   function list(all){
     const so=sorts[tab], v=all.filter(x=>inGenre(x)&&inStore(x));
-    if(CMP[so]) v.sort(CMP[so]);
+    if(VAL[so]){const o=v.map((x,i)=>[VAL[so](x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]); o.forEach((x,i)=>{v[i]=x[2];});}
     if(!v.length) return all.length?'<p class="empty">この条件に合うゲームはありません。<br><button class="btn" id="clear" style="margin-top:12px">絞り込みを解除</button></p>':'';
     if(so==='genre'||so==='store'){          // 見出しごとに少しずつ見せる。「すべて見る」を押すと、それだけに絞り込む
       const by=new Map();
@@ -506,10 +553,12 @@ footer p{margin:0 0 8px}
       return false;
     });
     const fk=f=>'f:'+f.store+':'+f.title, fr=liveFree().map(f=>({k:fk(f),f})), soon=data.soon.map(f=>({k:'s'+fk(f),f,soon:1})), gi=g=>({k:key(g),g});
-    const sale=data.games.map(gi).filter(x=>x.g.offers.some(o=>off(o)>0)&&(!has(x.g)||off(best(x.g))>0));
-    $('nFree').textContent=fr.length||''; $('nDeals').textContent=sale.length||''; $('nWatch').textContent=watch.length||'';
+    const all=data.games.concat(cat).map(gi), sale=all.filter(x=>{const jp=x.g.offers.some(o=>o.y); return x.g.offers.some(o=>off(o)>0&&(o.y||abroad||!jp));});   // 海外ストアだけのセールは、含める設定のときだけ
+    const wait=cat.length||catFail?'':'<p class="note">全作品を読み込んでいます…</p>';
+    $('nFree').textContent=num(fr.length); $('nDeals').textContent=cat.length?num(sale.length):''; $('nAll').textContent=cat.length?num(all.length):''; $('nFound').textContent=found&&!busy?num(found.length):''; $('nWatch').textContent=watch.length||'';
     $('tabSearch').hidden=tab!=='search'&&!found;
     document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+    if(tab==='watch'&&watch.some(w=>w.news&&!w.seen)){watch.forEach(w=>{if(w.news) w.seen=1;}); save('deals.watch',watch);}
     items=[];
     let h='';
     if(tab==='free'){
@@ -517,11 +566,13 @@ footer p{margin:0 0 8px}
       const s=soon.filter(x=>inStore(x)&&inGenre(x)); items=items.concat(s);
       if(s.length) h+='<h2>次の無料ゲーム</h2><ul class="grid">'+s.map(card).join('')+'</ul>';
     }else if(tab==='deals'){
-      h=sale.length?toolbar(sale,abroadBox()+usedBox())+list(sale):'<p class="empty">価格のデータがまだありません。</p>';
+      h=sale.length?toolbar(sale,abroadBox()+usedBox())+wait+list(sale):'<p class="empty">価格のデータがまだありません。</p>';
+    }else if(tab==='all'){
+      h=toolbar(all,abroadBox()+usedBox())+wait+list(all);
     }else if(tab==='watch'){
       const v=watch.map(w=>({g:byKey(w.k)||w.g,w})).filter(x=>x.g&&x.g.offers&&x.g.offers.length).map(x=>Object.assign(x,{k:key(x.g)}));
-      h=v.length?'<p class="note">ゲームを押すと希望価格を設定できます。このブラウザにだけ保存されます。</p>'+toolbar(v,abroadBox()+usedBox())+list(v)
-        :'<p class="empty">気になるゲームの ☆ を押すと、ここに並びます。<br>希望価格を入れておくと、下回ったときに印が付きます。</p>';
+      h=notifyBox()+(v.length?toolbar(v,abroadBox()+usedBox())+list(v)
+        :'<p class="empty">気になるゲームの ☆ を押すと、ここに並びます。<br>最低価格を更新したときにお知らせします。</p>');
     }else{
       if(busy) h='<p class="empty">価格を調べています…</p>';
       const v=(found||[]).map(gi);
@@ -530,12 +581,13 @@ footer p{margin:0 0 8px}
       const q=encodeURIComponent(query), a=(s,u)=>!store||store===s?'<a class="btn" target="_blank" rel="noopener" href="'+u+'">'+s+'で探す</a>':'';
       h+='<div class="shops">'+a('Nintendo Store','https://store-jp.nintendo.com/search/?q='+q)+a('PlayStation Store','https://store.playstation.com/ja-jp/search/'+q)+a('Xbox','https://www.xbox.com/ja-JP/search/results/games?q='+q)+'</div>'+finder(query,null);
     }
-    main.innerHTML=h;
-    const x=openKey&&items.find(i=>i.k===openKey); if(x) showPanel(x); else openKey=null;
+    main.innerHTML=h; lateImages(); badge();
+    const x=openKey&&items.find(i=>i.k===openKey||!i.f&&keys(i.g).includes(openKey)); if(x) openKey=x.k;   // 作品をまとめ直すと番号が増えて k が変わることがある
+    if(x) showPanel(x); else openKey=null;
   }
   const abroadBox=()=>'<label class="c"><input type="checkbox" id="abroad"'+(abroad?' checked':'')+'>海外ストアも最安に含める</label>';
   const usedBox=()=>data.games.some(g=>g.offers.some(o=>o.pk==='used'))?'<label class="c"><input type="checkbox" id="used"'+(used?' checked':'')+'>中古も最安に含める</label>':'';
-  function go(t){tab=t; openKey=null; shown=40; render(); if(scrollY>main.offsetTop) scrollTo(0,main.offsetTop-60);}
+  function go(t){tab=t; openKey=null; if(t==='watch') $('news').hidden=true; shown=40; render(); if(scrollY>main.offsetTop) scrollTo(0,main.offsetTop-60);}
 
   // ---------- CheapShark をその場で調べる（検索・ウォッチの更新） ----------
   async function api(p){const r=await fetch(CS+p); if(!r.ok) throw new Error(r.status); return r.json();}
@@ -591,18 +643,82 @@ footer p{margin:0 0 8px}
     found.msg=msg; busy=false; render();
   }
   async function refreshWatch(){
-    watch.forEach(w=>{const g=data.games.find(g=>keys(g).includes(w.k)); if(g) w.g=g;});   // 一覧から外れたときのために控えておく
-    if(watch.length) save('deals.watch',watch);
-    if(watch.some(w=>!data.games.some(g=>keys(g).includes(w.k)))){
-      await loadCatalog();
-      watch.forEach(w=>{const g=cat.find(g=>keys(g).includes(w.k)); if(g) w.g=g;}); save('deals.watch',watch);
-      if(tab==='watch'&&!main.contains(document.activeElement)) render();
+    await loadCatalog();
+    watch.forEach(w=>{const g=byKey(w.k); if(g) w.g=g;});      // 一覧から外れたときのために控えておく
+    const old=watch.filter(w=>!byKey(w.k)&&w.g&&w.g.id).map(w=>w.g.id);
+    for(let i=0;i<old.length;i+=25){
+      try{(await details(old.slice(i,i+25))).forEach(g=>{const w=watch.find(w=>keys(g).includes(w.k)); if(w){w.g=g; fresh.add(w.k);}});}catch(e){break;}
     }
-    const ids=watch.filter(w=>!byKey(w.k)&&w.g&&w.g.id).map(w=>w.g.id);
-    for(let i=0;i<ids.length;i+=25){
-      try{(await details(ids.slice(i,i+25))).forEach(g=>{const w=watch.find(w=>keys(g).includes(w.k)); if(w){w.g=g; fresh.add(w.k);}});}catch(e){return;}
+    await checkLow();
+    if(tab==='watch') render();
+  }
+
+  // ---------- 最低価格の更新のお知らせ ----------
+  // w.low = ウォッチしてから（と、このサイトの記録）の最低価格。いまの価格がそれを下回ったら知らせる。対象は日本円の新品・ダウンロード版だけ
+  const lowNow=g=>g.offers.filter(o=>o.y&&!o.pk).reduce((a,o)=>!a||o.p<a.p?o:a,null);
+  const STATE='game-deals-state', stateUrl=new URL('state.json',location.href).href, canPush='Notification' in window&&'serviceWorker' in navigator;
+  let push=!!load('deals.notify',false), auto=false, synced=false;   // synced: sw.js が見つけた分を取り込み終えた（それまでは state.json を上書きしない）
+  const pushOn=()=>push&&canPush&&Notification.permission==='granted';
+  async function startLow(w){
+    const o=lowNow(w.g), v=o?[o.p]:[];
+    try{(await history(w.g)).forEach(s=>{if(!'WK'.includes(s.c)) s.pts.forEach(p=>{if(p[1]>=0) v.push(p[1]);});});}catch(e){}
+    if(v.length&&w.low==null) w.low=Math.min(...v);
+  }
+  async function checkLow(){
+    const news=[];
+    try{      // 閉じている間に sw.js が見つけた分を取り込む
+      const r=await (await caches.open(STATE)).match(stateUrl), st=r?await r.json():{items:[]};
+      st.items.forEach(s=>{const w=watch.find(w=>w.k===s.k); if(w&&s.news&&w.low!=null&&s.low<w.low){w.low=s.low; w.news=s.news; w.seen=0; news.push([w,1]);}});
+    }catch(e){}
+    synced=true;
+    for(const w of watch){
+      if(!w.g||!w.g.offers) continue;
+      if(w.low==null){await startLow(w); continue;}
+      const o=byKey(w.k)?lowNow(w.g):null;
+      if(o&&o.p<w.low){w.news={p:o.p,from:w.low,s:storeOf(o),at:Math.floor(now())}; w.low=o.p; w.seen=0; news.push([w,0]);}
     }
-    if(ids.length){save('deals.watch',watch); if(tab==='watch'&&!main.contains(document.activeElement)) render();}
+    saveWatch();
+    const unseen=watch.filter(w=>w.news&&!w.seen), title=w=>w.g.ja||w.g.title, yenOf=p=>p?'¥'+num(p):'無料';
+    if(unseen.length&&tab!=='watch'){
+      $('news').innerHTML='<p><strong>最低価格を更新しました</strong><br>'+unseen.slice(0,3).map(w=>esc(title(w))+' '+yenOf(w.news.from)+' → <strong>'+yenOf(w.news.p)+'</strong>（'+esc(w.news.s)+'）').join('<br>')+(unseen.length>3?'<br>ほか'+(unseen.length-3)+'本':'')+'</p><button class="btn main" data-news="1">ウォッチを開く</button><button class="btn" data-news="">閉じる</button>';
+      $('news').hidden=false;
+    }
+    if(pushOn()&&news.some(n=>!n[1])) try{
+      const reg=await navigator.serviceWorker.ready;
+      for(const [w,done] of news) if(!done) await reg.showNotification('最低価格を更新: '+title(w),{body:w.news.s+'で'+yenOf(w.news.p)+'（これまでの最低 '+yenOf(w.news.from)+'）',icon:'icon-192.png',tag:'low-'+w.k});
+    }catch(e){}
+    badge();
+  }
+  function saveWatch(){
+    save('deals.watch',watch);
+    if(push&&synced&&'caches' in window) caches.open(STATE).then(c=>c.put(stateUrl,new Response(JSON.stringify({on:pushOn(),items:watch.filter(w=>w.low!=null&&w.g).map(w=>({k:w.k,title:w.g.ja||w.g.title,low:w.low,ids:ids(w.g).concat(w.g.id?['g'+w.g.id]:[])}))})))).catch(()=>{});
+  }
+  function badge(){
+    const b=document.querySelector('nav [data-tab="watch"]'), on=watch.some(w=>w.news&&!w.seen);
+    b.querySelectorAll('i').forEach(i=>i.remove());
+    if(on) b.querySelector('small').insertAdjacentHTML('beforebegin','<i title="最低価格の更新あり"></i>');
+  }
+  async function setupPush(){
+    if(!pushOn()) return;
+    try{
+      const reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+      auto=false;
+      if('periodicSync' in reg){
+        const p=await navigator.permissions.query({name:'periodic-background-sync'});
+        if(p.state==='granted'){await reg.periodicSync.register('lowest',{minInterval:12*36e5}); auto=true;}
+      }
+    }catch(e){}
+    saveWatch();
+    if(tab==='watch') render();
+  }
+  function notifyBox(){
+    const b=(t,v)=>'<br><button class="btn'+(v?' main':'')+'" data-push="'+(v?1:'')+'">'+t+'</button>', add='ホーム画面に追加すると、AndroidのChromeなどでは、閉じている間も1日1回ほど確認してお知らせします。';
+    let t;
+    if(!canPush) t='ウォッチ中のゲームが最低価格を更新すると、ここを開いたときにお知らせします。iPhoneでは、ホーム画面に追加すると端末の通知も使えます。';
+    else if(Notification.permission==='denied') t='最低価格の更新は、ここを開いたときにお知らせします。端末の通知を使うには、ブラウザの設定でこのサイトの通知を許可してください。';
+    else if(!pushOn()) t='ウォッチ中のゲームが最低価格を更新したら、端末の通知でお知らせします。'+b('通知をオンにする',1);
+    else t='<strong>通知はオンです。</strong>'+(auto?'閉じている間も、1日1回ほど自動で確認します。':'いまは、このページを開いたときに確認します。'+add)+b('通知をオフにする',0);
+    return '<div class="box">'+t+'</div>';
   }
 
   // ---------- 操作 ----------
@@ -614,13 +730,20 @@ footer p{margin:0 0 8px}
       if(sorts[tab]==='genre') genre=e.target.dataset.all; else store=e.target.dataset.all;
       sorts[tab]=SORTS[tab][0][0]; shown=40; render(); scrollTo(0,main.offsetTop-60); return;
     }
+    if(e.target.dataset.size){size=e.target.dataset.size; save('deals.size',size); main.dataset.size=size; main.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size===size)); return;}
+    if(e.target.dataset.push!=null){
+      push=!!e.target.dataset.push; save('deals.notify',push);
+      if(push) Notification.requestPermission().then(p=>{if(p==='granted') setupPush(); render();});
+      else{render(); caches.delete(STATE).catch(()=>{}); navigator.serviceWorker.getRegistration('./').then(r=>r&&r.unregister());}
+      return;
+    }
     if(e.target.id==='clear'){store=genre=''; render(); return;}
     if(e.target.closest('.close')){const k=openKey, c=[...main.querySelectorAll('.card')].find(c=>c.dataset.k===k); toggle(k); if(c) c.querySelector('.open').focus(); return;}
     const op=e.target.closest('.open'); if(op){toggle(op.closest('.card').dataset.k); return;}
     const b=e.target.closest('[data-star]'); if(!b) return;
     const k=b.dataset.star, g=byKey(k)||{}, i=watch.findIndex(w=>w.k===k||keys(g).includes(w.k)||(w.g&&keys(w.g).includes(k)));
-    if(i>=0) watch.splice(i,1); else{ if(g.offers) watch.push({k,g});}
-    save('deals.watch',watch);
+    if(i>=0) watch.splice(i,1); else{ if(g.offers){const w={k,g}; watch.push(w); startLow(w).then(()=>{saveWatch(); if(tab==='watch') render();});}}
+    saveWatch();
     if(tab==='watch') render();
     else{const on=i<0; b.setAttribute('aria-pressed',on); b.textContent=on?'★':'☆'; $('nWatch').textContent=watch.length||'';}
   };
@@ -630,9 +753,10 @@ footer p{margin:0 0 8px}
     if(e.target.id==='store'){store=e.target.value; shown=40; render();}
     if(e.target.id==='abroad'){abroad=e.target.checked; save('deals.abroad',abroad); render();}
     if(e.target.id==='used'){used=e.target.checked; save('deals.used',used); render();}
-    if(e.target.dataset.goal){const w=watch.find(w=>w.k===e.target.dataset.goal); w.goal=Math.max(0,+e.target.value)||0; save('deals.watch',watch); render();}
   };
 
+  $('news').onclick=e=>{const b=e.target.closest('[data-news]'); if(!b) return; $('news').hidden=true; if(b.dataset.news) go('watch'); else{watch.forEach(w=>{if(w.news) w.seen=1;}); saveWatch(); badge();}};
+  if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='watch') go('watch');});
   let wide=innerWidth;
   addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth; const x=items.find(i=>i.k===openKey); if(x&&document.activeElement.tagName!=='INPUT') showPanel(x);}});
 
@@ -650,7 +774,12 @@ footer p{margin:0 0 8px}
     if(pk.includes('yahoo')) c.push('<!-- Begin Yahoo! JAPAN Web Services Attribution Snippet --><span style="margin:15px 15px 15px 15px"><a href="https://developer.yahoo.co.jp/sitemap/">Webサービス by Yahoo! JAPAN</a></span><!-- End Yahoo! JAPAN Web Services Attribution Snippet -->');
     if(pk.includes('rakuten')) c.push('<a href="https://developers.rakuten.com/" target="_blank" rel="noopener">Supported by Rakuten Developers</a>');
     $('credit').innerHTML=c.join(' '); $('credit').hidden=!c.length;
-    render(); refreshWatch();
+    if(location.hash==='#watch') tab='watch';
+    render();
+    loadCatalog().then(()=>{      // 全作品がそろったら、件数と一覧を入れ直す（入力や操作の途中なら件数だけ後で）
+      if(tab!=='search') render();
+      refreshWatch().then(setupPush);
+    });
   })();
 })();
 </script>

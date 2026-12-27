@@ -63,6 +63,19 @@ def norm(s):
     return ''.join(c for c in s if c.isalnum())
 
 
+TAIL = re.compile(r'\s*(?:[-–:：/&＆,(（]|and\b)*\s*(?:for Nintendo Switch|Xbox One|Xbox Series X ?\|? ?S|PS[45]|Standard Edition|スタンダード ?・?エディション|通常版|デジタル版)\s*[)）」』]*\s*$', re.I)
+
+
+def same(t):
+    """別のストアの同じゲームを見つけるための題名。末尾の機種名や「通常版」にあたる言葉を除く（Deluxe などは別の商品なので残す）"""
+    t = re.sub(r'[™®©]', '', t or '')
+    while True:
+        u = TAIL.sub('', t)
+        if u == t or not norm(u):
+            return norm(t)
+        t = u
+
+
 def chunks(a, n):
     return [a[i:i + n] for i in range(0, len(a), n)]
 
@@ -572,7 +585,7 @@ def merge_games(lists, prev):
     out, by, rank = [], {}, {}
     for games in lists:
         for n, g in enumerate(games):
-            names = {norm(re.sub(r'\s*for Nintendo Switch$', '', t)) for t in (g['title'], g.get('ja')) if t} - {''}
+            names = {same(t) for t in (g['title'], g.get('ja')) if t} - {''}
             hit = next((by[k] for k in names if k in by), None)
             if hit is not None and plat(g['offers'][0]) != 'PC':
                 hit['offers'] += g['offers']
@@ -800,10 +813,10 @@ def merge_free(lists, prev):
 def describe_free(free, prev, games):
     """無料のゲームに、ジャンル・説明・Steam の番号を付ける。同じゲームが価格の一覧に無ければ Steam で探す"""
     old = {(norm(f['title']), f['store']): f for f in prev}
-    by = {norm(t): g for g in games for t in (g['title'], g.get('ja')) if t}
+    by = {same(t): g for g in games for t in (g['title'], g.get('ja')) if t}
     asked = 0
     for f in free:
-        g, was = by.get(norm(f['title'])), old.get((norm(f['title']), f['store'])) or {}
+        g, was = by.get(same(f['title'])), old.get((norm(f['title']), f['store'])) or {}
         for src in (g or {}, was):
             for k in ('app', 'gn', 'd'):
                 if src.get(k):

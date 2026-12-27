@@ -265,7 +265,9 @@ footer p{margin:0 0 8px}
     ps:i=>({id:{pc:i[0]},o:{s:'PlayStation Store',h:'PS',u:'https://store.playstation.com/ja-jp/concept/'+i[0]},q:'?w=440'}),
     xb:i=>({id:{xb:i[0]},o:{s:'Xbox',h:'XB',hw:[i[6]&1?'Series X|S':'',i[6]&2?'One':''].filter(Boolean).join(' / '),u:'https://www.xbox.com/ja-JP/games/store/game/'+i[0].toLowerCase()},q:'?w=440&h=440'}),
     pc:i=>({id:{app:i[0]},o:{s:'Steam',u:'https://store.steampowered.com/app/'+i[0]+'/'},q:''})};
-  const tkey=t=>sk(String(t).replace(/\s*for Nintendo Switch$/,''));
+  const TAIL=/\s*(?:[-–:：\/&＆,(（]|and\b)*\s*(?:for Nintendo Switch|Xbox One|Xbox Series X ?\|? ?S|PS[45]|Standard Edition|スタンダード ?・?エディション|通常版|デジタル版)\s*[)）」』]*\s*$/i;
+  // 別のストアの同じゲームを見つけるための題名（収集側の same() と同じ考え方）
+  const tkey=t=>{let a=String(t||'').replace(/[™®©]/g,''); for(;;){const b=a.replace(TAIL,''); if(b===a||!sk(b)) return sk(a); a=b;}};
   function loadCatalog(){
     return catWait||(catWait=Promise.all(['ns','ps','pc','xb'].map(async k=>{
       try{

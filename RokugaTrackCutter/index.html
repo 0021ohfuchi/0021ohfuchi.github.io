@@ -14,18 +14,28 @@
 <meta property="og:image" content="https://0021ohfuchi.github.io/RokugaTrackCutter/og-ja.jpg">
 <link rel="alternate" hreflang="en" href="https://0021ohfuchi.github.io/RokugaTrackCutter/en/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<script>
+// 表示テーマ: 前に選んだもの（トップページと共通）→ 端末の設定 の順で、描画前に決める
+(function () {
+  let t = null; try { t = localStorage.getItem('home.theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#1e1e22' : '#ffffff';
+})();
+</script>
 <style>
 :root{
+  color-scheme:light;
   --bg:#f5f5f3; --panel:#ffffff; --text:#1d1d1f; --muted:#6c6c72; --line:#e2e2de;
   --accent:#2f6fed; --accent-soft:rgba(47,111,237,.13); --clip:#dfe8fb; --clip-line:#9db9f0; --wave:#2f6fed; --cut:#c9c9c6;
   --head:#e5484d; --ok:#1f8a4d; --btn:#1d1d1f; --btn-text:#fff; --chip:#efefec; --video:#d9d9d5;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#141416; --panel:#1e1e22; --text:#ececf0; --muted:#9a9aa3; --line:#303036;
-    --accent:#6b9bff; --accent-soft:rgba(107,155,255,.17); --clip:#22304f; --clip-line:#41598f; --wave:#7fa8ff; --cut:#45454c;
-    --head:#ff6b6f; --ok:#4cc27f; --btn:#ececf0; --btn-text:#141416; --chip:#2a2a2f; --video:#3a3a41;
-  }
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141416; --panel:#1e1e22; --text:#ececf0; --muted:#9a9aa3; --line:#303036;
+  --accent:#6b9bff; --accent-soft:rgba(107,155,255,.17); --clip:#22304f; --clip-line:#41598f; --wave:#7fa8ff; --cut:#45454c;
+  --head:#ff6b6f; --ok:#4cc27f; --btn:#ececf0; --btn-text:#141416; --chip:#2a2a2f; --video:#3a3a41;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -34,10 +44,17 @@ main{max-width:1280px;margin:0 auto;padding:16px 16px 60px}
 h1{font-size:22px;margin:0 0 4px}
 .lead{color:var(--muted);margin:0 0 18px;font-size:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
-#drop{display:block;width:100%;border:2px dashed var(--line);border-radius:14px;padding:44px 16px;text-align:center;cursor:pointer;background:var(--panel);white-space:normal;color:var(--text)}
-#drop.small{padding:12px 16px}
-#drop.over{border-color:var(--accent);background:var(--accent-soft)}
-#drop strong{display:block;font-size:16px}
+#drop{display:block;width:100%;border:2px dashed var(--line);border-radius:14px;padding:44px 16px;min-height:300px;text-align:center;cursor:pointer;background:var(--panel);white-space:normal;color:var(--text)}
+/* ファイルを開く前は、ドロップの枠を画面いっぱいに広げる */
+body:has(#drop:not([hidden])){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+main:has(#drop:not([hidden])){flex:1;display:flex;flex-direction:column;width:100%;max-width:none;padding-bottom:16px}
+main:has(#drop:not([hidden])) #work{flex:1;display:flex;flex-direction:column}
+main:has(#drop:not([hidden])) #drop{flex:1}
+/* ファイルを画面の上に持ってきたときの目印（画面のどこで離しても開ける） */
+#veil{display:none;position:fixed;inset:0;z-index:20;pointer-events:none;align-items:center;justify-content:center;padding:16px;text-align:center;font-size:22px;font-weight:600;color:var(--text);background:color-mix(in srgb,var(--bg) 95%,transparent)}
+#veil::before{content:"";position:absolute;inset:10px;border:3px dashed var(--accent);border-radius:16px;background:var(--accent-soft)}
+body.over #veil{display:flex}
+#drop strong{display:block;font-size:20px;margin-bottom:6px}
 #drop span{color:var(--muted);font-size:13px}
 .err{color:var(--head);font-size:14px}.ok{color:var(--ok);font-size:14px}
 .err:not(:empty),.ok:not(:empty){margin-top:10px}
@@ -87,8 +104,9 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:c
 header h1{font-size:16px;margin:0}header h1 small{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
 header .priv{margin-left:auto;font-size:12.5px;color:var(--muted)}
 .lang{display:flex}.lang button{padding:0 10px;font-size:12.5px;line-height:24px;border-radius:0}.lang button:first-child{border-radius:999px 0 0 999px}.lang button:last-child{border-radius:0 999px 999px 0;border-left:none}.lang button.on{background:var(--btn);color:var(--btn-text);border-color:var(--btn)}
+.theme{display:flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:0;border-radius:50%;color:var(--muted)}.theme:hover{color:var(--text)}
+.theme svg{width:16px;height:16px}.theme .sun,[data-theme="dark"] .theme .moon{display:none}[data-theme="dark"] .theme .sun{display:block}
 #warn{padding:8px 16px;background:#8a4b00;color:#fff;font-size:14px}
-body.over main{outline:3px dashed var(--accent);outline-offset:-6px;border-radius:14px}
 .music .vol,.music .tn button,.music .off,.music .fr button,.one .fr button{display:none}
 .music .lane.audio canvas{cursor:pointer;height:84px}
 /* まとめてカット */
@@ -144,8 +162,10 @@ input.sec{width:80px}
   <button id="open" hidden data-en="Open another file">別のファイルを開く</button>
   <span class="priv" data-en="Files are processed only on this computer">ファイルはこのパソコンの中だけで処理されます</span>
   <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ja">JA</button><button type="button" data-lang="en">EN</button></div>
+  <button type="button" class="theme" id="themeBtn"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
 </header>
 <div id="warn" role="alert" hidden data-en="Some features are not available in this browser. Please use Google Chrome or Microsoft Edge on a computer.">このブラウザでは一部の機能が使えません。パソコンの Google Chrome か Microsoft Edge で開いてください。</div>
+<div id="veil" aria-hidden="true"><span data-en="Drop anywhere to open">画面のどこでも、離すと開きます</span></div>
 <main>
 <div id="work">
   <button id="drop" type="button"><strong data-en="Drop a video or audio file here">動画や音楽をここにドロップ</strong><span data-en="or click to choose one (MP4 / MOV / MKV / WebM / MP3 / Ogg / Opus / M4A)&lt;br&gt;Add two or more to trim the start and end of all of them at once">またはクリックして選択（MP4 / MOV / MKV / WebM / MP3 / Ogg / Opus / M4A）<br>2つ以上入れると、最初と最後をまとめてカットできます</span></button>
@@ -2883,7 +2903,11 @@ async function musicPeaks(gen) { // 表示用にだけデコードする（保�
 // ===== 描画 =====
 let col = {};
 const readCol = () => { const s = getComputedStyle(document.documentElement); for (const k of ['bg', 'line', 'muted', 'text', 'accent', 'clip', 'clip-line', 'wave', 'cut', 'video', 'panel']) col[k] = s.getPropertyValue('--' + k).trim(); };
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readCol(); drawAll(); });
+// ライト / ダークの切り替え。選んだものはトップページと共通で覚える。選んでいない間は端末の設定に合わせる
+function labelTheme() { const d = document.documentElement.dataset.theme === 'dark', s = d ? tx('ライトモードにする', 'Switch to light mode') : tx('ダークモードにする', 'Switch to dark mode'); $('themeBtn').title = s; $('themeBtn').setAttribute('aria-label', s); }
+function applyTheme(v) { document.documentElement.dataset.theme = v; document.querySelector('meta[name="theme-color"]').content = v === 'dark' ? '#1e1e22' : '#ffffff'; labelTheme(); readCol(); drawAll(); }
+$('themeBtn').onclick = () => { const v = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('home.theme', v); } catch (e) {} applyTheme(v); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { let v = null; try { v = localStorage.getItem('home.theme'); } catch (x) {} if (v !== 'light' && v !== 'dark') applyTheme(e.matches ? 'dark' : 'light'); });
 const [cvR, cvV] = document.querySelectorAll('.ruler canvas, .video canvas');
 function fit(c) { const d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h]; }
 function resize() { drawAll(); }
@@ -3210,7 +3234,7 @@ const pick = async () => {
 $('drop').onclick = pick; $('open').onclick = pick;
 $('fileIn').onchange = () => { const fs = [...$('fileIn').files]; $('fileIn').value = ''; openEntries(fs.map(f => ({ file: f, handle: null }))); };
 function loadGuard(f, h) { if (st.busy) return; if (dirty() && !$('saveOk').textContent && !confirm(tx('保存していない変更があります。別のファイルを開きますか？', 'You have unsaved changes. Open another file anyway?'))) return; loadFile(f, h); }
-for (const n of ['dragenter', 'dragover']) document.addEventListener(n, (e) => { e.preventDefault(); document.body.classList.add('over'); });
+for (const n of ['dragenter', 'dragover']) document.addEventListener(n, (e) => { e.preventDefault(); if ([...e.dataTransfer.types].includes('Files')) document.body.classList.add('over'); });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 document.addEventListener('drop', async (e) => {
   e.preventDefault(); document.body.classList.remove('over');
@@ -3399,7 +3423,7 @@ function applyLang() {
   for (const a of ['title', 'aria-label']) document.querySelectorAll('[data-en-' + a + ']').forEach(e => { if (!e.hasAttribute('data-ja-' + a)) e.setAttribute('data-ja-' + a, e.getAttribute(a)); e.setAttribute(a, e.getAttribute('data-' + lang + '-' + a)); });
   document.querySelectorAll('.lang button').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
   if (st.p) { st.tr.forEach((t, k) => { if (t.auto) t.name = autoName(k, st.music); }); showInfo(); initRange(); buildLanes(); refresh(); }
-  renderBatch();
+  labelTheme(); renderBatch();
 }
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => {
   if (st.busy || B.running || b.dataset.lang === lang) return;

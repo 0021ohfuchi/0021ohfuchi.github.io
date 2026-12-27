@@ -207,7 +207,7 @@ footer p{margin:0 0 8px}
     let rest=t.slice(0,i)+t.slice(i+len);
     if(ROMAN.indexOf(rest)>0) rest=String(ROMAN.indexOf(rest));
     // 短いカタカナ（ニーア・イース・スト など）は、別の言葉の途中（マニア・テスト）には当てない
-    const inWord=x=>/^[a-z]{1,4}$/.test(x)?(r=>n=>r.test(n))(new RegExp('\\n.*(?<![a-z])'+x+'(?![a-z])')):/^[ァ-ヶ]{1,3}(?![ァ-ヶ])/.test(x)?(r=>n=>r.test(n))(new RegExp('(?<![ァ-ヶ])'+x)):n=>n.includes(x);
+    const inWord=x=>/^[a-z]{1,4}$/.test(x)?(r=>n=>r.test(n))(new RegExp('\\n.*(?<![a-z])'+x+'(?![a-z])')):/^[ァ-ヶ]{1,3}(?![ァ-ヶ])/.test(x)?(r=>n=>r.test(n))(new RegExp('(?<![ァ-ヶー])'+x)):n=>n.includes(x);
     const full=[...new Set(use.flatMap(h=>h.g.full))], tests=full.map(inWord), any=n=>tests.some(f=>f(n));
     const has=inWord(t), abbr=/^[a-z0-9]+$/.test(hits[0].k)&&len<4, same=n=>!abbr&&has(n)?1:0;
     if(!rest) return n=>any(n)?2:same(n);

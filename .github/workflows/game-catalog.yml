@@ -4,7 +4,7 @@ name: ゲーム最安チェッカーの作品一覧
 on:
   schedule:
     - cron: '47 18 * * 1'         # 毎週火曜 3:47（日本時間）… 一覧を作り直す
-    - cron: '47 18 * * 0,2-6'     # ほかの日の 3:47 … 価格と、PlayStation の一覧
+    - cron: '47 18 * * 0,2-6'     # ほかの日の 3:47 … Xbox 以外の一覧と、Xbox のセール
   workflow_dispatch:
     inputs:
       mode:

@@ -20,7 +20,7 @@
 #   game-deals/info-deals.json    … 作品ごとの [ジャンル, 説明, 最後に見た日]。一度調べた作品はもう一度開かない
 #   game-deals/history-deals.json … ストアごとの価格の記録（変わったときだけ書き足す）。価格グラフに使う
 # どれかが取れなくても、その部分だけ前回の内容を残して先へ進む。
-import html, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request, urllib.error
+import gzip, html, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals')
@@ -41,8 +41,9 @@ CS = 'https://www.cheapshark.com/api/1.0/'
 def get(url, wait=0.0, headers=None, text=False):
     for n in range(3):
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json', **(headers or {})})
-            body = urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json', 'Accept-Encoding': 'gzip', **(headers or {})})
+            raw = urllib.request.urlopen(req, timeout=60).read()
+            body = (gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw).decode('utf-8')
             if wait:
                 time.sleep(wait)
             return body if text else json.loads(body)
@@ -78,6 +79,11 @@ def same(t):
 
 def chunks(a, n):
     return [a[i:i + n] for i in range(0, len(a), n)]
+
+
+def day_of(t):
+    """発売日をエポックからの日数（日本時間）で。3年より先（未定の仮の日付）は 0"""
+    return (t + 9 * 3600) // DAY if t and t < NOW + 3 * 365 * DAY else 0
 
 
 def iso(s):
@@ -122,8 +128,8 @@ def ns_info(i):
     return [genres(names) or 1 << 14, brief(json.loads(m[1])) if m else '']
 
 
-def ps_info(path):
-    """path は concept/番号 か product/ID"""
+def ps_page(path):
+    """[ジャンル, 説明, 発売日, 評価(%), 評価の数]。path は concept/番号 か product/ID"""
     h = get('https://store.playstation.com/ja-jp/' + path, .7, text=True)
     d = ''
     for m in re.findall(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', h, re.S):
@@ -132,7 +138,14 @@ def ps_info(path):
         except ValueError:
             pass
     g = re.search(r'#genre-value"><span[^>]*>([^<]*)', h)
-    return [genres([g[1]] if g else []) or 1 << 14, brief(d)]
+    r = re.search(r'"releaseDate":"(\d{4}-[^"]+Z)"', h)
+    v = re.search(r'"averageRating":([\d.]+),"totalRatingsCount":(\d+)', h)
+    return [genres([g[1]] if g else []) or 1 << 14, brief(d), day_of(iso(r[1])) if r else 0,
+            round(float(v[1]) * 20) if v else 0, int(v[2]) if v else 0]
+
+
+def ps_info(path):
+    return ps_page(path)[:2]
 
 
 def fill_info(info, todo, limit, label):
@@ -209,7 +222,8 @@ def steam_items(ids):
     out = {}
     for part in chunks(ids, 50):
         q = {'ids': [{'appid': i} for i in part], 'context': {'language': 'japanese', 'country_code': 'JP'},
-             'data_request': {'include_assets': True, 'include_basic_info': True, 'include_tag_count': 12}}
+             'data_request': {'include_assets': True, 'include_basic_info': True, 'include_tag_count': 12,
+                              'include_release': True, 'include_reviews': True}}
         d = get('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?' +
                 urllib.parse.urlencode({'input_json': json.dumps(q)}), 1)
         for x in d['response'].get('store_items', []):
@@ -218,6 +232,9 @@ def steam_items(ids):
             it = {'ja': x['name'], 'type': x.get('type', 0), 'adult': bool({3, 4} & set(x.get('content_descriptorids') or []))}
             it['gn'] = steam_genres(x.get('tagids') or [])
             it['d'] = brief((x.get('basic_info') or {}).get('short_description'))
+            it['day'] = day_of((x.get('release') or {}).get('steam_release_date'))
+            v = (x.get('reviews') or {}).get('summary_filtered') or {}
+            it['rv'] = [v.get('percent_positive') or 0, v.get('review_count') or 0]
             a = x.get('assets') or {}
             if a.get('asset_url_format') and a.get('header'):
                 it['img'] = 'https://shared.fastly.steamstatic.com/store_item_assets/' + \
@@ -540,6 +557,8 @@ def xbox_item(x):
     it = {'id': x['productId'], 'title': t, 'p': round(q['listPrice']), 'n': round(max(q['msrp'], q['listPrice'])), 'gn': genres(x.get('categories') or []),
           'd': brief(x.get('shortDescription') or x.get('description')),
           'hw': ' / '.join(v for k, v in (('XboxSeriesX', 'Series X|S'), ('XboxOne', 'One')) if k in on)}
+    it['day'] = day_of(iso(x['releaseDate'][:19] + '+00:00')) if re.match(r'(?:19|20)\d\d-', x.get('releaseDate') or '') else 0
+    it['rv'] = [round((x.get('averageRating') or 0) * 20), x.get('ratingCount') or 0]
     m = re.match(r'(\d\d)/(\d\d)/(\d{4}) (\S+)', q.get('endDateUtc') or '')
     if m and it['p'] < it['n'] and int(m[3]) < 2100:
         it['e'] = iso(f'{m[3]}-{m[1]}-{m[2]}T{m[4]}+00:00')

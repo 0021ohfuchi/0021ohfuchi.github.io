@@ -1,16 +1,14 @@
-import urllib.request,re,json
+import urllib.request,re,json,time
 UA='0021ohfuchi-game-deals/1.0 (+https://0021ohfuchi.github.io/game-deals/)'
 def g(u):
     r=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':UA}),timeout=60); return r.read().decode('utf-8','replace')
 print('## start')
-for u in ['https://store-jp.nintendo.com/list/software/?srule=most-popular&page=1','https://store-jp.nintendo.com/item/software/D70010000130791']:
-    h=g(u); print('NS',len(h),'D7件',len(set(re.findall(r'D70\d{12}',h))))
-    for m in list(re.finditer(r'"([A-Za-z_]*(?:[Rr]elease|[Dd]ate|validFrom)[A-Za-z_]*)":(.{0,80})',h))[:25]: print('  ',m[1],m[2])
-    i=h.find('D70010000130791'); print('  CTX',h[max(0,i-300):i+1500])
-    print('  SORT',re.findall(r'srule[^"]{0,40}|"[a-z-]*(?:newest|new|release)[a-z-]*"',h)[:20])
-for u in ['https://store.playstation.com/ja-jp/pages/browse/1','https://store.playstation.com/ja-jp/concept/10000730']:
-    h=g(u); print('PS',len(h),len(set(re.findall(r'/concept/(\d+)',h))))
-    for m in list(re.finditer(r'"([A-Za-z_]*(?:[Rr]elease|[Ss]tarRating|averageRating|totalRatings)[A-Za-z_]*)":(.{0,120})',h))[:14]: print('  ',m[1],m[2])
-    print('  DD',re.findall(r'releaseDate-value"[^>]*>([^<]*)',h)[:2],re.findall(r'star-rating[^>]*>([^<]*)',h)[:4])
-u='https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json='+urllib.parse.quote(json.dumps({"ids":[{"appid":1245620},{"appid":413150}],"context":{"language":"japanese","country_code":"JP"},"data_request":{"include_release":True,"include_reviews":True}}))
-print('ST',g(u)[:2500])
+D=json.JSONDecoder()
+def prods(u):
+    h=g(u); i=h.find('"resultProducts":'); return D.raw_decode(h[i+17:].replace('undefined','null'))[0],h
+P,h=prods('https://store-jp.nintendo.com/list/software/?srule=most-popular&page=1'); print(len(P)); print(json.dumps(P[5],ensure_ascii=False)[:3500])
+print('TOTAL',re.findall(r'"total":(\d+)',h)[:5])
+for n in (1,2,3,30,300,1000):
+    t=time.time(); P,_=prods(f'https://store-jp.nintendo.com/list/software/?srule=new-arrival&page={n}'); print(n,round(time.time()-t,1),len(P),[(p['id'],p['name'][:14],[v for k,v in p.items() if 'elease' in k]) for p in P][:20:4])
+for u in [x[0] for x in json.load(open('game-deals/catalog-ps.json'))['items'][:3]]:
+    h=g(f'https://store.playstation.com/ja-jp/concept/{u}'); print(u,re.findall(r'"releaseDate":"([^"]+)"',h)[:3],re.findall(r'"averageRating":([\d.]+),"totalRatingsCount":(\d+)',h)[:2])

@@ -50,10 +50,10 @@ def get(url, wait=0.0, headers=None, text=False):
             if e.code != 429 and e.code < 500 or n == 2:
                 raise
             time.sleep(min(int(e.headers.get('Retry-After') or 0) or 20 * (n + 1), 90))
-        except urllib.error.URLError:
+        except (urllib.error.URLError, ValueError):      # ValueError … 中身が JSON になっていない（一時的な応答不良）
             if n == 2:
                 raise
-            time.sleep(5)
+            time.sleep(15)
 
 
 def norm(s):

@@ -1,4 +1,4 @@
-# ゲーム最安チェッカー（/game-deals/）の検索用に、全作品の一覧 game-deals/catalog-*.json を更新する
+# ゲーム最安チェッカー（/game-deals/）の検索用に、全作品の一覧 game-deals/catalog-*.json と、説明（info/）・価格の記録（history/）を更新する
 name: ゲーム最安チェッカーの作品一覧
 
 on:
@@ -8,8 +8,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'full = 一覧を作り直す / prices = 価格だけ / ns・ps・pc = そのストアだけ作り直す'
+        description: 'full = 一覧を作り直す / prices = 価格だけ / ns・ps・pc・xb = そのストアだけ作り直す / info = 説明だけ'
         default: full
+      info_ns:
+        description: '説明を調べる Switch 作品の数（空欄なら 400）'
+      info_ps:
+        description: '説明を調べる PlayStation 作品の数（空欄なら 200）'
 
 permissions:
   contents: write
@@ -24,13 +28,14 @@ jobs:
     timeout-minutes: 180
     env:
       MODE: ${{ github.event.schedule == '47 18 * * 0,2-6' && 'prices' || github.event.inputs.mode || 'full' }}
+      INFO_NS: ${{ github.event.inputs.info_ns }}
+      INFO_PS: ${{ github.event.inputs.info_ps }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: ストアのページを開くためのブラウザを入れる
-        if: env.MODE != 'prices'
         run: |
           pip install playwright
           playwright install --with-deps chromium
@@ -40,7 +45,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add game-deals/catalog-*.json
+          git add game-deals/catalog-*.json game-deals/info game-deals/history
           if git diff --cached --quiet; then
             echo "変更なし"
           else

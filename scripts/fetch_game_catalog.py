@@ -1,34 +1,49 @@
 # 「ゲーム最安チェッカー」（/game-deals/）の検索に使う、セール中でないものも含めた全作品の一覧を作る。
-# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作）に書く。
+# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作）・catalog-xb.json（Xbox）に書く。
+# 作品の説明は info/、価格の記録は history/ に、64個に分けて書く（ページでは開いた作品の分だけ読み込む）。
 # GitHub Actions（.github/workflows/game-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
 #   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
-#   prices … 作品の一覧はそのままで、価格だけを新しくする（Switch と Steam。PlayStation は full のときだけ）
-# 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種]。並びは人気順。
+#   prices … 作品の一覧はそのままで、価格だけを新しくする（Switch・Steam・Xbox。PlayStation は full のときだけ）
+# 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル]。並びは人気順。
 import base64, json, os, re, sys, threading, time
-from fetch_game_deals import get, chunks, iso, snap_links, ns_title, ps_price, steam_search, steam_items, NOW
+from fetch_game_deals import get, chunks, iso, snap_links, ns_title, ps_price, steam_search, steam_items, NOW, \
+    norm, ns_info, ps_info, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
 
+INFO = {}            # 今回わかった説明
+SHARDS = 64
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals')
 STEAM_N = 5000       # Steam は人気順にこの本数まで
+XB_CLICKS = 760      # Xbox の一覧で「もっと表示する」を押す回数の上限（1回25件）
+INFO_N = {'ns': int(os.environ.get('INFO_NS') or 400), 'ps': int(os.environ.get('INFO_PS') or 200)}   # 説明とジャンルを調べる本数（1回の実行で、人気順）
 IMG_N = 6000         # 画像の URL を入れる本数（ファイルを小さくするため、人気の低いものは省く）
 GIF = base64.b64decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')
 PAUSE = .7           # ストアに負担をかけないための、1ページごとの待ち時間（秒）
 NS_IMG = 'https://store-jp.nintendo.com/dw/image/v2/BFGJ_PRD/on/demandware.static/-/Sites-all-master-catalog/ja_JP/'
 PS_IMG = 'https://image.api.playstation.com/'
+XB_IMG = 'https://store-images.s-microsoft.com/image/'
 PC_IMG = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'
 
 
 def load(name):
     try:
         with open(os.path.join(DIR, f'catalog-{name}.json'), encoding='utf-8') as fp:
-            return json.load(fp)
+            d = json.load(fp)
+            d['items'] = [i + [0] * (8 - len(i)) for i in d['items']]
+            return d
     except (OSError, ValueError):
         return {'at': 0, 'items': []}
 
 
 def save(name, items):
+    known = {i[0]: i[7] for i in load(name)['items']}
+    items = [[*i[:7], i[7] or known.get(i[0], 0)] for i in items]      # 前に調べたジャンルは引き継ぐ
+    write(name, items)
+
+
+def write(name, items, at=None):
     with open(os.path.join(DIR, f'catalog-{name}.json'), 'w', encoding='utf-8') as fp:
         rows = ',\n'.join(json.dumps(i, ensure_ascii=False, separators=(',', ':')) for i in items)
-        fp.write(f'{{"at":{NOW},"items":[\n{rows}\n]}}\n')
+        fp.write(f'{{"at":{at or NOW},"items":[\n{rows}\n]}}\n')
     print(f'{name}: {len(items)} 本')
 
 
@@ -97,7 +112,7 @@ def ns_prices(items):
             continue          # 販売が終わったもの・まだ買えないもの
         d = p.get('discount_price')
         n = int(p['regular_price']['raw_value'])
-        out.append([i[0], i[1], int(d['raw_value']) if d else n, n, iso(d['end_datetime']) if d and d.get('end_datetime') else 0, i[5], i[6]])
+        out.append([i[0], i[1], int(d['raw_value']) if d else n, n, iso(d['end_datetime']) if d and d.get('end_datetime') else 0, i[5], i[6], i[7]])
     return out
 
 
@@ -112,7 +127,7 @@ def ns_full():
                 title, hw = ns_title(name)
                 img = (imgs.get(href) or '').split('?')[0]
                 img = img[len(NS_IMG):] if img.startswith(NS_IMG) and len(items) < IMG_N else ''
-                items.append([int(m[1]), title, 0, 0, 0, img, 2 if hw == 'Switch 2' else 1])
+                items.append([int(m[1]), title, 0, 0, 0, img, 2 if hw == 'Switch 2' else 1, 0])
     rate = crawl(lambda n: f'https://store-jp.nintendo.com/list/software/?softType=TITLE&srule=most-popular&page={n}',
                  'a[href*="/item/software/D7"]', r'([\d,]+)件', 18, page)
     save('ns', ns_prices(keep_missing(items, load('ns')['items'], rate)))
@@ -133,7 +148,7 @@ def ps_full():
             seen.add(int(m[1]))
             img = (imgs.get(href) or '').split('?')[0]
             img = img[len(PS_IMG):] if img.startswith(PS_IMG) and len(items) < IMG_N else ''
-            items.append([int(m[1]), re.sub(r'\s*[-‐–]?\s*[(（]?\s*PS4\s*[&＆/]\s*(?:PS)?5\s*[)）]?\s*$', '', name), p[0], p[1], 0, img, 0])
+            items.append([int(m[1]), re.sub(r'\s*[-‐–]?\s*[(（]?\s*PS4\s*[&＆/]\s*(?:PS)?5\s*[)）]?\s*$', '', name), p[0], p[1], 0, img, 0, 0])
     rate = crawl(lambda n: f'https://store.playstation.com/ja-jp/pages/browse/{n}',
                  'main a[href*="/concept/"]', r'結果([\d,]+)件', 24, page)
     print('画像', sum(1 for i in items if i[5]), '本')
@@ -147,8 +162,88 @@ def pc_items(ids):
         if x['type'] != 0 or x.get('adult') or 'p' not in x:
             continue
         img = (x.get('img') or '').split('?')[0]
-        out.append([app, x['ja'], x['p'], x['n'], x.get('e', 0), img[len(PC_IMG):] if img.startswith(PC_IMG) else '', 0])
+        out.append([app, x['ja'], x['p'], x['n'], x.get('e', 0), img[len(PC_IMG):] if img.startswith(PC_IMG) else '', 0, x['gn']])
+        INFO[f'a{app}'] = x['d']
     return out
+
+
+# ---------- Xbox ----------
+def xb_full():
+    rows = []
+    for x in xbox_browse('https://www.xbox.com/ja-JP/games/browse', XB_CLICKS):
+        it = xbox_item(x)
+        if not it:
+            continue
+        img = it.get('img') or ''
+        rows.append([it['id'], it['title'], it['p'], it['n'], it.get('e', 0), img[len(XB_IMG):] if img.startswith(XB_IMG) and len(rows) < 4000 else '',
+                     (1 if 'Series' in it['hw'] else 0) + (2 if 'One' in it['hw'] else 0), it['gn']])
+        INFO['x' + it['id']] = it['d']
+    old = load('xb')['items']
+    if len(rows) < 100:
+        raise RuntimeError(f'Xbox の一覧が {len(rows)} 本しか読めない')
+    save('xb', keep_missing(rows, old, 0 if len(rows) < len(old) * .9 else 1))
+
+
+# ---------- 説明・価格の記録 ----------
+def shard(key):
+    n = 0
+    for c in key:
+        n = (n * 31 + ord(c)) % 65521
+    return f'{n % SHARDS:02d}'
+
+
+def shards(folder):
+    return {f'{n:02d}': load_json(f'{folder}/{n:02d}.json', {}) for n in range(SHARDS)}
+
+
+PRE = {'ns': 'n', 'ps': 'c', 'pc': 'a', 'xb': 'x'}
+
+
+def add_history(names):
+    hist = shards('history')
+    for name in PRE:
+        d = load(name)
+        for i in d['items']:
+            k = f'{PRE[name]}{i[0]}'
+            if name in names:
+                record(hist[shard(k)], k, i[2])
+            elif k not in hist[shard(k)]:       # まだ記録の無い作品は、一覧を作ったときの価格から始める
+                hist[shard(k)][k] = [d['at'] // 3600, i[2]]
+    for n, d in hist.items():
+        save_rows(f'history/{n}.json', d)
+
+
+def add_info():
+    """Steam と Xbox は一覧と一緒に説明が取れる。Switch と PlayStation は、同じ題名がそちらに無い作品だけ、人気順に少しずつ調べる"""
+    info = shards('info')
+    for k, d in INFO.items():
+        if d:
+            info[shard(k)][k] = d
+    known = {norm(i[1]) for n in ('pc', 'xb') for i in load(n)['items']}
+    done = {}
+
+    def one(name, fn):
+        items = load(name)
+        have = {k: 1 for d in info.values() for k in d}
+        todo = [(f'{PRE[name]}{i[0]}', lambda i=i[0]: fn(i)) for i in items['items'] if norm(i[1]) not in known]
+        fill_info(have, todo, INFO_N[name], name)
+        new = {k: v for k, v in have.items() if v != 1}
+        done.update(new)
+        for i in items['items']:
+            v = new.get(f'{PRE[name]}{i[0]}')
+            if v:
+                i[7] = v[0]
+        if new:
+            write(name, items['items'], items['at'])
+    ts = [threading.Thread(target=one, args=a) for a in (('ns', ns_info), ('ps', lambda i: ps_info(f'concept/{i}')))]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    for k, v in done.items():
+        info[shard(k)][k] = v[1]
+    for n, d in info.items():
+        save_rows(f'info/{n}.json', d)
 
 
 def main():
@@ -162,19 +257,23 @@ def main():
             failed.append(name)
             print(f'{name}: 失敗（前回のまま）: {e!r}'[:400], file=sys.stderr, flush=True)
 
-    if mode != 'prices':
-        jobs = [('ns', ns_full), ('ps', ps_full), ('pc', lambda: save('pc', pc_items(steam_search({'filter': 'topsellers'}, STEAM_N))))]
-        if mode != 'full':        # ns / ps / pc … そのストアだけ作り直す
+    if mode == 'info':            # 説明だけ
+        jobs = []
+    elif mode != 'prices':
+        jobs = [('ns', ns_full), ('ps', ps_full), ('pc', lambda: save('pc', pc_items(steam_search({'filter': 'topsellers'}, STEAM_N)))), ('xb', xb_full)]
+        if mode != 'full':        # ns / ps / pc / xb …  そのストアだけ作り直す
             jobs = [j for j in jobs if j[0] == mode]
     else:
-        jobs = [('ns', lambda: save('ns', ns_prices(load('ns')['items']))), ('pc', lambda: save('pc', pc_items([i[0] for i in load('pc')['items']])))]
+        jobs = [('ns', lambda: save('ns', ns_prices(load('ns')['items']))), ('pc', lambda: save('pc', pc_items([i[0] for i in load('pc')['items']]))), ('xb', xb_full)]
     ts = [threading.Thread(target=run, args=j) for j in jobs]
     for t in ts:
         t.start()
     for t in ts:
         t.join()
-    if len(failed) == len(jobs):
+    if jobs and len(failed) == len(jobs):
         sys.exit('すべて失敗')
+    add_history([j[0] for j in jobs if j[0] not in failed])
+    add_info()
 
 
 if __name__ == '__main__':

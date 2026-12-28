@@ -260,12 +260,12 @@ def ps_standard(h):
         if not m or pr.get('serviceBranding') != ['NONE'] or pr.get('currencyCode') != 'JPY' or pr.get('isTiedToSubscription') or not pr.get('basePriceValue'):
             continue
         p = cache.get('Product:' + m[1]) or {}
-        if p.get('topCategory') == 'GAME':
+        if p.get('topCategory') == 'GAME' and not re.search(r'part (?:one|1)\b|パート ?1|starter', f"{p.get('name')} {(p.get('edition') or {}).get('name')}", re.I):
             e = int(pr['endTime']) // 1000 if pr.get('endTime') and pr['discountedValue'] < pr['basePriceValue'] else 0
-            found[m[1]] = (not std(p), m[1] != first and std(cache.get('Product:' + first) or {}), pr['basePriceValue'], pr['discountedValue'], e, m[1])
+            found[m[1]] = (not std(p), not re.search(r'standard|スタンダード|通常版', (p.get('edition') or {}).get('name') or '', re.I), m[1] != first and std(cache.get('Product:' + first) or {}), pr['basePriceValue'], pr['discountedValue'], e, m[1])
     if not found:
         return None
-    _, _, n, p, e, i = min(found.values())
+    _, _, _, n, p, e, i = min(found.values())
     return [p, n, e, i]
 
 

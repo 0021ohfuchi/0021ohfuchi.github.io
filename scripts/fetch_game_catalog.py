@@ -328,7 +328,7 @@ def pc_items(ids):
     out = []
     for app, x in steam_items(ids).items():
         if x.get('adult'):
-            ADULT.add(a)
+            ADULT.add(app)
         if x['type'] != 0 or x.get('adult') or 'p' not in x:
             continue
         img = (x.get('img') or '').split('?')[0]

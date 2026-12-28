@@ -92,3 +92,12 @@ A=["...hhhh...","..hhhhhh..",".yyyyyyyy.","..kssks...","..ssssss..",".ccbbbb..."
 B=A[:9]+["...ppp....","...ppp....","...kkk...."]
 c=C(20,12); pal=dict(h='#5b4bd6',y='#ffd21f',k='#241a3a',s='#ffd9b0',c='#e0574f',b='#2f9fb8',p='#4a3a6a')
 c.art(A,0,0,pal); c.art(B,10,0,pal); c.save('hero.svg',3)
+# ページの背景: まばらな雲（昼）と、暗めの星（夜）。文字のじゃまをしないように、色の差を小さくしてある
+c=C(300,130)
+for x,y,k in ((14,8,2),(120,26,1),(206,4,1),(236,58,2),(78,70,1),(150,96,2),(24,112,1)): cloud(c,x,y,k,'#f8fdff','#dbeffb')
+c.save('page-clouds.svg',4)
+random.seed(12); c=C(300,200)
+for _ in range(46): c.p(random.randrange(300),random.randrange(200),random.choice(['#3a4580','#4b5796','#5d68a6']))
+for x,y in ((34,40),(180,22),(262,96),(96,128),(214,170)):
+    for a,b in ((0,0),(1,0),(-1,0),(0,1),(0,-1)): c.p(x+a,y+b,'#5d68a6')
+c.save('page-stars.svg',3)

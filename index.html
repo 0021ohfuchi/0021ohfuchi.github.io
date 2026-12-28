@@ -9,7 +9,7 @@
 <title>0021ohfuchi</title>
 <meta name="description" content="譜面を見て曲名を当てる「太鼓の達人 曲当てクイズ」など、ブラウザで遊べるツールを置いています。">
 <meta property="og:site_name" content="0021ohfuchi">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#e6f5ff">
 <meta name="color-scheme" content="light dark">
 <script>
 // 表示テーマ: 前に選んだもの → 端末の設定 の順で決める（描画前に決めて、白い画面が一瞬出るのを防ぐ）
@@ -17,7 +17,7 @@
   var t=null; try{t=localStorage.getItem('home.theme');}catch(e){}
   if(t!=='light'&&t!=='dark') t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
   document.documentElement.dataset.theme=t;
-  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#12181c':'#ffffff';
+  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#10163a':'#e6f5ff';
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,13 +30,15 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"0021ohfuchi","url":"https://0021ohfuchi.github.io/"}</script>
 <style>
 :root{
-  --text:#08131a; --sub:#5b6266; --dim:#8a9094; --line:#e8e8e8; --soft:#f5f5f5;
-  --bg:#fff; --panel:#fff; --border:#d5d5d5; --edge:rgba(0,0,0,.06);
+  --text:#08131a; --sub:#475a66; --dim:#587080; --line:#c3deee; --soft:#d3eaf8;
+  --bg:#e6f5ff; --panel:#fff; --border:#a3c6dc; --edge:rgba(20,70,110,.14);
+  --deco:url(banner/page-clouds.svg); --decow:1200px; --decoh:520px; --land:url(banner/day.svg);
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --text:#e9edef; --sub:#a9b2b7; --dim:#8b959a; --line:#2a3339; --soft:#1c2429;
-  --bg:#12181c; --panel:#1c2429; --border:#3c474e; --edge:rgba(255,255,255,.1);
+  --text:#eceffb; --sub:#b4bcdd; --dim:#97a1cb; --line:#2a3564; --soft:#1d2652;
+  --bg:#10163a; --panel:#1a2250; --border:#45528a; --edge:rgba(255,255,255,.12);
+  --deco:url(banner/page-stars.svg); --decow:900px; --decoh:600px; --land:url(banner/night.svg);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -44,6 +46,10 @@ html{scroll-behavior:smooth}
 body{margin:0;color:var(--text);background:var(--bg);
   font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-weight:400;line-height:1.8;
   -webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+/* ページの背景: バナーと同じドット絵の空（ライトは雲がゆっくり流れ、ダークは星空） */
+body::before{content:"";position:fixed;z-index:-1;top:0;bottom:0;left:0;width:calc(100% + var(--decow));background:var(--deco) 0 0/var(--decow) var(--decoh);animation:drift 160s linear infinite}
+[data-theme="dark"] body::before{animation:none}
+@keyframes drift{to{transform:translateX(calc(-1*var(--decow)))}}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
 
@@ -149,7 +155,8 @@ section{padding:40px 0}
 .modal-box .news-list{max-height:60vh;overflow-y:auto}
 
 /* フッター */
-footer{margin-top:40px;padding:36px 0 44px;background:var(--soft);font-size:13px;color:var(--sub)}
+/* いちばん下に、バナーと同じ景色を置く */
+footer{margin-top:40px;padding:28px 0 calc(184px + 20px);background:var(--land) repeat-x center bottom/1280px 184px;font-size:13px;color:var(--sub)}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
 .contact{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
 .contact b{color:var(--text);font-weight:700}
@@ -200,7 +207,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   .rows .item .meta{margin-top:2px}
   .vert .item h3{font-size:12px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}body::before{animation:none}}
 </style>
 </head>
 <body>
@@ -401,7 +408,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   const root=document.documentElement, TKEY='home.theme';
   function applyTheme(v){
     root.dataset.theme=v;
-    document.querySelector('meta[name="theme-color"]').content=v==='dark'?'#12181c':'#ffffff';
+    document.querySelector('meta[name="theme-color"]').content=v==='dark'?'#10163a':'#e6f5ff';
     labelTheme();
   }
   function labelTheme(){

@@ -64,7 +64,7 @@ header .wrap{position:relative;z-index:2}
 .turn i{inset:0 auto auto 0;width:56px;height:56px;background:no-repeat center/54px 54px}
 .turn.land{z-index:1;top:auto;height:138px}
 .turn.far{position:fixed;z-index:-1}
-.turning,.turning body,.turning body *{transition:background-color 1s,color 1s,border-color 1s,fill 1s!important}
+.turning,.turning body,.turning body *{transition:background-color .5s,color .5s,border-color .5s,fill .5s!important}
 .turning #orb{opacity:0}
 #help{margin:2px 0 0 8px;padding:2px 10px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);font-size:12px;font-weight:700;cursor:pointer}
 dialog ul{margin:0 0 12px;padding-left:1.3em}
@@ -1017,12 +1017,12 @@ footer p{margin:0 0 8px}
     const path=(from,to)=>Array.from({length:31},(_,i)=>{const d=from+(to-from)*i/30; return {transform:'translate('+(mid+rx*Math.cos(rad(d)))+'px,'+(floor-ry*Math.sin(rad(d)))+'px) rotate('+(50-d)+'deg)'};});
     head.prepend(sky); head.insertBefore(land,document.querySelector('.hero')); document.body.append(far);
     root.classList.add('turning'); void root.offsetWidth; change();
-    const time={duration:1000,easing:'ease-in-out',fill:'both'}, fade=[{opacity:1},{opacity:0}];
+    const time={duration:500,easing:'ease-in-out',fill:'both'}, fade=[{opacity:1},{opacity:0}];
     [old,deco,land,far].forEach(e=>e.animate(fade,time));
     dusk.animate([{opacity:0},{opacity:.75,offset:.45},{opacity:0}],time);
     // 沈むほうは、画面の外へ出ないように、少し右へ傾きながら山の後ろへ落ちる
     const side=Math.max(0,Math.min(140,h.width-62-x));
-    a.animate(Array.from({length:31},(_,i)=>{const p=i/30; return {transform:'translate('+(x+side*Math.sin(p*Math.PI/2))+'px,'+(y+(h.height+10-y)*(1-Math.cos(p*Math.PI/2)))+'px) rotate('+p*80+'deg)'};}),Object.assign({},time,{duration:700,easing:'linear'}));
+    a.animate(Array.from({length:31},(_,i)=>{const p=i/30; return {transform:'translate('+(x+side*Math.sin(p*Math.PI/2))+'px,'+(y+(h.height+10-y)*(1-Math.cos(p*Math.PI/2)))+'px) rotate('+p*80+'deg)'};}),Object.assign({},time,{duration:350,easing:'linear'}));
     const end=()=>{[sky,land,far].forEach(e=>e.remove()); root.classList.remove('turning');};
     b.animate(path(205,50),time).finished.then(end,end);
   };

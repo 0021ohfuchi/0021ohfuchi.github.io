@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add game-deals/catalog-*.json game-deals/ps-edition.json game-deals/ov-ids.json game-deals/low game-deals/info game-deals/history game-deals/img
+          git add game-deals/catalog-*.json game-deals/ps-edition.json game-deals/ov-prices.json game-deals/low game-deals/info game-deals/history game-deals/img
           if git diff --cached --quiet; then
             echo "変更なし"
           else

@@ -7,11 +7,10 @@
 # 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル, 発売日, 評価(%), 評価の数]。発売日 -1 は発売前。並びは各ストアの人気順。
 # 通常価格も 0 のものは、もともと無料のゲーム。Epic と itch.io だけはドル価格（小数）で、ページ側で円に換算する
 # 発売日 = エポックからの日数。Switch は評価が公開されておらず、発売日も一覧の「新しい順」の位置から推定する。Steam だけ、最後に英語の題名が付く（日本語と違うとき）
-import base64, html, json, os, re, sys, threading, time, urllib.error, urllib.parse
+import base64, html, json, os, re, sys, threading, time, urllib.parse
 from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_search, steam_items, steam_names, NOW, DAY, CS, \
     norm, same, ps_parse, genres, XB_SALE, ns_info, ps_page, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
 
-MODE = sys.argv[1] if len(sys.argv) > 1 else 'full'
 INFO = {}            # 今回わかった説明
 RESET = set()        # 価格を通常版のものに直した作品。別の版の価格で付けた記録を捨てる
 SHARDS = 64
@@ -433,114 +432,129 @@ def ep_full():
 
 
 # ---------- 海外ストア（Fanatical・GreenManGaming など） ----------
+SHARK_MAX = 420      # CheapShark に1回の実行で聞く回数。多すぎると止められるので、残りのストアは次の日に回す
+asked = 0
+
+
 def shark(path):
-    """CheapShark は続けて聞くと止められるので、間を空ける。止められたら長めに待って、もう一度"""
-    for wait in (60, 120, 300, 600, 0):
-        try:
-            return get(CS + path, 2.6)
-        except urllib.error.HTTPError as e:
-            if e.code != 429 or not wait:
-                raise
-            print('CheapShark: 混んでいるので', wait, '秒待つ', flush=True)
-            time.sleep(wait)
+    global asked
+    asked += 1
+    return get(CS + path, 2.4)
 
 
 def ov_full():
-    """CheapShark にある海外ストアの価格を、作品ごとにまとめて調べる。
-    catalog-ov.json … [CheapShark の番号, Steam の番号, 題名, 画像, ジャンル, 発売日, Steam の円価格, 通常価格, ストア, 価格, 通常価格, ストア, …]（ドル）。
+    """CheapShark にある海外ストアの価格。評価の数が多い順に、ストアごとに3000本まで。前に調べたのが古いストアから順に調べる
+    ov-prices.json  … 番号 → [題名, Steam の番号, ストア, 価格, 通常価格, ストア, …]（集めたままの記録。ドル）
+    catalog-ov.json … [番号, Steam の番号, 題名, 画像, ジャンル, 発売日, Steam の円価格, 通常価格, ストア, 価格, 通常価格, ストア, …]。
                       題名から Steam の通常価格までは、ほかの一覧に無い作品だけ（あれば空か 0）
-    low/NN.json     … 作品 → [CheapShark の番号, PC 版の過去最安, その日時, ストア, 記録を始めてからの最安, その日(0 = 記録の最初から), …]"""
+    low/NN.json     … 作品 → [番号, 0, 0, ストア, 記録を始めてからの最安, その日(0 = 記録の最初から), …]"""
     names = {s['storeID']: s['storeName'] for s in shark('stores') if s['isActive']}
     over = [i for i, n in names.items() if n not in ('Steam', 'GOG', 'Epic Games Store')]
+    seen = load_json('catalog-ov.json', {}).get('seen', {})
+    found = load_json('ov-prices.json', {})
+    for s in sorted(over, key=lambda s: seen.get(s, 0)):
+        if asked + 50 > SHARK_MAX:
+            print('ov:', names[s], 'は次回', flush=True)
+            continue
+        new = {}
+        try:
+            for n in range(50):
+                r = shark(f'deals?storeID={s}&steamRating=1&sortBy=Reviews&pageSize=60&pageNumber={n}')
+                for x in r:
+                    p, full = float(x['salePrice']), float(x['normalPrice'])
+                    if p > 0 and full > 0:
+                        new.setdefault(x['gameID'], [x['title'], int(x['steamAppID'] or 0), p, max(p, full)])
+                if len(r) < 60:
+                    break
+        except Exception as e:      # 途中で止められたら、読めた分だけ入れ替えて、残りのストアは次回に
+            print('ov:', names[s], '途中まで:', repr(e)[:100], file=sys.stderr, flush=True)
+            asked_out = True
+        else:
+            asked_out = False
+            for v in found.values():        # 最後まで読めたストアは、前の価格を消してから入れる
+                for n in range(2, len(v), 3):
+                    if v[n] == int(s):
+                        del v[n:n + 3]
+                        break
+            seen[s] = NOW
+        for g, (t, a, p, full) in new.items():
+            v = found.setdefault(g, [t, a])
+            for n in range(2, len(v), 3):
+                if v[n] == int(s):
+                    v[n + 1:n + 3] = [p, full]
+                    break
+            else:
+                v += [int(s), p, full]
+        print('ov:', names[s], len(new), '本', flush=True)
+        if asked_out:
+            break
+    found = {g: v for g, v in found.items() if len(v) > 2}
+    if len(found) < 1000:
+        raise RuntimeError(f'海外ストアの価格が {len(found)} 本しか読めない')
+    save_rows('ov-prices.json', found)
+
     pc = {i[0]: i for i in load('pc')['items'] if i[3]}
     ep = {str(i[0]): i for i in load('ep')['items']}
     ep_app = {i[6] for i in ep.values() if i[6]}
-    found = {}                      # 番号 → [題名, Steam の番号]
-    if MODE == 'prices':            # 毎日の更新では、前に見つけた作品の価格だけを調べ直す（週1回の full で新しい作品を探す）
-        found = load_json('ov-ids.json', {})
-    look = not found
-    for part in chunks(list(pc), 60) if look else ():
-        for x in shark('deals?' + urllib.parse.urlencode({'steamAppID': ','.join(map(str, part)), 'storeID': 1, 'pageSize': 60})):
-            found[x['gameID']] = [x['title'], int(x['steamAppID'] or 0)]
-    print('ov: Steam の一覧から', len(found), flush=True)
-    for s in over if look else ():  # 評価のある作品（追加コンテンツはほとんど入らない）を、評価の数の多い順に
-        for n in range(35):
-            r = shark(f'deals?storeID={s}&steamRating=1&sortBy=Reviews&pageSize=60&pageNumber={n}')
-            for x in r:
-                found.setdefault(x['gameID'], [x['title'], int(x['steamAppID'] or 0)])
-            if len(r) < 60:
-                break
-        print('ov:', names[s], 'まで', len(found), flush=True)
-    save_rows('ov-ids.json', found)
-    more = sorted({a for _, a in found.values() if a and a not in pc})
+    more = sorted({v[1] for v in found.values() if v[1] and v[1] not in pc})
     steam, en = steam_items(more), steam_names(more)
     title = {**{a: {same(i[1]), same(i[11]) if len(i) > 11 else ''} for a, i in pc.items()}, **{a: {same(t)} for a, t in en.items()}}
     main = {}                       # Steam の番号ごとの、通常版にあたる番号
-    for g, (t, a) in found.items():
-        if a and (a not in main or (same(t) not in title.get(a, ()), len(t)) < (same(found[main[a]][0]) not in title.get(a, ()), len(found[main[a]][0]))):
-            main[a] = g
-    ids = []
-    for g, (t, a) in found.items():
-        x = steam.get(a)
-        if g in ep or (a in pc or x and x['type'] == 0 and not x['adult']) and (main.get(a) == g or WHOLE.search(t) and not ADDON.search(t)):
-            ids.append(g)
-    ids += [g for g in ep if g not in found]
+    rank = lambda g: (same(found[g][0]) not in title.get(found[g][1], ()), len(found[g][0]))
+    for g, v in found.items():
+        if v[1] and (v[1] not in main or rank(g) < rank(main[v[1]])):
+            main[v[1]] = g
     low = {k: v for d in shards('low').values() for k, v in d.items()}
-    rows, new, day = [], {}, day_of(NOW)
-    for part in chunks(ids, 25):
-        r = shark('games?ids=' + ','.join(part))
-        for g, x in (r.items() if isinstance(r, dict) else ()):
-            t, a = found.get(g) or [x['info']['title'], int(x['info'].get('steamAppID') or 0)]
-            one = bool(a) and main.get(a, g) == g and (g not in ep or ep[g][6] == a)
-            deals = {}
-            for d in x['deals']:
-                p, n = float(d['price']), float(d['retailPrice'])
-                if d['storeID'] in names and n > 0 and p > 0 and p < deals.get(d['storeID'], [9e9])[0]:
-                    deals[d['storeID']] = [p, max(p, n)]
-            ever = x.get('cheapestPriceEver') or {}
-            key = f'a{a}' if one else f'g{g}'
-            old = (low.get(key) or [0, 0, 0])[3:]
-            was = {old[n]: old[n + 1:n + 3] for n in range(0, len(old), 3)}
-            for s, (p, _) in deals.items():
-                if s in over or names[s] == 'Epic Games Store':
-                    k = int(s)
-                    if k not in was:
-                        was[k] = [p, 0]
-                    elif p < was[k][0]:
-                        was[k] = [p, day]
-            new[key] = [int(g), float(ever.get('price') or 0), ever.get('date') or 0, *(v for k in sorted(was) for v in (k, *was[k]))]
-            mine = [v for s in over if s in deals for v in (int(s), *deals[s])]
-            if not mine:
-                continue
-            i = steam.get(a) or {}
-            if g in ep or one and (a in pc or a in ep_app):
-                rows.append([int(g), a if one else 0, '', '', 0, 0, 0, 0, *mine])
-            else:
-                img = (i.get('img') or '').split('?')[0] or x['info'].get('thumb') or ''
-                rows.append([int(g), a if one else 0, i.get('ja') if one and i.get('ja') else t, img[len(PC_IMG):] if img.startswith(PC_IMG) else img,
-                             i.get('gn') or (pc[a][7] if a in pc else 0), i.get('day', 0) if one else 0,
-                             i.get('p') or 0 if one else 0, i.get('n') or 0 if one else 0, *mine])
-    if len(rows) < 3000:
-        raise RuntimeError(f'海外ストアの価格が {len(rows)} 本しか読めない')
+    rows, day = [], day_of(NOW)
+    for g, (t, a, *deals) in found.items():
+        i = steam.get(a) or {}
+        if not (g in ep or (a in pc or i and i['type'] == 0 and not i['adult']) and (main.get(a) == g or WHOLE.search(t) and not ADDON.search(t))):
+            continue
+        one = bool(a) and main.get(a) == g and (g not in ep or ep[g][6] == a)
+        key = f'a{a}' if one else f'g{g}'
+        old = (low.get(key) or [0, 0, 0])[3:]
+        was = {old[n]: old[n + 1:n + 3] for n in range(0, len(old), 3)}
+        for n in range(0, len(deals), 3):
+            k, p = deals[n], deals[n + 1]
+            if k not in was:
+                was[k] = [p, 0]
+            elif p < was[k][0]:
+                was[k] = [p, day]
+        low[key] = [int(g), 0, 0, *(v for k in sorted(was) for v in (k, *was[k]))]
+        if g in ep or one and (a in pc or a in ep_app):
+            rows.append([int(g), a if one else 0, '', '', 0, 0, 0, 0, *deals])
+        else:
+            img = (i.get('img') or '').split('?')[0]
+            rows.append([int(g), a if one else 0, i.get('ja') if one and i.get('ja') else t, img[len(PC_IMG):] if img.startswith(PC_IMG) else '',
+                         i.get('gn') or (pc[a][7] if a in pc else 0), i.get('day', 0) if one else 0,
+                         i.get('p') or 0 if one else 0, i.get('n') or 0 if one else 0, *deals])
+    for i in ep.values():           # Epic の最安も同じところに
+        key = f'a{i[6]}' if i[6] else f'g{i[0]}'
+        v = low.setdefault(key, [i[0], 0, 0])
+        n = next((n for n in range(3, len(v), 3) if v[n] == 25), None)
+        if n is None:
+            v += [25, i[2], 0]
+        elif i[2] < v[n + 1]:
+            v[n + 1:n + 3] = [i[2], day]
     os.makedirs(os.path.join(DIR, 'low'), exist_ok=True)
-    low.update(new)
     box = {f'{n:02d}': {} for n in range(SHARDS)}
     for k, v in low.items():
         box[shard(k)][k] = v
     for n, d in box.items():
         save_rows(f'low/{n}.json', d)
     with open(os.path.join(DIR, 'catalog-ov.json'), 'w', encoding='utf-8') as fp:
-        fp.write('{"at":%d,"stores":%s,"items":[\n%s\n]}\n' % (NOW, json.dumps(names, separators=(',', ':')),
+        fp.write('{"at":%d,"seen":%s,"stores":%s,"items":[\n%s\n]}\n' % (NOW, json.dumps(seen, separators=(',', ':')), json.dumps(names, separators=(',', ':')),
                  ',\n'.join(json.dumps(i, ensure_ascii=False, separators=(',', ':')) for i in rows)))
     print('ov:', len(rows), '本', {names[s]: sum(int(s) in i[8::3] for i in rows) for s in over}, flush=True)
 
 
 def cs_full():
-    """CheapShark に続けて聞きすぎないよう、Epic と海外ストアは順番に"""
-    try:
-        ep_full()
-    except Exception as e:
-        print('ep: 失敗（前回のまま）:', repr(e)[:300], file=sys.stderr, flush=True)
+    """CheapShark に聞きすぎないよう、Epic は1日おきに。Epic を調べる日は、海外ストアを減らす"""
+    if NOW - load('ep')['at'] > 1.5 * DAY:
+        try:
+            ep_full()
+        except Exception as e:
+            print('ep: 失敗（前回のまま）:', repr(e)[:300], file=sys.stderr, flush=True)
     ov_full()
 
 
@@ -704,7 +718,7 @@ def pc_full():
 
 
 def main():
-    mode = MODE
+    mode = sys.argv[1] if len(sys.argv) > 1 else 'full'
     failed = []
 
     def run(name, fn):

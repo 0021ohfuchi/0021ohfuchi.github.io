@@ -129,11 +129,11 @@ s{color:var(--sub)}
 .tag.off{background:var(--tag);color:var(--tag-ink)}
 .tag.hot{background:var(--hot-bg);color:var(--hot)}
 .tag.ok{background:var(--deal-bg);color:var(--deal)}
-.star{position:absolute;top:6px;right:6px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--bg);cursor:pointer;font-size:19px;line-height:1;color:var(--sub)}
+.star{position:absolute;top:8px;right:50px;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer;font-size:24px;line-height:1;color:var(--sub)}
 .star[aria-pressed="true"]{color:#d99000}
 
 .panel{grid-column:1/-1;position:relative;padding:16px;border:2px solid var(--ink);border-top:6px solid var(--tag);border-radius:4px;background:var(--bg);min-width:0;scroll-margin-top:60px}
-.panel h3{margin:0 44px 0 0;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.panel h3{margin:0 86px 0 0;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
 .panel h4{margin:22px 0 6px;font-size:14px}
 .close{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:none;font-size:22px;line-height:1;color:var(--sub);cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -163,7 +163,6 @@ main[data-size="s"] .open b{font-size:12px;display:-webkit-box;-webkit-line-clam
 main[data-size="s"] .price{font-size:14px;margin-right:2px}
 main[data-size="s"] .card .tag{font-size:10px;padding:0 4px}
 main[data-size="s"] .card .meta,main[data-size="s"] .end{font-size:11px;line-height:1.4}
-main[data-size="s"] .star{top:3px;right:3px;width:30px;height:30px;font-size:16px}
 main[data-size="l"] .open b{font-size:16px}
 main[data-size="l"] .price{font-size:21px}
 .size{flex:1 1 150px;min-width:0;font-size:12px;color:var(--sub)}
@@ -220,10 +219,10 @@ footer p{margin:0 0 8px}
       <path fill="var(--tag-ink)" d="M322 8h12v4h-12zM318 12h4v4h-4zM334 12h4v4h-4zM318 16h4v4h-4zM318 20h4v4h-4zM318 24h4v4h-4zM318 28h4v4h-4zM334 28h4v4h-4zM322 32h12v4h-12zM342 8h4v4h-4zM358 8h4v4h-4zM342 12h4v4h-4zM358 12h4v4h-4zM342 16h4v4h-4zM358 16h4v4h-4zM342 20h20v4h-20zM342 24h4v4h-4zM358 24h4v4h-4zM342 28h4v4h-4zM358 28h4v4h-4zM342 32h4v4h-4zM358 32h4v4h-4zM366 8h20v4h-20zM366 12h4v4h-4zM366 16h4v4h-4zM366 20h16v4h-16zM366 24h4v4h-4zM366 28h4v4h-4zM366 32h20v4h-20zM394 8h12v4h-12zM390 12h4v4h-4zM406 12h4v4h-4zM390 16h4v4h-4zM390 20h4v4h-4zM390 24h4v4h-4zM390 28h4v4h-4zM406 28h4v4h-4zM394 32h12v4h-12zM414 8h4v4h-4zM430 8h4v4h-4zM414 12h4v4h-4zM426 12h4v4h-4zM414 16h4v4h-4zM422 16h4v4h-4zM414 20h8v4h-8zM414 24h4v4h-4zM422 24h4v4h-4zM414 28h4v4h-4zM426 28h4v4h-4zM414 32h4v4h-4zM430 32h4v4h-4zM438 8h20v4h-20zM438 12h4v4h-4zM438 16h4v4h-4zM438 20h16v4h-16zM438 24h4v4h-4zM438 28h4v4h-4zM438 32h20v4h-20zM462 8h16v4h-16zM462 12h4v4h-4zM478 12h4v4h-4zM462 16h4v4h-4zM478 16h4v4h-4zM462 20h16v4h-16zM462 24h4v4h-4zM470 24h4v4h-4zM462 28h4v4h-4zM474 28h4v4h-4zM462 32h4v4h-4zM478 32h4v4h-4z"/></g>
     </svg></h1>
     <p class="sub">ゲーム価格比較サイト</p>
-    <p id="updated">読み込み中…</p><button id="help" type="button">このサイトでできること</button>
+    <p id="updated">読み込み中…</p><button id="help" type="button">サイトについて</button>
   </div>
   <form id="form" role="search">
-    <input id="q" type="search" placeholder="ゲーム名・略称で価格を調べる" aria-label="ゲーム名" autocomplete="off">
+    <input id="q" type="search" placeholder="検索" aria-label="ゲーム名" autocomplete="off">
     <button class="btn main">検索</button>
   </form>
 </div><div class="hero" aria-hidden="true"></div>
@@ -238,21 +237,21 @@ footer p{margin:0 0 8px}
 <div class="wrap"><div id="news" role="status" hidden></div></div>
 <main class="wrap" id="main"></main>
 <dialog id="about" aria-labelledby="aboutT">
-  <h3 id="aboutT" tabindex="-1" autofocus style="outline:0">このサイトでできること</h3>
+  <h3 id="aboutT" tabindex="-1" autofocus style="outline:0">サイトについて</h3>
   <p>PC・Switch・PlayStation・Xboxのゲームの価格を集めて、どこで買うのが安いかを比べられるサイトです。</p>
   <ul>
-    <li><b>価格を比べる</b><br>ゲームを押すと、説明、各ストアの価格、過去の最安価格が出ます。ストアを押すと、そのページが開きます。</li>
+    <li><b>価格比較</b><br>ゲームを押すと、説明、各ストアの価格、過去の最安価格が出ます。ストアを押すと、そのページが開きます。</li>
     <li><b>セール中のゲームを探す</b><br>ジャンルやストアで絞り込み、人気・新しさ・割引率・安さの順に並べ替えられます。</li>
     <li><b>無料で配布中のゲームを受け取る</b><br>期間限定で無料になっているゲームです。「無料配布中」でゲームを押すと、受け取りページを開けます。受け取るには各ストアのアカウントが必要です。</li>
     <li><b>もともと無料のゲームを探す</b><br>「すべて」で「無料ゲームを表示」にチェックを入れると、いつでも無料で遊べるゲームも並びます。ゲーム内で課金があるものも含みます。</li>
     <li><b>略称で検索する</b><br>「スマブラ」「あつ森」「FF7」のような呼び方でも探せます。</li>
-    <li><b>最低価格の更新を知る</b><br>☆を押すとウィッシュリストに入り、これまでの最低価格を下回ったときにお知らせします。</li>
+    <li><b>最低価格の更新を知る</b><br>ゲームを押して開き、☆を押すとウィッシュリストに入ります。これまでの最低価格を下回ったときにお知らせします。</li>
     <li><b>見た目を変える</b><br>カードの大きさは大・中・小から選べます。右上の太陽や月を押すと、昼と夜が入れ替わります。</li>
   </ul>
   <h4>知っておいてほしいこと</h4>
   <ul>
     <li>このサイトでは購入できません。価格は変わるので、買う前に各ストアで確認してください。</li>
-    <li>過去の最安価格は、PCは海外ストアも含む長年の記録、ストアごとの価格は2026年12月27日（海外ストアは28日）からの記録です。</li>
+    <li>過去の最安価格は、2026年12月27日（海外ストアは28日）からの記録です。</li>
     <li>「約」が付く価格は、ドル価格を円に直した目安です。Epic Gamesは日本円の価格を取得できないため、実際の価格と違うことがあります。itch.ioはドルでの販売です。</li>
     <li>FanaticalやGamesplanetなどの海外ストアは、「海外ストアも含める」にチェックを入れると表示します。</li>
     <li>ウィッシュリストや設定は、このブラウザの中だけに保存されます。</li>
@@ -511,7 +510,7 @@ footer p{margin:0 0 8px}
       const so=sorts[tab], rr=so==='rel'&&release(g);
       if(rr) h+='<span class="meta">'+dayText(rr)+'</span>';
     }
-    return '<li class="card" data-k="'+esc(x.k)+'"><button class="open" aria-expanded="false">'+pic(name,f&&f.img||g&&g.img)+'<b>'+esc(name)+'</b>'+h+'</button>'+(f?'':starBtn(g))+'</li>';
+    return '<li class="card" data-k="'+esc(x.k)+'"><button class="open" aria-expanded="false">'+pic(name,f&&f.img||g&&g.img)+'<b>'+esc(name)+'</b>'+h+'</button>'+'</li>';
   }
   function starBtn(g){
     const on=watch.some(w=>keys(g).includes(w.k));
@@ -539,10 +538,10 @@ footer p{margin:0 0 8px}
   const GRAPH=false;           // 価格グラフ。記録がたまるまで隠している
   function panel(x){
     const f=x.f, g=x.g||(f&&gameOf(f)), os=g?shownOffers(g):[], b=g?best(g):null, name=titleOf(x), chips=chipsOf(gnOf({g,f}));
-    let h='<li class="panel" data-p="'+esc(x.k)+'"><button class="close" aria-label="閉じる">×</button><h3>'+esc(name)+'</h3>'+
+    let h='<li class="panel" data-p="'+esc(x.k)+'"><button class="close" aria-label="閉じる">×</button>'+(g?starBtn(g):'')+'<h3>'+esc(name)+'</h3>'+
       '<div class="chips">'+chips.map(c=>'<span class="tag">'+c+'</span>').join('')+(g?[['pc','Steam'],['ps','PlayStation'],['xb','Xbox']].filter(([k])=>g.rv&&g.rv[k]).map(([k,t])=>'<span class="tag">'+t+'の評価 '+(k==='pc'?g.rv[k][0]+'%':'★'+(g.rv[k][0]/20).toFixed(1))+'（'+many(g.rv[k][1])+'）</span>').join('')+(release(g)?'<span class="tag">'+dayText(release(g))+'</span>':''):'')+'</div><p class="desc">説明を読み込んでいます…</p>';
     if(isStale(x)) h+='<p class="note">いまは作品一覧にないため、最後に確認したときの価格です。</p>';
-    h+='<h4>価格を比べる</h4><ul class="offers">'+(f?freeTile(x):'')+
+    h+='<h4>価格比較</h4><ul class="offers">'+(f?freeTile(x):'')+
       offerList(os,f?null:b)+'</ul>';
     const at=os.filter(o=>o.at).map(o=>o.at);
     h+='<p class="note">押すとそのサイトを開きます。'+(at.length?'一部は'+date(Math.min(...at),false)+'時点の価格です。':'')+'</p>';
@@ -600,9 +599,7 @@ footer p{margin:0 0 8px}
   const checked=new Set();
   async function live(g){
     const far=o=>!o.y&&!o.pk&&o.s!=='itch.io';
-    if(!data.rate||checked.has(g)||!g.offers.some(o=>plat(o)==='PC'&&o.s!=='itch.io')) return false;
-    const row=await lowRow(g); if(row&&row[1]&&!g.low) g.low={p:Math.round(row[1]*data.rate),d:row[2]};
-    if(g.low&&!(abroad&&g.offers.some(far))) return false;
+    if(!abroad||!data.rate||checked.has(g)||!g.offers.some(far)) return false;
     const id=await gameId(g), d=id?(await details([id]))[0]:null; if(!d) return false;
     checked.add(g); if(d.low&&!g.low) g.low=d.low;
     const best1={}; d.offers.filter(o=>far(o)).forEach(o=>{if(!best1[o.s]) best1[o.s]=o;});
@@ -610,12 +607,11 @@ footer p{margin:0 0 8px}
     g.offers.filter(far).forEach(o=>{const n=best1[o.s]; if(n){hit=true; Object.assign(o,{p:n.p,n:n.n,usd:n.usd,u:n.u}); delete o.at;}});
     g.offers.sort((a,b)=>a.p-b.p); return hit;
   }
-  // 「過去の最安価格」の中身。「価格を比べる」に出ているストアごとに、このサイトの記録での最安を出す。PC 全体は長年の記録から
+  // 「過去の最安価格」の中身。「価格比較」に出ているストアごとに、同じ並びで、このサイトの記録での最安を出す
   async function lowest(g){
-    let bad=false; const swap=await live(g).catch(()=>{bad=true; return false;});
-    const pc=g.offers.some(o=>plat(o)==='PC')?g.low:null, row=await lowRow(g), hs=await history(g).catch(()=>[]), raw=hs.raw||{}, T=[], ym=t=>new Date(t*1000).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'long'});
+    const swap=await live(g).catch(()=>false);
+    const row=await lowRow(g), hs=await history(g).catch(()=>[]), raw=hs.raw||{}, T=[];
     const box=(name,price,tag,sub)=>'<li><div><b>'+esc(name)+'</b><strong>'+price+'</strong>'+(tag?'<span class="tag off">いま最安</span>':'')+'<small>'+sub+'</small></div></li>';
-    if(pc){const c=Math.min(...g.offers.filter(o=>plat(o)==='PC'&&!o.pk).map(o=>o.p)); T.push(box('PC（全ストア）',pc.p?'約¥'+num(Math.min(c,pc.p)):'無料',c<=pc.p,c>=pc.p&&pc.d?ym(pc.d):'現在の価格'));}
     const os=shownOffers(g).filter(o=>!o.pk), names=[...new Set(os.map(storeOf))], sid=o=>+Object.keys(SID).find(k=>SID[k]===o.s);
     names.forEach(s=>{
       const mineNow=os.filter(o=>storeOf(o)===s), o=mineNow[0]; let low=Math.min(...mineNow.map(o=>o.p)), when=0, high=0;
@@ -628,8 +624,8 @@ footer p{margin:0 0 8px}
         T.push(box(s,'約¥'+num(low),false,when?day(when):'12/28以降'));
       }
     });
-    return {swap,html:(T.length?'<ul class="offers">'+T.join('')+'</ul>':'<p class="note">過去の価格の記録がありません。</p>')+(bad&&!pc?'<p class="note">PC版の過去最安を読み込めませんでした。少し待ってから開き直してください。</p>':'')+
-      '<p class="note">'+(pc?'「PC（全ストア）」は海外ストアも含む長年の記録での最安で、ドル価格を円に直した目安です。':'')+(names.length?'ストアごとの価格は、このサイトが記録を始めてからの最安です。':'')+'</p>'};
+    return {swap,html:(T.length?'<ul class="offers">'+T.join('')+'</ul>':'<p class="note">過去の価格の記録がありません。</p>')+
+      (names.length?'<p class="note">このサイトが記録を始めてからの最安です。</p>':'')};
   }
   const at=(s,t)=>{let v=-1; for(const p of s.pts){if(p[0]>t) break; v=p[1];} return v;};
   const day=t=>new Date(t*3.6e6).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'});
@@ -799,7 +795,7 @@ footer p{margin:0 0 8px}
     }else if(tab==='watch'){
       const v=watch.map(w=>({g:byKey(w.k)||w.g,w})).filter(x=>x.g&&x.g.offers&&x.g.offers.length).map(x=>Object.assign(x,{k:key(x.g)}));
       h=notifyBox()+(v.length?toolbar(v,abroadBox()+usedBox())+list(v)
-        :'<p class="empty">気になるゲームの ☆ を押すと、ここに並びます。<br>最低価格を更新したときにお知らせします。</p>');
+        :'<p class="empty">気になるゲームを開いて ☆ を押すと、ここに並びます。<br>最低価格を更新したときにお知らせします。</p>');
     }else{
       if(busy) h='<p class="empty">価格を調べています…</p>';
       const v=(found||[]).map(gi);

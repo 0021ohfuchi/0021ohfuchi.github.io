@@ -58,14 +58,19 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:138px;
 header .wrap{position:relative;z-index:2}
 #orb{position:absolute;z-index:3;top:50px;right:max(10px,calc(50% - 500px));width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--orb) no-repeat center/54px 54px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #orb:hover{filter:brightness(1.12)}
-#orb.go{animation:rise .7s cubic-bezier(.2,.9,.3,1.2)}
-@keyframes rise{from{transform:translateY(90px)}to{transform:none}}
+/* 昼夜の入れ替わり: 前の空と景色を上に重ねて消しながら、太陽と月を山の後ろで回す */
+.turn{position:absolute;inset:0;z-index:0;pointer-events:none}
+.turn div,.turn i{position:absolute;inset:0}
+.turn i{inset:0 auto auto 0;width:56px;height:56px;background:no-repeat center/54px 54px}
+.turn.land{z-index:1;top:auto;height:138px}
+.turn.far{position:fixed;z-index:-1}
+.turning,.turning body,.turning body *{transition:background-color 1s,color 1s,border-color 1s,fill 1s!important}
+.turning #orb{opacity:0}
 #help{margin:2px 0 0 8px;padding:2px 10px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);font-size:12px;font-weight:700;cursor:pointer}
 dialog ul{margin:0 0 12px;padding-left:1.3em}
 dialog li{margin:0 0 6px;line-height:1.6}
 dialog h4{margin:14px 0 6px;font-size:14px}
 #about{width:min(560px,calc(100vw - 24px));max-height:85vh;overflow:auto}
-@media (prefers-reduced-motion:reduce){#orb.go{animation:none}}
 .hero{position:absolute;z-index:1;left:0;bottom:17px;width:30px;height:36px;background:url(bg/hero.svg) 0 0/60px 36px;animation:step .36s steps(2) infinite,walk 46s linear infinite}
 @keyframes drift{to{background-position:960px 6px}}
 @keyframes step{to{background-position:-60px 0}}
@@ -989,12 +994,40 @@ footer p{margin:0 0 8px}
   // 太陽・月を押すと昼夜（ライト・ダーク）が入れ替わる。設定はトップページと共通
   const root=document.documentElement, orbName=()=>{$('orb').setAttribute('aria-label',root.dataset.theme==='dark'?'昼（明るい表示）に切り替える':'夜（暗い表示）に切り替える'); $('orb').title=$('orb').getAttribute('aria-label');};
   orbName();
+  const ORB={light:'bg/sun.svg',dark:'bg/moon.svg'}, themeNow=()=>root.dataset.theme==='dark'?'dark':'light';
   $('orb').onclick=()=>{
-    const t=root.dataset.theme==='dark'?'light':'dark'; root.dataset.theme=t;
-    try{localStorage.setItem('home.theme',t);}catch(e){}
-    document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#0b1030':'#9bdcff';
-    $('orb').classList.remove('go'); void $('orb').offsetWidth; $('orb').classList.add('go'); orbName();
+    if(root.classList.contains('turning')) return;
+    const was=themeNow(), t=was==='dark'?'light':'dark', still=matchMedia('(prefers-reduced-motion:reduce)').matches||!root.animate;
+    const change=()=>{
+      root.dataset.theme=t; try{localStorage.setItem('home.theme',t);}catch(e){}
+      document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#0b1030':'#9bdcff'; orbName();
+    };
+    if(still){change(); return;}
+    // 前の空・景色・遠くの景色を写し取る
+    const head=document.querySelector('header'), copy=(el,from,pseudo)=>{const c=getComputedStyle(from,pseudo); ['Image','Size','Position','Repeat'].forEach(k=>{el.style['background'+k]=c['background'+k];}); return el;};
+    const make=(tag,cls)=>{const e=document.createElement(tag); if(cls) e.className=cls; return e;};
+    const sky=make('div','turn'), old=copy(make('div'),head), deco=copy(make('div'),head,'::before'), dusk=make('div'), a=make('i'), b=make('i');
+    const land=copy(make('div','turn land'),head,'::after'), far=copy(make('div','turn far'),document.body,'::before');
+    dusk.style.background='linear-gradient(transparent 25%,#ff9d5c 75%,#ffd08a)'; dusk.style.opacity=0;
+    a.style.backgroundImage='url('+ORB[was]+')'; b.style.backgroundImage='url('+ORB[t]+')';
+    sky.append(old,deco,dusk,a,b);
+    // 昇るほうは、画面の下のまん中を軸にした楕円の上を回る。50度のところが、いつもの位置
+    const h=head.getBoundingClientRect(), o=$('orb').getBoundingClientRect(), x=o.left-h.left, y=o.top-h.top, mid=h.width/2-28, floor=h.height-28, rad=d=>d*Math.PI/180;
+    const rx=(x-mid)/Math.cos(rad(50)), ry=(floor-y)/Math.sin(rad(50));
+    const path=(from,to)=>Array.from({length:31},(_,i)=>{const d=from+(to-from)*i/30; return {transform:'translate('+(mid+rx*Math.cos(rad(d)))+'px,'+(floor-ry*Math.sin(rad(d)))+'px) rotate('+(50-d)+'deg)'};});
+    head.prepend(sky); head.insertBefore(land,document.querySelector('.hero')); document.body.append(far);
+    root.classList.add('turning'); void root.offsetWidth; change();
+    const time={duration:1000,easing:'ease-in-out',fill:'both'}, fade=[{opacity:1},{opacity:0}];
+    [old,deco,land,far].forEach(e=>e.animate(fade,time));
+    dusk.animate([{opacity:0},{opacity:.75,offset:.45},{opacity:0}],time);
+    // 沈むほうは、画面の外へ出ないように、少し右へ傾きながら山の後ろへ落ちる
+    const side=Math.max(0,Math.min(140,h.width-62-x));
+    a.animate(Array.from({length:31},(_,i)=>{const p=i/30; return {transform:'translate('+(x+side*Math.sin(p*Math.PI/2))+'px,'+(y+(h.height+10-y)*(1-Math.cos(p*Math.PI/2)))+'px) rotate('+p*80+'deg)'};}),Object.assign({},time,{duration:700,easing:'linear'}));
+    const end=()=>{[sky,land,far].forEach(e=>e.remove()); root.classList.remove('turning');};
+    b.animate(path(205,50),time).finished.then(end,end);
   };
+  // 切り替えた瞬間に絵が抜けないよう、もう一方の絵も先に読んでおく
+  addEventListener('load',()=>setTimeout(()=>(themeNow()==='dark'?['sun','day','field-day','clouds']:['moon','night','field-night','stars']).forEach(n=>{new Image().src='bg/'+n+'.svg';}),1500));
   $('help').onclick=()=>{$('about').showModal(); $('about').scrollTop=0;};
   $('aboutX').onclick=()=>$('about').close();
   $('about').onclick=e=>{if(e.target===$('about')) $('about').close();};

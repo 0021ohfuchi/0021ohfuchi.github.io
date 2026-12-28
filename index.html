@@ -85,9 +85,11 @@ a{color:inherit;text-decoration:none}
 .profile h1{margin:0;font-size:24px;font-weight:700;line-height:1.4}
 .profile p{margin:14px 0 0;font-size:15px;color:var(--text);line-height:1.9}
 .links{display:flex;gap:10px}
-.links a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border);border-radius:50%;color:var(--text)}
+.links a{display:flex;align-items:center;justify-content:center;width:60px;height:60px;border:1px solid var(--border);border-radius:50%;color:var(--text)}
 .links a:hover{background:var(--soft)}
-.links svg{width:20px;height:20px}
+.links svg{width:30px;height:30px}
+.mailbox{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0 10px;font-size:14px}
+.mailbox b{font-weight:700}
 .mail{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--sub);white-space:nowrap}
 .mail:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
 .mail svg{width:16px;height:16px;flex:none}
@@ -176,8 +178,10 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   .profile .side{gap:8px;padding-top:12px}
   .profile .text{margin-top:14px}
   .links{gap:8px}
-  .links a{width:40px;height:40px}
-  .mail{font-size:13px}
+  .links{width:100%;justify-content:flex-end}
+  .links a{flex:0 1 54px;width:auto;height:auto;aspect-ratio:1}
+  .links svg{width:52%;height:52%}
+  .mailbox,.mail{font-size:13px}
   .profile p{font-size:14px;margin-top:8px}
   .profile br.pc{display:none}
   section{padding:32px 0}
@@ -228,7 +232,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     <a href="https://x.com/tama71037107" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z"/></svg></a>
     <a href="https://note.com/0021_taiko" target="_blank" rel="noopener" aria-label="note" title="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19V8.5C6 6.5 7.3 5 9.5 5h4C15.9 5 18 6.6 18 9v10"/></svg></a>
   </div>
-  <a class="mail" href="mailto:ohfuchi0021@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>ohfuchi0021@gmail.com</a>
+  <div class="mailbox"><b data-en="Contact">連絡先</b><a class="mail" href="mailto:ohfuchi0021@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>ohfuchi0021@gmail.com</a></div>
   </div>
 </div>
 

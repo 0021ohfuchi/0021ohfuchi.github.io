@@ -327,7 +327,7 @@ def build_pc(rate):
     games, gog_n = [], 0
     for app in apps:
         s, m = steam.get(app), meta.get(app)
-        if s and s['type'] != 0:      # DLC などは除く
+        if s and (s['type'] != 0 or s['adult']):      # DLC など・成人向けは除く
             continue
         if not s and not m:
             continue

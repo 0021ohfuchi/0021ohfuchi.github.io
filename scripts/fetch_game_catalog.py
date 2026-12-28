@@ -12,6 +12,7 @@ from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, ste
     norm, same, ps_parse, genres, XB_SALE, ns_info, ps_page, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
 
 INFO = {}            # 今回わかった説明
+ADULT = set()        # 今回見つけた、Steam で成人向けの印が付いた作品の番号
 RESET = set()        # 価格を通常版のものに直した作品。別の版の価格で付けた記録を捨てる
 SHARDS = 64
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals')
@@ -326,6 +327,8 @@ def ps_fix():
 def pc_items(ids):
     out = []
     for app, x in steam_items(ids).items():
+        if x.get('adult'):
+            ADULT.add(a)
         if x['type'] != 0 or x.get('adult') or 'p' not in x:
             continue
         img = (x.get('img') or '').split('?')[0]
@@ -357,7 +360,8 @@ def gog_full():
             day = re.match(r'(\d{4})\.(\d\d)\.(\d\d)', x.get('releaseDate') or '')
             img = x.get('coverHorizontal') or ''
             items.append([x['slug'], x['title'], round(float(pr['finalMoney']['amount'])), round(float(pr['baseMoney']['amount'])), 0,
-                          re.sub(r'\.\w+$', '', img[len(GOG_IMG):]) if img.startswith(GOG_IMG) else '', 0,
+                          re.sub(r'\.\w+$', '', img[len(GOG_IMG):]) if img.startswith(GOG_IMG) else '',
+                          int(any(g['name'] in ('NSFW', 'Hentai', 'Eroge') for g in x.get('tags') or [])),      # 機種のところは、成人向けの印に使う
                           sum(b for w, b in GOG_GENRES if re.search(w, words)) or (1 << 14 if words else 0),
                           day_of(iso('-'.join(day.groups()) + 'T00:00:00+00:00')) if day else 0, 0, 0])
         page += 1
@@ -414,6 +418,8 @@ def ep_full():
     for x in sorted(found.values(), key=lambda x: (-int(x['steamRatingCount'] or 0), -(x['releaseDate'] or 0))):
         t, app = x['title'], int(x['steamAppID'] or 0)
         s = steam.get(app)
+        if s and s['adult']:
+            ADULT.add(app)
         if s and (s['type'] != 0 or s['adult']):
             continue
         one = bool(s) and norm(en.get(app)) == norm(t)      # デラックス版などは、Steam の通常版の番号が付いていることがある
@@ -498,6 +504,7 @@ def ov_full():
     ep_app = {i[6] for i in ep.values() if i[6]}
     more = sorted({v[1] for v in found.values() if v[1] and v[1] not in pc})
     steam, en = steam_items(more), steam_names(more)
+    ADULT.update(a for a, x in steam.items() if x['adult'])
     title = {**{a: {same(i[1]), same(i[11]) if len(i) > 11 else ''} for a, i in pc.items()}, **{a: {same(t)} for a, t in en.items()}}
     main = {}                       # Steam の番号ごとの、通常版にあたる番号
     rank = lambda g: (same(found[g][0]) not in title.get(found[g][1], ()), len(found[g][0]))
@@ -556,6 +563,22 @@ def cs_full():
         except Exception as e:
             print('ep: 失敗（前回のまま）:', repr(e)[:300], file=sys.stderr, flush=True)
     ov_full()
+
+
+def adult_scan():
+    apps = sorted({v[1] for v in load_json('ov-prices.json', {}).values() if v[1]} - {i[0] for i in load('pc')['items']})
+    ADULT.update(a for a, x in steam_items(apps).items() if x['adult'])
+
+
+def save_adult():
+    """adult.json = Steam で成人向けの印が付いた作品の [番号, 題名（英語）]。ほかのストアの同じ作品を隠すのに使う"""
+    old = {a: t for a, t in load_json('adult.json', [])}
+    new = sorted(ADULT - set(old))
+    if new:
+        old.update({a: t for a, t in steam_names(new).items() if t})
+        with open(os.path.join(DIR, 'adult.json'), 'w', encoding='utf-8') as fp:
+            fp.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in sorted(old.items())) + '\n]\n')
+    print('成人向けの印:', len(old), '本（今回', len(new), '本追加）', flush=True)
 
 
 # ---------- itch.io ----------
@@ -736,6 +759,8 @@ def main():
             jobs.append(('ov', ov_full))
         if 'psfix' in mode:       # PlayStation の版の確認だけ
             jobs.append(('psfix', ps_fix))
+        if 'adult' in mode.split(','):   # 海外ストアで見つけた作品に、成人向けの印があるかだけを調べる
+            jobs.append(('adult', adult_scan))
         if mode != 'full':        # ns / ps / pc / gog / xb / it / cs（Epic と海外ストア） / ov / psfix …  そのストアだけ作り直す（gog,pc のように並べてもよい）
             jobs = [j for j in jobs if j[0] in mode.split(',')]
     else:
@@ -748,6 +773,7 @@ def main():
         t.join()
     if jobs and len(failed) == len(jobs):
         sys.exit('すべて失敗')
+    save_adult()
     add_history([j[0] for j in jobs if j[0] not in failed])
     add_info()
 

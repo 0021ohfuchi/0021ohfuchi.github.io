@@ -4,7 +4,7 @@
 # GitHub Actions（.github/workflows/game-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
 #   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
 #   prices … 毎日の更新。Xbox はセール中のものだけを調べ直し、ほかは一覧ごと作り直す
-# 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル, 発売日, 評価(%), 評価の数]。並びは各ストアの人気順。
+# 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル, 発売日, 評価(%), 評価の数]。発売日 -1 は発売前。並びは各ストアの人気順。
 # 発売日 = エポックからの日数。Switch は評価が公開されておらず、発売日も一覧の「新しい順」の位置から推定する。Steam だけ、最後に英語の題名が付く（日本語と違うとき）
 import base64, json, os, re, sys, threading, time, urllib.parse
 from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_search, steam_items, steam_names, NOW, \
@@ -124,6 +124,8 @@ def ns_prices(items):
             continue          # 販売が終わったもの・まだ買えないもの
         d = p.get('discount_price')
         n = int(p['regular_price']['raw_value'])
+        if p['sales_status'] == 'preorder':
+            i = [*i[:8], -1, *i[9:]]        # -1 = 発売前
         out.append([i[0], i[1], int(d['raw_value']) if d else n, n, iso(d['end_datetime']) if d and d.get('end_datetime') else 0, *i[5:]])
     return out
 
@@ -162,21 +164,24 @@ def ns_days():
             pages.setdefault(n, []).append(int(i))
     last = max(pages)
     marks = []
-    for n in [*range(1, 60, 3), *range(60, 200, 10), *range(200, last, 25), last]:
+    for n in [*range(1, 40), *range(40, 60, 3), *range(60, 200, 10), *range(200, last, 25), last]:
         if n not in pages:
             continue
+        # 先頭の10ページほどは予約中・発売前の作品なので、買えるものだけを見る
+        sale = {p['title_id'] for p in get('https://api.ec.nintendo.com/v1/price?country=JP&lang=ja&ids=' + ','.join(map(str, pages[n])), .4)['prices']
+                if p.get('sales_status') == 'onsale'}
         ds = []
-        for i in pages[n][:3]:         # 予約中のものなどが混ざるので、3本の真ん中を使う
+        for i in [i for i in pages[n] if i in sale][:4]:
             try:
                 m = re.search(r'"validFrom":\{"default":"(\d{4}-[^"]+)"', get(f'https://store-jp.nintendo.com/item/software/D{i}', .45, text=True))
                 if m:
                     ds.append(day_of(iso(m[1])))
             except Exception:
                 pass
-        if ds:
-            marks.append([n, sorted(ds)[len(ds) // 2]])
-    for a, b in zip(marks, marks[1:]):      # 後ろのページほど古いはずなので、そろえる
-        b[1] = min(a[1], b[1])
+        if ds:                 # ページの公開日は発売日より前のことがあるので、いちばん遅い日を使う
+            marks.append([n, min(max(ds), day_of(NOW))])
+    for a, b in reversed(list(zip(marks, marks[1:]))):      # 前のページほど新しいはずなので、そろえる
+        a[1] = max(a[1], b[1])
     print('ns 発売日の目印', marks[:4], '…', marks[-2:])
     out = {}
     for i, (x, n) in found.items():

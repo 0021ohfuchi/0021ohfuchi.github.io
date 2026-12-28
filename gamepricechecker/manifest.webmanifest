@@ -1,6 +1,6 @@
 {
-  "name": "GAME PRICE CHECKER ゲーム価格比較サイト",
-  "short_name": "PRICE CHECKER",
+  "name": "GamePriceChecker ゲーム価格比較サイト",
+  "short_name": "GamePriceChecker",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",

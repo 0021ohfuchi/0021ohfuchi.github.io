@@ -99,7 +99,7 @@ window.TR=s=>s;
     const w=document.createTreeWalker(n,4); let t; while(t=w.nextNode()) text(t);
   }
   Object.keys(HTML).forEach(k=>{const e=document.getElementById(k); if(e) e.innerHTML=HTML[k];});
-  document.title='GAME PRICE CHECKER | Compare game prices in Japan';
+  document.title='GamePriceChecker | Compare game prices in Japan';
   walk(document.body); done();
   new MutationObserver(l=>l.forEach(m=>{if(m.type==='childList') m.addedNodes.forEach(walk); else if(m.type==='attributes') attr(m.target); else text(m.target);}))
     .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder']});

@@ -1,28 +1,25 @@
-import json,urllib.parse,re,collections
-from fetch_game_deals import get,steam_items,steam_search
+import json,urllib.parse,re
+from fetch_game_deals import get,steam_items
 print('## start')
-U='https://store.steampowered.com/search/results/?'
-def s(p,json_=1): return get(U+urllib.parse.urlencode({'cc':'jp','l':'japanese','json':1,'count':50,'start':0,**p}),1)
 def t(n,f):
-    try: print('==',n,f())
-    except Exception as e: print('==',n,repr(e)[:200])
-t('needy',lambda:s({'term':'needy girl overdose','category1':998})['items'])
-t('needy nocat',lambda:s({'term':'needy girl overdose'})['items'])
-t('item',lambda:{k:(v['ja'],v['type'],v['adult'],v.get('p'),v.get('n'),v['rv'],v['day']) for k,v in steam_items([1451940]).items()})
-def raw():
-    q={'ids':[{'appid':1451940}],'context':{'language':'japanese','country_code':'JP'},'data_request':{'include_ratings':True,'include_basic_info':True}}
-    return get('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?'+urllib.parse.urlencode({'input_json':json.dumps(q)}),1)
-t('raw',lambda:json.dumps(raw(),ensure_ascii=False)[:1500])
-drop=[];tot=0;pos=None
-for st in range(0,6000,50):
-    I=s({'filter':'topsellers','category1':998,'start':st}).get('items') or []
-    tot+=len(I)
-    for n,i in enumerate(I):
-        if not re.search(r'/apps/(\d+)/',i.get('logo','')): drop.append((st+n,i))
-        if 'NEEDY' in i['name'].upper(): print('FOUND',st+n,i)
-    if not I: break
-print('total',tot,'end',st,'drop',len(drop)); print([(a,b['name'],b['logo'][-90:]) for a,b in drop][:60])
-for p in ({'category1':998},{'category1':998,'sort_by':'Reviews_DESC'},{'category1':998,'filter':'topsellers'},{'category1':998,'sort_by':'_ASC','supportedlang':'japanese'}):
-    def f():
-        h=get(U+urllib.parse.urlencode({'cc':'jp','l':'japanese','infinite':1,'start':0,'count':50,**p}),1); return h.get('total_count'),re.findall(r'class="title">([^<]*)',h['results_html'])[:12]
-    t(p,f)
+    try: print('==',n,str(f())[:900])
+    except Exception as e: print('==',n,repr(e)[:300])
+def q(st,ct,sort,extra={},data=None):
+    b={'query':{'start':st,'count':ct,'sort':sort,'filters':{'released_only':True,'type_filters':{'include_games':True},**extra}},'context':{'language':'japanese','country_code':'JP'},'data_request':data or {}}
+    return get('https://api.steampowered.com/IStoreQueryService/Query/v1/?'+urllib.parse.urlencode({'input_json':json.dumps(b)}),1)
+def show(d):
+    r=d['response']; I=r.get('store_items') or r.get('ids') or []
+    return r.get('metadata'),len(I),[(x.get('appid'),x.get('name')) for x in I[:12]]
+for so in (0,1,2,10,11,12): t(('sort',so),lambda:show(q(0,50,so)))
+t('1000',lambda:show(q(0,1000,2)))
+t('deep',lambda:show(q(20000,1000,2)))
+t('full',lambda:json.dumps(q(0,1,2,data={'include_reviews':True}),ensure_ascii=False))
+U='https://store.steampowered.com/search/results/?'
+def s(st,p,c=50): return get(U+urllib.parse.urlencode({'query':'','category1':998,'cc':'jp','l':'japanese','json':1,'count':c,'start':st,**p}),1).get('items') or []
+t('count100',lambda:len(s(0,{},100)))
+for name,p in (('all',{}),('jp',{'supportedlang':'japanese'})):
+    for st in (3000,8000,15000,25000,40000):
+        def f():
+            ids=[int(m[1]) for m in (re.search(r'/apps/(\d+)/',i['logo']) for i in s(st,p)) if m]; it=steam_items(ids)
+            rv=sorted(x['rv'][1] for x in it.values()); return len(ids),sum('p' in x and x['type']==0 for x in it.values()),rv[::5],[x['ja'][:20] for x in it.values()][:5]
+        t((name,st),f)

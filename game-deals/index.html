@@ -513,7 +513,7 @@ footer p{margin:0 0 8px}
         (isNew?'<span class="tag ok">新着</span> ':'')+(f.key?'<span class="tag">キー配布・条件あり</span>':'');
     }else{
       const b=best(g), d=off(b), w=x.w;
-      h='<span class="price">'+yen(b)+'</span>'+(d?'<span class="tag off">-'+d+'%</span> ':'')+(g.drop&&b.y&&!b.pk&&g.drop.h===plat(b)?'<span class="tag hot">値下げ</span>':'')+
+      h='<span class="price">'+yen(b)+'</span>'+(d?'<span class="tag off">-'+d+'%</span> ':'')+
         '<span class="meta">'+esc(storeOf(b))+(b.pk?'（'+PK[b.pk]+'）':'')+(b.e&&b.e>now()?' <span class="nb">'+date(b.e,false)+'まで</span>':'')+'</span>'+
         (w&&w.low!=null?(w.news&&now()-w.news.at<14*86400?'<span class="tag hot">最低価格を更新</span>':'')+'<span class="meta">これまでの最低 '+(w.low?'¥'+num(w.low):'無料')+'</span>':'');
       if(store&&new Set(shownOffers(g).map(storeOf)).size>1){const c=cheapest(g.offers); h+='<span class="meta low">'+(c===b||c.p>=b.p&&(c.y||!b.y)?'ここが最安':'最安 <b class="nb">'+esc(storeOf(c).replace(' Store',''))+'</b> <span class="nb">'+yen(c)+'</span>')+'</span>';}
@@ -730,13 +730,13 @@ footer p{margin:0 0 8px}
   const many=n=>n>=1e4?num(n/1e4)+'万件':num(n)+'件';
   const SORTS={
     free:[['end','終了が近い順'],['new','配布が新しい順'],['yen','通常価格が高い順']],
-    deals:[['pop','人気順'],['rel','新しい順'],['off','割引率が高い順'],['low','安い順'],['drop','最近の値下げ順']],
+    deals:[['pop','人気順'],['rel','新しい順'],['off','割引率が高い順'],['low','安い順']],
     all:[['pop','人気順'],['rel','新しい順'],['off','割引率が高い順'],['low','安い順']],
     watch:[['add','追加した順'],['rel','新しい順'],['off','割引率が高い順'],['low','安い順']],
     search:[['hit','一致した順'],['pop','人気順'],['rel','新しい順'],['off','割引率が高い順'],['low','安い順']]};
   const BY=[['genre','ジャンルごと'],['store','ストアごと']];
   // 並べ替えに使う値（小さいほど先）。作品が多いので、先に1回だけ計算する
-  const VAL={off:x=>-off(best(x.g)),low:x=>best(x.g).p,pop:x=>-popular(x.g),rel:x=>{const r=release(x.g); return !r?1e7:r.d>today()?1e6+r.d:-r.d-popular(x.g);},drop:x=>-(x.g.drop?x.g.drop.at:0),new:x=>-(x.f.since||0),yen:x=>-(x.f.yen||0),genre:mainGenre,store:x=>rankStore(mainStore(x))};
+  const VAL={off:x=>-off(best(x.g)),low:x=>best(x.g).p,pop:x=>-popular(x.g),rel:x=>{const r=release(x.g); return !r?1e7:r.d>today()?1e6+r.d:-r.d-popular(x.g);},new:x=>-(x.f.since||0),yen:x=>-(x.f.yen||0),genre:mainGenre,store:x=>rankStore(mainStore(x))};
   const sizeBox=()=>'<div class="size">カードの大きさ<div role="group" aria-label="カードの大きさ">'+Object.keys(SIZES).map(k=>'<button data-size="'+k+'" aria-pressed="'+(k===size)+'">'+SIZES[k]+'</button>').join('')+'</div></div>';
   function toolbar(all,checks){
     const opt=(v,t,on)=>'<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(t)+'</option>', cnt={};

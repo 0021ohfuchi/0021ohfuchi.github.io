@@ -71,11 +71,8 @@ a{color:inherit;text-decoration:none}
 [data-theme="dark"] .theme .sun{display:block}
 
 /* バナー（下の辺にアイコンを重ねる） */
-.banner .day{display:block}
-.banner .night,[data-theme="dark"] .banner .day{display:none}
-[data-theme="dark"] .banner .night{display:block}
 .banner{max-width:1000px;margin:24px auto 0;padding:0 24px}
-.banner img{width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;border-radius:12px;background:var(--soft)}
+.banner canvas{display:block;width:100%;height:auto;aspect-ratio:3/1;border-radius:12px;background:var(--soft)}
 
 /* プロフィール（写真の右に SNS のアイコン、その右に連絡先。スマホでは連絡先がアイコンの下に来る。その下に名前と文） */
 .profile{max-width:1000px;margin:0 auto;padding:0 24px 40px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pic side" "text text";column-gap:20px;align-items:start}
@@ -176,7 +173,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   .wrap{padding:0 16px}
   .brand{font-size:18px}
   .banner{margin-top:0;padding:0}
-  .banner img{border-radius:0}
+  .banner canvas{border-radius:0}
   .profile{padding:0 16px 24px;column-gap:12px}
   .avatar{width:96px;height:96px;margin:-16px 0 0}
   .profile .side{flex-direction:column;align-items:flex-start;gap:8px;padding-top:12px}
@@ -220,8 +217,9 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   </div>
 </nav>
 
-<!-- バナー: GAME PRICE CHECKER のドット絵（1500×500）。ライトは昼、ダークは夜 -->
-<div class="banner"><img class="day" src="banner.png" alt="" width="1500" height="500"><img class="night" src="banner-night.png" alt="" width="1500" height="500"></div>
+<!-- バナー: 音ゲー風のアニメーション（banner.js が描く） -->
+<div class="banner"><canvas id="bannerCv" width="1500" height="500" aria-hidden="true"></canvas></div>
+<script src="banner.js?v=1"></script>
 
 <div class="profile">
   <img class="avatar" src="avatar.jpg" alt="" width="96" height="96">

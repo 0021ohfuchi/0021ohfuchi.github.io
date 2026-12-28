@@ -1,4 +1,4 @@
-// トップページのお知らせ（新しいものを上に足す）。クイズの曲の追加などは taiko-quiz/news.js
+// トップページのお知らせ（新しいものを上に足す）。クイズの曲の追加などは https://taikoquiz.github.io/news.js
 // en: 英語で見たときに出す文（無ければ日本語の t を出す）
 window.SITE_NEWS=[
  {

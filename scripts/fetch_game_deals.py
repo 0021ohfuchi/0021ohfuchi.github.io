@@ -67,13 +67,23 @@ def norm(s):
 TAIL = re.compile(r'\s*(?:[-–:：/&＆,(（]|and\b)*\s*(?:for Nintendo Switch|Xbox One|Xbox Series X ?\|? ?S|PS[45]|Standard Edition|スタンダード ?・?エディション|通常版|デジタル版)\s*[)）」』]*\s*$', re.I)
 
 
-def same(t):
-    """別のストアの同じゲームを見つけるための題名。末尾の機種名や「通常版」にあたる言葉を除く（Deluxe などは別の商品なので残す）"""
+SW2 = re.compile(r'[\s\-–—:：]*(?:Nintendo Switch ?2 Edition|for Nintendo Switch(?: ?2)?(?=\s|$))(\s*[+＋](?!.*セット\s*$).*$)?', re.I)
+
+
+def plain(t):
+    """Switch 2 版の題名から「Nintendo Switch 2 Edition」と、続く「+ 追加分の名前」を除き、Switch 版と同じ題名にする"""
     t = re.sub(r'[™®©]', '', t or '')
+    u = re.sub(r'\s+', ' ', SW2.sub(' ', t)).strip()
+    return u if u != t.strip() and norm(u) else t
+
+
+def same(t):
+    """別のストアの同じゲームを見つけるための題名。機種名や「通常版」にあたる言葉を除く（Deluxe などは別の商品なので残す）"""
+    t = plain(t)
     while True:
         u = TAIL.sub('', t)
         if u == t or not norm(u):
-            return norm(t)
+            return norm(re.sub(r'[+＋]', 'plus', re.sub(r'[&＆]', ' and ', t)))      # 「S」と「S+」、「Ⅰ＆Ⅱ」と「Ⅲ」を区別する
         t = u
 
 
@@ -447,6 +457,8 @@ def nintendo():
             if not m or int(m[1]) in items:
                 continue
             title, hw = ns_title(name)
+            if re.search(r'Switch\W*2', title, re.I):
+                title, hw = plain(title), 'Switch 2'
             items[int(m[1])] = {'title': title, 'img': imgs.get(href), 'hw': hw}
     if not items:
         raise RuntimeError('Nintendo Store の一覧が空')

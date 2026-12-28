@@ -250,6 +250,7 @@ footer p{margin:0 0 8px}
     <li><b>セール中のゲームを探す</b><br>ジャンルやストアで絞り込み、人気・新しさ・割引率・安さの順に並べ替えられます。</li>
     <li><b>無料で配布中のゲームを受け取る</b><br>期間限定で無料になっているゲームです。「無料配布中」でゲームを押すと、受け取りページを開けます。受け取るには各ストアのアカウントが必要です。</li>
     <li><b>もともと無料のゲームを探す</b><br>「すべて」で「無料ゲームを表示」にチェックを入れると、いつでも無料で遊べるゲームも並びます。ゲーム内で課金があるものも含みます。</li>
+    <li><b>成人向けを隠す</b><br>性的な内容が中心の作品は、最初は隠しています。18歳以上の人は「成人向けも表示」で出せます。題名などから自動で見分けているので、もれや、まちがって隠れるものがあります。暴力表現などで18歳以上対象の作品は隠しません。</li>
     <li><b>略称で検索する</b><br>「スマブラ」「あつ森」「FF7」のような呼び方でも探せます。</li>
     <li><b>最低価格の更新を知る</b><br>ゲームを押して開き、☆を押すとウィッシュリストに入ります。これまでの最低価格を下回ったときにお知らせします。</li>
     <li><b>見た目を変える</b><br>カードの大きさは大・中・小から選べます。右上の太陽や月を押すと、昼と夜が入れ替わります。</li>
@@ -302,7 +303,7 @@ footer p{margin:0 0 8px}
   const SIZES={l:'大',m:'中',s:'小'};
   let size=load('deals.size','m'); if(!SIZES[size]) size='m';
   main.dataset.size=size;
-  let abroad=!!load('deals.abroad',false), watch=load('deals.watch',[]), used=!!load('deals.used',false), demo=!!load('deals.demo',false), gratisOn=!!load('deals.gratis',false);
+  let abroad=!!load('deals.abroad',false), watch=load('deals.watch',[]), used=!!load('deals.used',false), demo=!!load('deals.demo',false), gratisOn=!!load('deals.gratis',false), adultOn=!!load('deals.adult',false);
   const fresh=new Set();   // このページを開いてから価格を確認し直したウィッシュリスト
   if(!Array.isArray(watch)) watch=[];
 
@@ -382,6 +383,14 @@ footer p{margin:0 0 8px}
     ep:i=>({id:{ep:i[0]},o:{s:'Epic Games Store',u:'https://www.cheapshark.com/redirect?dealID='+i[12]},q:''}),
     it:i=>({id:{it:i[0]},o:{s:'itch.io',u:'https://'+i[0].replace('/','.itch.io/')},q:''}),
     pc:i=>({id:{app:i[0]},o:{s:'Steam',u:'https://store.steampowered.com/app/'+i[0]+'/'},q:''})};
+  // 成人向け（性的な内容が中心の作品）の見分け。GOG の印と、Steam で印の付いた作品の一覧（adult.json）、印の無いゲーム機などは題名の言葉で
+  const ADULT=/hentai|\bsex(?:y|ual)?\b|セクシー|erotic|nsfw|lewd|\bporn|\bnud(?:e|ity)\b|\becchi\b|waifu|\bpant(?:y|ies)\b|\bboobs?\b|\bmilfs?\b|(?<![ピヒカ])エロ(?!イカ|ル|ー)|えっち|エッチ(?!ング)|淫|巨乳|爆乳|おっぱい|パンティ|ヌード(?!ル)|限界凸|\bsuccub(?:us|i)\b|サキュバス|凌辱|\bbdsm\b|strip poker|\bstripper|お色気|水着美女|ノー・モザイク|seduction|\b(?:anime|kawaii|bad|good|real|photo|hidden|puzzle|sugoi|yabai|cat) ?girls? ?\d*(?::| - )|dark fantasy girls|アニメ ガールズ|naughty (?:hands|school)|custom order maid|美少女撮影中/i, FINE=/sexy brutale|^postal\b|chaos;?child|neptunia|ネプテューヌ|^class of '09/i;      // FINE = 印や言葉があっても隠さない作品
+  let adultApps=new Set(), adultNames=new Set();
+  const isAdult=g=>{
+    if(g.ad==null){const t=[g.title,g.en,g.ja].filter(Boolean); g.ad=!t.some(x=>FINE.test(x))&&!!(g.nsfw||g.app&&adultApps.has(g.app)||t.some(x=>ADULT.test(x)||adultNames.size&&adultNames.has(tkey(x))));}
+    return g.ad;
+  };
+  const okAge=x=>adultOn||!(x.g?isAdult(x.g):ADULT.test(x.f.title)&&!FINE.test(x.f.title));
   const picOf=(k,p,q)=>/^https:/.test(p)?p:IMG[k]+p+q;
   // もともと無料のゲームのうち、体験版・ゲーム以外のアプリ・加入や本編が要るもの
   const DEMO=/\bdemo\b|体験版|\bprologue\b|デモ|トライアル|\btrial\b|playtest|フレンドパス|friend.?s pass|toolkit|test test|引越しサービス|デカール|レシピセット|ボーナスパッケージ|スターターパック|premium start|nintendo classics|youtube|abema|joysound|crunchyroll|クランチロール|niconico|ニコニコ|characters bundle|ツクールmvプレイヤー/i;
@@ -393,12 +402,12 @@ footer p{margin:0 0 8px}
   const plus=t=>{const m=String(t).replace(/[™®©]/g,'').match(SW2); return m&&m[1]?' ＋'+m[1].replace(/^\s*[+＋]\s*/,''):'';};
   const tkey=t=>{let a=plain(t); for(;;){const b=a.replace(TAIL,''); if(b===a||!sk(b)) return sk(a.replace(/[&＆]/g,' and ').replace(/[+＋]/g,'plus')); a=b;}};
   function loadCatalog(){
-    return catWait||(catWait=Promise.all(['ns','ps','pc','xb','gog','ep','it'].map(async k=>{
+    return catWait||(catWait=Promise.all([getJSON('adult.json').catch(()=>[]).then(a=>{adultApps=new Set(a.map(x=>x[0])); adultNames=new Set(a.map(x=>tkey(x[1])).filter(k=>k.length>4)); data.games.forEach(g=>{g.ad=null;});}),...['ns','ps','pc','xb','gog','ep','it'].map(async k=>{
       try{
         const r=await fetch('catalog-'+k+'.json',{cache:'no-cache'}); if(!r.ok) throw new Error(r.status);
         return [k,await r.json()];
       }catch(e){catFail=true; return [k,{items:[]}];}
-    })).then(all=>{
+    })]).then(([,...all])=>{
       // 同じ題名は1つにまとめる。セール一覧にある機種の価格は、そちらのほうが新しいので使わない
       const by=new Map(), t=now(), nsOf=u=>+(String(u).match(/\/D(70\d{12})/)||[])[1];
       // セール一覧の Switch 版と Switch 2 版も1つにまとめる
@@ -434,6 +443,7 @@ footer p{margin:0 0 8px}
           if(g.offers.some(x=>x.h==='NS'&&x.hw===o.hw)) g=null;      // 同じ機種に同じ題名が2つあるのは、別のゲーム
           else if(g.ns) (g.alt=g.alt||[]).push(i[0]);
         }
+        if(g){g.ad=null; if(k==='gog'&&i[6]) g.nsfw=1;}
         if(g){g.gn=(g.gn||0)|(i[7]||0); Object.keys(m.id).forEach(x=>{if(!g[x]) g[x]=m.id[x];}); if(m.id.app&&!byApp.has(m.id.app)) byApp.set(m.id.app,g);}
         if(g&&en&&!by.has(tkey(en)+z)) by.set(tkey(en)+z,g);     // Steam の英語の題名でも、ほかのストアと照らし合わせる
         if(g) learn(g,k,i,n);
@@ -441,7 +451,7 @@ footer p{margin:0 0 8px}
         if(same&&(k==='gog'||usd)) return;
         if(same&&k==='ps'&&!g.at) return;                   // PlayStation はセール一覧と番号の付け方が違うだけで、同じ商品
         if(g&&(!same||k==='ns'||k==='xb')){g.offers.push(o); g.offers.sort((a,b)=>a.p-b.p); if(!g.img&&i[5]) g.img=picOf(k,i[5],m.q); return;}
-        const w=Object.assign({title:k==='ns'?plain(i[1]).trim():i[1],offers:[o],at:c.at,rank:n,gn:i[7]||0},m.id,k==='ep'&&i[6]?{app:i[6]}:{},gratis?{gratis:1,demo:DEMO.test(i[1])}:{},i[5]?{img:picOf(k,i[5],m.q)}:at>=3000?{im:[k,at,m.q]}:{});
+        const w=Object.assign({title:k==='ns'?plain(i[1]).trim():i[1],offers:[o],at:c.at,rank:n,gn:i[7]||0},m.id,k==='ep'&&i[6]?{app:i[6]}:{},gratis?{gratis:1,demo:DEMO.test(i[1])}:{},k==='gog'&&i[6]?{nsfw:1}:{},i[5]?{img:picOf(k,i[5],m.q)}:at>=3000?{im:[k,at,m.q]}:{});
         learn(w,k,i,n); if(en){w.en=en; if(!by.has(tkey(en)+z)) by.set(tkey(en)+z,w);} if(!by.has(tk)) by.set(tk,w); if(w.app) byApp.set(w.app,w); cat.push(w);
       });});
       data.games.forEach((g,n)=>{if(!g.rk) g.rk={x:n+300}; if(g.rate&&!(g.rv||{}).pc) (g.rv=g.rv||{}).pc=[g.rate,g.revs];});
@@ -513,7 +523,7 @@ footer p{margin:0 0 8px}
         (isNew?'<span class="tag ok">新着</span> ':'')+(f.key?'<span class="tag">キー配布・条件あり</span>':'');
     }else{
       const b=best(g), d=off(b), w=x.w;
-      h='<span class="price">'+yen(b)+'</span>'+(d?'<span class="tag off">-'+d+'%</span> ':'')+
+      h='<span class="price">'+yen(b)+'</span>'+(isAdult(g)?'<span class="tag">18+</span> ':'')+(d?'<span class="tag off">-'+d+'%</span> ':'')+
         '<span class="meta">'+esc(storeOf(b))+(b.pk?'（'+PK[b.pk]+'）':'')+(b.e&&b.e>now()?' <span class="nb">'+date(b.e,false)+'まで</span>':'')+'</span>'+
         (w&&w.low!=null?(w.news&&now()-w.news.at<14*86400?'<span class="tag hot">最低価格を更新</span>':'')+'<span class="meta">これまでの最低 '+(w.low?'¥'+num(w.low):'無料')+'</span>':'');
       if(store&&new Set(shownOffers(g).map(storeOf)).size>1){const c=cheapest(g.offers); h+='<span class="meta low">'+(c===b||c.p>=b.p&&(c.y||!b.y)?'ここが最安':'最安 <b class="nb">'+esc(storeOf(c).replace(' Store',''))+'</b> <span class="nb">'+yen(c)+'</span>')+'</span>';}
@@ -784,10 +794,10 @@ footer p{margin:0 0 8px}
       if(f.end>now()&&!data.free.some(x=>x.title===f.title&&x.store===f.store)) data.free.unshift(f);
       return false;
     });
-    const fk=f=>'f:'+f.store+':'+f.title, fr=liveFree().map(f=>({k:fk(f),f})), soon=data.soon.map(f=>({k:'s'+fk(f),f,soon:1})), gi=g=>({k:key(g),g});
-    const full=data.games.concat(cat).map(gi), paid=full.filter(x=>!x.g.gratis&&(abroad||!x.g.ov)), all=!gratisOn&&!demo?paid:full.filter(x=>x.g.gratis?x.g.demo?demo:gratisOn:abroad||!x.g.ov), sale=paid.filter(x=>shownOffers(x.g).some(o=>off(o)>0));
+    const fk=f=>'f:'+f.store+':'+f.title, fr=liveFree().map(f=>({k:fk(f),f})).filter(okAge), soon=data.soon.map(f=>({k:'s'+fk(f),f,soon:1})).filter(okAge), gi=g=>({k:key(g),g});
+    const full=data.games.concat(cat).map(gi).filter(okAge), paid=full.filter(x=>!x.g.gratis&&(abroad||!x.g.ov)), all=!gratisOn&&!demo?paid:full.filter(x=>x.g.gratis?x.g.demo?demo:gratisOn:abroad||!x.g.ov), sale=paid.filter(x=>shownOffers(x.g).some(o=>off(o)>0));
     const wait=cat.length||catFail?'':'<p class="note">全作品を読み込んでいます…</p>';
-    $('nFree').textContent=num(fr.length); $('nDeals').textContent=cat.length?num(sale.filter(x=>cheap(x.g)).length):''; $('nAll').textContent=cat.length?num(all.length):''; $('nFound').textContent=found&&!busy?num(found.length):''; $('nWatch').textContent=watch.length||'';
+    $('nFree').textContent=num(fr.length); $('nDeals').textContent=cat.length?num(sale.filter(x=>cheap(x.g)).length):''; $('nAll').textContent=cat.length?num(all.length):''; $('nFound').textContent=found&&!busy?num(found.filter(g=>okAge({g})).length):''; $('nWatch').textContent=watch.length||'';
     $('tabSearch').hidden=tab!=='search'&&!found;
     document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
     if(tab==='watch'&&watch.some(w=>w.news&&!w.seen)){watch.forEach(w=>{if(w.news) w.seen=1;}); save('deals.watch',watch);}
@@ -798,17 +808,18 @@ footer p{margin:0 0 8px}
       const s=soon.filter(x=>inStore(x)&&inGenre(x)); items=items.concat(s);
       if(s.length) h+='<h2>次の無料ゲーム</h2><ul class="grid">'+s.map(card).join('')+'</ul>';
     }else if(tab==='deals'){
-      h=sale.length?toolbar(sale,abroadBox()+usedBox())+wait+list(sale):'<p class="empty">価格のデータがまだありません。</p>';
+      h=sale.length?toolbar(sale,abroadBox()+usedBox()+adultBox())+wait+list(sale):'<p class="empty">価格のデータがまだありません。</p>';
     }else if(tab==='all'){
-      h=toolbar(all,freeBox()+abroadBox()+usedBox())+wait+list(all);
+      h=toolbar(all,freeBox()+abroadBox()+usedBox()+adultBox())+wait+list(all);
     }else if(tab==='watch'){
       const v=watch.map(w=>({g:byKey(w.k)||w.g,w})).filter(x=>x.g&&x.g.offers&&x.g.offers.length).map(x=>Object.assign(x,{k:key(x.g)}));
       h=notifyBox()+(v.length?toolbar(v,abroadBox()+usedBox())+list(v)
         :'<p class="empty">気になるゲームを開いて ☆ を押すと、ここに並びます。<br>最低価格を更新したときにお知らせします。</p>');
     }else{
       if(busy) h='<p class="empty">価格を調べています…</p>';
-      const v=(found||[]).map(gi);
-      if(!busy&&v.length) h='<p class="note">「'+esc(query)+'」で'+v.length+'件見つかりました</p>'+toolbar(v,abroadBox()+usedBox())+list(v);
+      const hits=(found||[]).map(gi), v=hits.filter(okAge), hid=hits.length-v.length;
+      if(!busy&&v.length) h='<p class="note">「'+esc(query)+'」で'+v.length+'件見つかりました</p>'+toolbar(v,abroadBox()+usedBox()+adultBox())+list(v);
+      if(!busy&&hid) h+=(v.length?'':toolbar(v,adultBox()))+'<p class="note">成人向けの'+num(hid)+'件を隠しています。</p>';
       if(!busy&&found&&found.msg) h+='<p class="empty">'+esc(found.msg)+'</p>';
       const q=encodeURIComponent(query), a=(s,u)=>!store||store===s?'<a class="btn" target="_blank" rel="noopener" href="'+u+'">'+s+'で探す</a>':'';
       h+='<div class="shops">'+a('Nintendo Store','https://store-jp.nintendo.com/search/?q='+q)+a('PlayStation Store','https://store.playstation.com/ja-jp/search/'+q)+a('Xbox','https://www.xbox.com/ja-JP/search/results/games?q='+q)+'</div>'+finder(query);
@@ -818,6 +829,7 @@ footer p{margin:0 0 8px}
     if(x) showPanel(x); else openKey=null;
   }
   const freeBox=()=>'<label class="c"><input type="checkbox" id="gratis"'+(gratisOn?' checked':'')+'>無料ゲームを表示</label><label class="c"><input type="checkbox" id="demo"'+(demo?' checked':'')+'>体験版・アプリを表示</label>';
+  const adultBox=()=>'<label class="c"><input type="checkbox" id="adult"'+(adultOn?' checked':'')+'>成人向けも表示</label>';
   const abroadBox=()=>'<label class="c"><input type="checkbox" id="abroad"'+(abroad?' checked':'')+'>海外ストアも含める</label>';
   const usedBox=()=>data.games.some(g=>g.offers.some(o=>o.pk==='used'))?'<label class="c"><input type="checkbox" id="used"'+(used?' checked':'')+'>中古も最安に含める</label>':'';
   function go(t){tab=t; openKey=null; if(t==='watch') $('news').hidden=true; shown=40; render(); if(scrollY>main.offsetTop) scrollTo(0,main.offsetTop-60);}
@@ -984,6 +996,13 @@ footer p{margin:0 0 8px}
     if(e.target.id==='genre'){genre=e.target.value; shown=40; render();}
     if(e.target.id==='store'){store=e.target.value; shown=40; render();}
     if(e.target.id==='abroad'){abroad=e.target.checked; save('deals.abroad',abroad); if(!abroad&&store&&!STORES.includes(store)) store=''; render(); if(abroad) loadOver().then(()=>render());}
+    if(e.target.id==='adult'){
+      if(e.target.checked&&!load('deals.over18',false)){
+        if(!confirm('性的な内容の作品も表示します。18歳以上ですか？')){e.target.checked=false; return;}
+        save('deals.over18',true);
+      }
+      adultOn=e.target.checked; save('deals.adult',adultOn); render();
+    }
     if(e.target.id==='gratis'){gratisOn=e.target.checked; save('deals.gratis',gratisOn); render();}
     if(e.target.id==='demo'){demo=e.target.checked; save('deals.demo',demo); render();}
     if(e.target.id==='used'){used=e.target.checked; save('deals.used',used); render();}

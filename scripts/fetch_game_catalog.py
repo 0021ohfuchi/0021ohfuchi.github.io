@@ -432,7 +432,7 @@ def ep_full():
 
 
 # ---------- 海外ストア（Fanatical・GreenManGaming など） ----------
-SHARK_MAX = 420      # CheapShark に1回の実行で聞く回数。多すぎると止められるので、残りのストアは次の日に回す
+SHARK_MAX = 320      # CheapShark に1回の実行で聞く回数。多すぎると止められるので、残りのストアは次の日に回す
 asked = 0
 
 

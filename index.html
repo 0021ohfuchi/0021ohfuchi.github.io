@@ -70,9 +70,12 @@ a{color:inherit;text-decoration:none}
 .theme .sun,[data-theme="dark"] .theme .moon{display:none}
 [data-theme="dark"] .theme .sun{display:block}
 
-/* バナー（X のヘッダーと同じ画像。下の辺にアイコンを重ねる） */
+/* バナー（下の辺にアイコンを重ねる） */
+.banner .day{display:block}
+.banner .night,[data-theme="dark"] .banner .day{display:none}
+[data-theme="dark"] .banner .night{display:block}
 .banner{max-width:1000px;margin:24px auto 0;padding:0 24px}
-.banner img{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;border-radius:12px;background:var(--soft)}
+.banner img{width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;border-radius:12px;background:var(--soft)}
 
 /* プロフィール */
 .profile{max-width:620px;margin:0 auto;padding:0 24px 40px;text-align:center}
@@ -195,8 +198,8 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   </div>
 </nav>
 
-<!-- バナー: X のヘッダーと同じ画像（1500×500） -->
-<div class="banner"><img src="header.jpg" alt="" width="1500" height="500"></div>
+<!-- バナー: GAME PRICE CHECKER のドット絵（1500×500）。ライトは昼、ダークは夜 -->
+<div class="banner"><img class="day" src="banner.png" alt="" width="1500" height="500"><img class="night" src="banner-night.png" alt="" width="1500" height="500"></div>
 
 <div class="profile">
   <img class="avatar" src="avatar.jpg" alt="" width="96" height="96">

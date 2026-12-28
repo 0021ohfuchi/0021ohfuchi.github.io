@@ -250,7 +250,7 @@ footer p{margin:0 0 8px}
   <h3 id="aboutT" tabindex="-1" autofocus style="outline:0">サイトについて</h3>
   <p>PC・Switch・PlayStation・Xboxのゲームの価格を集めて、どこで買うのが安いかを比べられるサイトです。</p>
   <ul>
-    <li><b>価格比較</b><br>ゲームを押すと、説明、各ストアの価格、過去の最安価格が出ます。ストアを押すと、そのページが開きます。</li>
+    <li><b>価格比較</b><br>ゲームを押すと、説明、各ストアの価格が出ます。ストアを押すと、そのページが開きます。</li>
     <li><b>セール中のゲームを探す</b><br>ジャンルやストアで絞り込み、人気・新しさ・割引率・安さの順に並べ替えられます。</li>
     <li><b>無料で配布中のゲームを受け取る</b><br>期間限定で無料になっているゲームです。「無料配布中」でゲームを押すと、受け取りページを開けます。受け取るには各ストアのアカウントが必要です。</li>
     <li><b>もともと無料のゲームを探す</b><br>「すべて」で「無料ゲームを表示」にチェックを入れると、いつでも無料で遊べるゲームも並びます。ゲーム内で課金があるものも含みます。</li>
@@ -263,7 +263,6 @@ footer p{margin:0 0 8px}
   <h4>知っておいてほしいこと</h4>
   <ul>
     <li>このサイトでは購入できません。価格は変わるので、買う前に各ストアで確認してください。</li>
-    <li>過去の最安価格は、2026年12月27日（海外ストアは28日）からの記録です。</li>
     <li>「約」が付く価格は、ドル価格を円に直した目安です。Epic Gamesは日本円の価格を取得できないため、実際の価格と違うことがあります。itch.ioはドルでの販売です。</li>
     <li>FanaticalやGamesplanetなどの海外ストアは、「海外ストアも含める」にチェックを入れると表示します。</li>
     <li>ウィッシュリストや設定は、このブラウザの中だけに保存されます。</li>
@@ -276,7 +275,6 @@ footer p{margin:0 0 8px}
 <button id="up" aria-label="いちばん上へ戻る" hidden>▲</button>
 <footer><div class="wrap">
   <p>「円」の価格はSteam・GOG・Nintendo Store・PlayStation Store・Xboxの日本向けダウンロード版の価格です（PlayStation PlusやGame Passの加入者だけの割引は含みません）。パッケージ版は商品名から自動で探しているので、別の版や別の商品が混ざることがあります。機種・状態・送料は購入前に確認してください。「約」が付く価格はドル価格を円に換算した目安で、実際の金額とは変わります。日本から買えない、または日本のアカウントで登録できない商品もあるので、購入前に各ストアで確認してください。</p>
-  <p>ストアごとの過去の最安価格は、このサイトが価格を記録し始めた2026年12月27日（海外ストアは28日）からのものです。</p>
   <p>データ: <a href="https://www.cheapshark.com/">CheapShark</a>・<a href="https://www.gamerpower.com/">GamerPower</a>・Steam・GOG・Epic Games Store・itch.io・Nintendo Store・PlayStation Store・Xbox・<a href="https://www.exchangerate-api.com">ExchangeRate-API</a>。各社とは関係のない個人のツールです。</p>
   <p><a href="/privacy.html">プライバシーポリシー</a></p>
   <p id="credit" hidden></p>
@@ -574,6 +572,7 @@ footer p{margin:0 0 8px}
   }
   const SID={2:'GamersGate',3:'GreenManGaming',13:'Uplay',15:'Fanatical',21:'WinGameStore',23:'GameBillet',25:'Epic Games Store',27:'Gamesplanet',30:'IndieGala',32:'AllYouPlay',35:'DreamGame'};   // CheapShark のストア番号
   const freeTile=x=>{const f=x.f; return tile(f.url,storeOf(f),x.soon?'まもなく':'無料','<small>'+esc(x.soon?date(f.start,true)+'から':endText(f)[0].replace(/（.*/,''))+'</small>',1);};
+  const LOWS=false;            // 「過去の最安価格」。一旦隠している（記録は続けている。true に戻すときは「サイトについて」と下の説明にも、2026年12月27日（海外ストアは28日）からの記録だと書く）
   const GRAPH=false;           // 価格グラフ。記録がたまるまで隠している
   function panel(x){
     const f=x.f, g=x.g||(f&&gameOf(f)), os=g?shownOffers(g):[], b=g?best(g):null, name=titleOf(x), chips=chipsOf(gnOf({g,f}));
@@ -584,7 +583,7 @@ footer p{margin:0 0 8px}
       offerList(os,f?null:b)+'</ul>';
     const at=os.filter(o=>o.at).map(o=>o.at);
     h+='<p class="note">押すとそのサイトを開きます。'+(at.length?'一部は'+date(Math.min(...at),false)+'時点の価格です。':'')+'</p>';
-    if(g&&!g.gratis) h+='<h4>過去の最安価格</h4><div class="lows"><p class="note">調べています…</p></div>';
+    if(g&&!g.gratis&&LOWS) h+='<h4>過去の最安価格</h4><div class="lows"><p class="note">調べています…</p></div>';
     if(g&&GRAPH) h+='<h4>価格グラフ</h4><div class="graph"><p class="note">価格の記録を読み込んでいます…</p></div>';
     if(g&&g.low&&GRAPH) h+='<p class="note">「過去最安の目安」は海外ストアも含むPC版の過去最安で、ドル価格を円に直しています。</p>';
     const con=os.find(o=>o.h); if(con||!os.length) h+=finder(name);
@@ -706,7 +705,7 @@ footer p{margin:0 0 8px}
   async function fillPanel(x){
     const el=()=>openKey===x.k&&main.querySelector('.panel'), g=x.g||gameOf(x.f);
     describe(g,x.f).then(d=>{const p=el(); if(p) p.querySelector('.desc').textContent=d;});
-    if(g&&!g.gratis) lowest(g).then(r=>{const p=el(), b=p&&p.querySelector('.lows'); if(!b) return; b.innerHTML=r.html; if(r.swap) p.querySelector('.offers').innerHTML=(x.f?freeTile(x):'')+offerList(shownOffers(g),x.f?null:best(g));});
+    if(g&&!g.gratis) (LOWS?lowest(g):live(g).then(swap=>({swap}),()=>({}))).then(r=>{const p=el(), b=p&&p.querySelector('.lows'); if(!p) return; if(b) b.innerHTML=r.html; if(r.swap) p.querySelector('.offers').innerHTML=(x.f?freeTile(x):'')+offerList(shownOffers(g),x.f?null:best(g));});
     if(g&&GRAPH) history(g).then(s=>{const p=el(), b=p&&p.querySelector('.graph'); if(b){if(s.length) drawGraph(b,s,g); else b.innerHTML='<p class="note">まだ価格の記録がありません。</p>';}});
   }
   // 前に開いていたものを閉じて、x のくわしい内容をカードのすぐ後ろに入れる

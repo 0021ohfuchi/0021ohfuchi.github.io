@@ -77,12 +77,20 @@ a{color:inherit;text-decoration:none}
 .banner{max-width:1000px;margin:24px auto 0;padding:0 24px}
 .banner img{width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;border-radius:12px;background:var(--soft)}
 
-/* プロフィール */
-.profile{max-width:620px;margin:0 auto;padding:0 24px 40px;text-align:center}
-.avatar{position:relative;display:block;width:104px;height:104px;margin:-52px auto 12px;border-radius:50%;object-fit:cover;background:var(--soft);border:4px solid var(--bg)}
+/* プロフィール（左に文、右に SNS のアイコンとメール。スマホではアイコンが写真の右に来る） */
+.profile{max-width:1000px;margin:0 auto;padding:0 24px 40px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pic pic" "text side";column-gap:40px;align-items:center}
+.profile .text{grid-area:text;min-width:0}
+.profile .side{grid-area:side;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.avatar{grid-area:pic;position:relative;display:block;width:104px;height:104px;margin:-52px 0 12px;border-radius:50%;object-fit:cover;background:var(--soft);border:4px solid var(--bg)}
 .profile h1{margin:0;font-size:24px;font-weight:700;line-height:1.4}
 .profile p{margin:14px 0 0;font-size:15px;color:var(--text);line-height:1.9}
-.links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.links{display:flex;gap:10px}
+.links a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border);border-radius:50%;color:var(--text)}
+.links a:hover{background:var(--soft)}
+.links svg{width:20px;height:20px}
+.mail{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--sub);white-space:nowrap}
+.mail:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.mail svg{width:16px;height:16px;flex:none}
 
 /* セクション共通 */
 section{padding:40px 0}
@@ -163,9 +171,14 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   .brand{font-size:18px}
   .banner{margin-top:0;padding:0}
   .banner img{border-radius:0}
-  .profile{padding:0 16px 24px}
-  .avatar{width:88px;height:88px;margin-top:-44px}
-  .profile p{font-size:14px;text-align:left}
+  .profile{padding:0 16px 24px;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pic side" "text text";column-gap:12px;align-items:start}
+  .avatar{width:88px;height:88px;margin:-44px 0 0}
+  .profile .side{gap:8px;padding-top:12px}
+  .profile .text{margin-top:14px}
+  .links{gap:8px}
+  .links a{width:40px;height:40px}
+  .mail{font-size:13px}
+  .profile p{font-size:14px;margin-top:8px}
   .profile br.pc{display:none}
   section{padding:32px 0}
   .item h3{font-size:14px}
@@ -204,13 +217,18 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 
 <div class="profile">
   <img class="avatar" src="avatar.jpg" alt="" width="96" height="96">
+  <div class="text">
   <h1>0021ohfuchi</h1>
   <p data-en="Taiko no Tatsujin keyboard player&lt;br&gt;Posting videos that focus on the sound of the keys&lt;br&gt;I also make tools and games I thought would be handy or fun to have, &lt;br class='pc'&gt;such as a song quiz, chart editors and a game price checker">太鼓の達人のキーボードプレイヤー<br>打鍵音を重視した動画を中心に投稿中<br>曲当てクイズや譜面エディター、ゲーム価格比較など<br class="pc">「あったら便利」「あったら楽しい」と思ったツールやゲームも制作しています</p>
+  </div>
+  <div class="side">
   <div class="links">
-    <a class="pill outline" href="https://www.youtube.com/@0021_taiko" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>YouTube</a>
-    <a class="pill outline" href="https://www.tiktok.com/@0021_taiko" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.3 2.3 1.9 3.9 4.1 4.1v3.1a7.3 7.3 0 0 1-4-1.3v6.2a5.9 5.9 0 1 1-5.9-5.9c.3 0 .6 0 .9.1v3.2a2.8 2.8 0 1 0 1.9 2.6V3z"/></svg>TikTok</a>
-    <a class="pill outline" href="https://x.com/tama71037107" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z"/></svg>X</a>
-    <a class="pill outline" href="https://note.com/0021_taiko" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19V8.5C6 6.5 7.3 5 9.5 5h4C15.9 5 18 6.6 18 9v10"/></svg>note</a>
+    <a href="https://www.youtube.com/@0021_taiko" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
+    <a href="https://www.tiktok.com/@0021_taiko" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.3 2.3 1.9 3.9 4.1 4.1v3.1a7.3 7.3 0 0 1-4-1.3v6.2a5.9 5.9 0 1 1-5.9-5.9c.3 0 .6 0 .9.1v3.2a2.8 2.8 0 1 0 1.9 2.6V3z"/></svg></a>
+    <a href="https://x.com/tama71037107" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z"/></svg></a>
+    <a href="https://note.com/0021_taiko" target="_blank" rel="noopener" aria-label="note" title="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19V8.5C6 6.5 7.3 5 9.5 5h4C15.9 5 18 6.6 18 9v10"/></svg></a>
+  </div>
+  <a class="mail" href="mailto:ohfuchi0021@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>ohfuchi0021@gmail.com</a>
   </div>
 </div>
 

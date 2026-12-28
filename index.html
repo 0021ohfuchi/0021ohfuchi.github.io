@@ -77,18 +77,18 @@ a{color:inherit;text-decoration:none}
 .banner{max-width:1000px;margin:24px auto 0;padding:0 24px}
 .banner img{width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;border-radius:12px;background:var(--soft)}
 
-/* プロフィール（左に文、右に SNS のアイコンとメール。スマホではアイコンが写真の右に来る） */
-.profile{max-width:1000px;margin:0 auto;padding:0 24px 40px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pic pic" "text side";column-gap:40px;align-items:center}
-.profile .text{grid-area:text;min-width:0}
-.profile .side{grid-area:side;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
-.avatar{grid-area:pic;position:relative;display:block;width:104px;height:104px;margin:-52px 0 12px;border-radius:50%;object-fit:cover;background:var(--soft);border:4px solid var(--bg)}
+/* プロフィール（写真の右に SNS のアイコンと連絡先、その下に名前と文） */
+.profile{max-width:1000px;margin:0 auto;padding:0 24px 40px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pic side" "text text";column-gap:20px;align-items:start}
+.profile .text{grid-area:text;min-width:0;margin-top:18px}
+.profile .side{grid-area:side;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:14px}
+.avatar{grid-area:pic;position:relative;display:block;width:128px;height:128px;margin:-28px 0 0;border-radius:50%;object-fit:cover;background:var(--soft);border:4px solid var(--bg)}
 .profile h1{margin:0;font-size:24px;font-weight:700;line-height:1.4}
 .profile p{margin:14px 0 0;font-size:15px;color:var(--text);line-height:1.9}
 .links{display:flex;gap:10px}
 .links a{display:flex;align-items:center;justify-content:center;width:60px;height:60px;border:1px solid var(--border);border-radius:50%;color:var(--text)}
 .links a:hover{background:var(--soft)}
 .links svg{width:30px;height:30px}
-.mailbox{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0 10px;font-size:14px}
+.mailbox{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:14px}
 .mailbox b{font-weight:700}
 .mail{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--sub);white-space:nowrap}
 .mail:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
@@ -173,12 +173,12 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   .brand{font-size:18px}
   .banner{margin-top:0;padding:0}
   .banner img{border-radius:0}
-  .profile{padding:0 16px 24px;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pic side" "text text";column-gap:12px;align-items:start}
-  .avatar{width:88px;height:88px;margin:-44px 0 0}
+  .profile{padding:0 16px 24px;column-gap:12px}
+  .avatar{width:96px;height:96px;margin:-16px 0 0}
   .profile .side{gap:8px;padding-top:12px}
   .profile .text{margin-top:14px}
   .links{gap:8px}
-  .links{width:100%;justify-content:flex-end}
+  .links{width:100%}
   .links a{flex:0 1 54px;width:auto;height:auto;aspect-ratio:1}
   .links svg{width:52%;height:52%}
   .mailbox,.mail{font-size:13px}

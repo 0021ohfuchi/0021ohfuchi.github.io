@@ -246,7 +246,7 @@ def steam_items(ids):
     for part in chunks(ids, 50):
         q = {'ids': [{'appid': i} for i in part], 'context': {'language': 'japanese', 'country_code': 'JP'},
              'data_request': {'include_assets': True, 'include_basic_info': True, 'include_tag_count': 12,
-                              'include_release': True, 'include_reviews': True}}
+                              'include_release': True, 'include_reviews': True, 'include_ratings': True}}      # ratings = 成人向けなどの印
         d = get('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?' +
                 urllib.parse.urlencode({'input_json': json.dumps(q)}), 1)
         for x in d['response'].get('store_items', []):
@@ -338,6 +338,8 @@ def build_pc(rate):
                 g['rate'], g['revs'] = int(m['steamRatingPercent']), int(m['steamRatingCount'])
         if s:
             g['ja'], g['gn'], g['d'] = s['ja'], s['gn'], s['d']
+            if s['adult']:
+                g['nsfw'] = 1             # 成人向けの印。ページでは最初は隠す
         img = (s or {}).get('img') or (m or {}).get('thumb')
         if img:
             g['img'] = img

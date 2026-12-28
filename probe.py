@@ -1,9 +1,12 @@
-import json,urllib.parse
-from fetch_game_deals import get
+import json,urllib.parse,collections
+from fetch_game_deals import get,steam_items,steam_search,chunks
 print('## start')
-ids=[1034140,1109140,1091500,292030,2524850,1172470]
-ids+=[i for i in json.load(open('ad.json'))]
-for c in ('JP','US'):
-    q={'ids':[{'appid':a} for a in ids],'context':{'language':'japanese','country_code':c},'data_request':{'include_basic_info':True,'include_tag_count':20,'include_ratings':True,'include_all_purchase_options':False}}
-    for x in get('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?'+urllib.parse.urlencode({'input_json':json.dumps(q)}),1)['response']['store_items']:
-        print(c,x.get('appid') or x.get('id'),x.get('success'),x.get('visible'),x.get('unvailable_for_country_restriction'),x.get('name'),{k:v for k,v in x.items() if 'descr' in k or 'rating' in k or 'adult' in k},x.get('tagids'))
+x=steam_items([1034140,1126320,955560,611790]); print({k:(v['ja'],v['adult'],v.get('p')) for k,v in x.items()})
+c=collections.Counter(); one=[]
+for p in chunks(json.load(open('ad.json')),50):
+    q={'ids':[{'appid':a} for a in p],'context':{'language':'japanese','country_code':'JP'},'data_request':{'include_ratings':True}}
+    for y in get('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?'+urllib.parse.urlencode({'input_json':json.dumps(q)}),.7)['response']['store_items']:
+        d=y.get('content_descriptorids') or []; c.update(d or ['none']); 
+        if 1 in d and 2 not in d: one.append(y.get('name'))
+print(c,len(one),one[::6])
+s=steam_search({'filter':'topsellers'},300); print(len(s),[a for a,v in steam_items(s).items() if v['adult']])

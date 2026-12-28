@@ -1,103 +1,75 @@
-// トップページのバナー: 音ゲー風のアニメーション（canvas に描くだけ。音は出ない）
-// キーの形のノーツ（D F J K）が右から流れ、判定の枠で叩かれる。下はキーボード。ライト / ダークで色が変わる
+// トップページのバナー: 横スクロールゲーム風のドット絵（絵は banner/、書き出しは scripts/banner_art.py）
+// 冒険者が歩き、山・丘・手前の景色がそれぞれ違う速さで流れる。ライトは昼（雲）、ダークは夜（またたく星・流れ星）
 // 見えていない間は止める。端末で「動きを減らす」にしている人には、止まった絵を出す
 (function(){
   const cv=document.getElementById('bannerCv'); if(!cv||!cv.getContext) return;
   const g=cv.getContext('2d'), root=document.documentElement;
-  const BPM=150, S16=60/BPM/4, SPEED=166, JX=74, LY=33, LH=39, CY=LY+LH/2; // 高さ 100 の座標で描く
-  const RED='#f0434a', BLUE='#2f9be8', RED2='#b3242c', BLUE2='#1a69a8', YEL='#ffd23f';
-  // 1 文字 = 16 分音符。大文字の B は大きいノーツ
-  const CHART=('F...J...D...K...'+'F.J.K...F.J.D...'+'F.JFK...J.FJD...'+'FJKD..J.B.......'+
-               'F.K.J.D.F.K.J.D.'+'F.JFK.D.J.FJD.K.'+'FJKDF...JFDKJ...'+'FJFKDKJ.B.......').split('');
-  const N=CHART.length, LOOP=N*S16, notes=[];
-  CHART.forEach((c,i)=>{ if(c!=='.') notes.push({t:i*S16,k:c==='B'?'F':c,big:c==='B',n:notes.length}); });
-  const isRed=k=>k==='F'||k==='J';
-  const KEYS='ASDFGHJKL'.split('');
+  const UW=250, UH=250/3;                      // 1 ドット = 1 とした、バナーの大きさ
+  const V={far:1.5,mid:4,near:15,clouds:2.2};  // 流れる速さ（ドット / 秒）
+  const STEP=.2;                               // 歩くコマの長さ（秒）
+  const TH={
+    day:{sky:['#9bdcff','#d8f1ff'],orb:'sun',back:'clouds',roof:'#e0574f',pole:'#6b5a4a'},
+    night:{sky:['#0b1030','#1a2458'],orb:'moon',back:'stars',roof:'#7a3558',pole:'#4a4f7d'}};
+  const SIZE={far:[320,46],mid:[320,46],near:[320,46],clouds:[240,34],stars:[160,40],sun:[18,18],moon:[18,18],hero:[20,12]};
   const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x);};
-  let W=300, k=1;
-  function size(){
-    const r=cv.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1);
-    cv.width=Math.max(1,Math.round(r.width*d)); cv.height=Math.max(1,Math.round(r.height*d));
-    k=cv.height/100; W=cv.width/k;
+  const imgs={}, spr={}; let k=1, theme='', ready=false;
+  const load=n=>imgs[n]||(imgs[n]=new Promise((ok,ng)=>{const i=new Image(); i.onload=()=>ok(i); i.onerror=ng; i.src='banner/'+n+'.svg';}));
+  const names=t=>[t+'-far',t+'-mid',t+'-near',TH[t].orb,TH[t].back,'hero'];
+  const now0=()=>root.dataset.theme==='dark'?'night':'day';
+  // 今の大きさに合わせて、絵を 1 枚ずつ描いておく（毎回の描画は写すだけ）
+  function bake(t){
+    return Promise.all(names(t).map(n=>load(n).then(im=>{
+      const s=SIZE[n.replace(/^(day|night)-/,'')], c=document.createElement('canvas'); c.width=Math.max(1,Math.round(s[0]*k)); c.height=Math.max(1,Math.round(s[1]*k));
+      const x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(im,0,0,c.width,c.height); spr[n]=c;
+    })));
   }
-  function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
-  // キーキャップ。press: 0〜1 で沈む
-  function cap(x,y,s,top,side,label,ink,press){
-    const d=s*.13, p=(press||0)*d;
-    g.fillStyle=side; rr(x-s/2,y-s/2+d*.6,s,s,s*.2); g.fill();
-    g.fillStyle=top; rr(x-s/2,y-s/2-d*.6+p,s,s-d*.2,s*.2); g.fill();
-    g.fillStyle='rgba(255,255,255,.22)'; rr(x-s*.38,y-s*.42-d*.6+p,s*.76,s*.2,s*.1); g.fill();
-    if(label){ g.fillStyle=ink; g.font='800 '+(s*.52)+'px "Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(label,x,y+s*.03-d*.6+p); }
-  }
+  function box(x,y,w,h,c){ g.fillStyle=c; const a=Math.round(x*k),b=Math.round(y*k); g.fillRect(a,b,Math.round((x+w)*k)-a,Math.round((y+h)*k)-b); }
+  function tile(n,off,y){ const c=spr[n]; if(!c) return; let x=-Math.round((off*k)%c.width); if(x>0) x-=c.width; for(;x<cv.width;x+=c.width) g.drawImage(c,x,Math.round(y*k)); }
+  // 層の中の位置 x（0〜320）を、画面の位置にする
+  const at=(x,off)=>{let p=(x-off)%320; if(p<-20) p+=320; return p;};
   function frame(T){
-    const dark=root.dataset.theme==='dark', beat=T/(S16*4), bp=beat-Math.floor(beat), kick=Math.pow(1-bp,3);
-    const cyc=Math.floor(T/LOOP), lt=T-cyc*LOOP;
-    g.setTransform(k,0,0,k,0,0);
-    // 背景: ゆっくり流れる斜めの帯
-    g.fillStyle=dark?'#141a3c':'#58c4f5'; g.fillRect(0,0,W,100);
-    g.fillStyle=dark?'#1b2350':'#74d0f8';
-    const off=(T*9)%36;
-    for(let x=-60-off;x<W+40;x+=36){ g.beginPath(); g.moveTo(x+30,0); g.lineTo(x+48,0); g.lineTo(x+18,LY); g.lineTo(x,LY); g.fill(); }
-    // イコライザー
-    const bw=5.2, nb=Math.ceil(W/bw);
-    for(let i=0;i<nb;i++){
-      const a=.5+.5*Math.sin(T*(2.1+rnd(i)*3.4)+rnd(i+50)*6.3), h=3+a*13*(.55+.45*rnd(i+9))+kick*7*rnd(i+Math.floor(beat)*7);
-      g.fillStyle=dark?'rgba(120,150,255,.55)':'rgba(255,255,255,.75)'; g.fillRect(i*bw+.8,LY-h,bw-1.6,h);
+    const t=theme, P=TH[t], Y=UH-46, o={far:15+T*V.far,mid:15+T*V.mid,near:15+T*V.near};
+    const sky=g.createLinearGradient(0,0,0,cv.height*.75); sky.addColorStop(0,P.sky[0]); sky.addColorStop(1,P.sky[1]); g.fillStyle=sky; g.fillRect(0,0,cv.width,cv.height);
+    if(t==='day') tile('clouds',5+T*V.clouds,14/6);
+    else{
+      tile('stars',T*.25,0); tile('stars',T*.25,40);
+      for(let i=0;i<16;i++){ const a=Math.sin(T*(1.2+rnd(i)*2)+rnd(i+40)*6.3); if(a>.35){ const x=rnd(i+80)*UW, y=3+rnd(i+120)*44, c=i%3?'#fff6c8':'#c9d4ff'; box(x,y,1,1,c); if(a>.8&&i%2){box(x-1,y,3,1,c);box(x,y-1,1,3,c);} } }
+      const q=T%9; if(q<.7){ const s=Math.floor(T/9), x=60+rnd(s)*130-q*70, y=6+rnd(s+5)*12+q*32; for(let i=0;i<9;i++){ g.globalAlpha=(1-i/9)*Math.min(1,(.7-q)*5); box(x+i*1.6,y-i*.74,1.3,1.3,'#fff6c8'); } g.globalAlpha=1; }
     }
-    // レーン
-    g.fillStyle=dark?'#0a0d1f':'#1c2340'; g.fillRect(0,LY,W,LH);
-    g.fillStyle='rgba(255,255,255,'+(.05+kick*.05)+')'; g.fillRect(0,LY+3,W,LH-6);
-    // 小節線
-    const bar=S16*16;
-    for(let n=Math.floor((T-1)/bar);n*bar<T+W/SPEED;n++){ const x=JX+(n*bar-T)*SPEED; if(x>-2){ g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(x-.4,LY+3,.8,LH-6); } }
-    g.fillStyle=dark?'#6f83ff':'#fff'; g.fillRect(0,LY,W,1.4); g.fillRect(0,LY+LH-1.4,W,1.4);
-    // 直前に叩いたノーツ
-    let last=null,lastC=0; const press={};
-    for(let c=cyc;c>=Math.max(0,cyc-1);c--) for(const n of notes){ const dt=T-(c*LOOP+n.t); if(dt<0) continue; if(!last||dt<last.dt){last={dt,n};lastC=c*notes.length+n.n+1;} if(dt<.16) press[n.k]=Math.max(press[n.k]||0,1-dt/.16); }
-    const hit=last&&last.dt<.3?last:null;
-    // 判定の枠
-    if(hit&&hit.dt<.18){ const a=1-hit.dt/.18; g.fillStyle=isRed(hit.n.k)?'rgba(240,67,74,'+a*.3+')':'rgba(47,155,232,'+a*.3+')'; g.fillRect(0,LY+1.4,JX+24,LH-2.8); }
-    const js=27*(1+kick*.05); g.lineWidth=1.6; g.strokeStyle='rgba(255,255,255,.9)'; rr(JX-js/2,CY-js/2,js,js,js*.22); g.stroke();
-    g.fillStyle='rgba(255,255,255,.14)'; g.fill();
-    // ノーツ（遠いものから描く）
-    for(let c=cyc+1;c>=cyc;c--) for(let i=notes.length-1;i>=0;i--){ const n=notes[i], x=JX+(c*LOOP+n.t-T)*SPEED; if(x<JX||x>W+25) continue; const red=isRed(n.k); cap(x,CY,n.big?31:21,red?RED:BLUE,red?RED2:BLUE2,n.k,'#fff',0); }
-    // 叩いた瞬間の光
-    if(hit){
-      const q=hit.dt/.3, e=1-Math.pow(1-q,2), red=isRed(hit.n.k), col=red?'240,67,74':'47,155,232', b=hit.n.big?1.5:1;
-      g.lineWidth=2.6*(1-q); g.strokeStyle='rgba(255,255,255,'+(1-q)+')'; const s=(24+e*20)*b; rr(JX-s/2,CY-s/2,s,s,s*.24); g.stroke();
-      for(let i=0;i<(hit.n.big?16:9);i++){ const a=rnd(lastC*13+i)*6.283, r=(9+e*(14+rnd(lastC+i*7)*16))*b, z=3.4*(1-q); g.fillStyle=i%3?'rgba('+col+','+(1-q)+')':'rgba(255,210,63,'+(1-q)+')'; g.save(); g.translate(JX+Math.cos(a)*r,CY+Math.sin(a)*r*.8); g.rotate(a+e*2); g.fillRect(-z/2,-z/2,z,z); g.restore(); }
-    }
-    // コンボ
-    if(last){
-      const up=Math.max(0,1-last.dt/.12), c=(lastC-1)%999+1;
-      g.textAlign='center'; g.textBaseline='alphabetic'; g.lineJoin='round';
-      const txt=(s,x,y,sz,f)=>{ g.font='italic 900 '+sz+'px "Arial Black","Helvetica Neue",Arial,sans-serif'; g.lineWidth=sz*.26; g.strokeStyle=dark?'#0a0d1f':'#1c2340'; g.strokeText(s,x,y); g.fillStyle=f; g.fillText(s,x,y); };
-      txt(String(c),JX,22-up*1.6,17*(1+up*.12),'#fff'); txt('COMBO',JX,29.5,5.6,YEL);
-      if(last.dt<.34){ g.globalAlpha=Math.min(1,(.34-last.dt)*8); txt('PERFECT',JX+48,27-Math.min(1,last.dt/.1)*3,8.4,YEL); g.globalAlpha=1; }
-    }
-    // キーボード
-    const ky=LY+LH; g.fillStyle=dark?'#20264a':'#c9d3e2'; g.fillRect(0,ky,W,100-ky);
-    const ks=22, gap=3, x0=W/2-4*(ks+gap); // A S D F G H J K L の G が真ん中
-    for(let i=-Math.ceil(W/(ks+gap));i<Math.ceil(W/(ks+gap))+9;i++){
-      const x=x0+i*(ks+gap); if(x<-ks||x>W+ks) continue; const l=KEYS[i]||'', on=l==='D'||l==='F'||l==='J'||l==='K', p=press[l]||0, red=isRed(l);
-      if(p&&on){ g.fillStyle=(red?'rgba(240,67,74,':'rgba(47,155,232,')+p*.7+')'; rr(x-ks/2-3,ky+3-1,ks+6,ks+10,7); g.fill(); }
-      cap(x,ky+17,ks,on?(red?RED:BLUE):(dark?'#39427a':'#fff'),on?(red?RED2:BLUE2):(dark?'#2a3160':'#a3b0c6'),l,on?'#fff':(dark?'#aab4ee':'#7c89a3'),p);
-    }
+    if(spr[P.orb]) g.drawImage(spr[P.orb],Math.round((UW-25-18)*k),Math.round(56/6*k));
+    tile(t+'-far',o.far,Y); tile(t+'-mid',o.mid,Y);
+    // 城の旗と、風車の羽根
+    const f=Math.floor(T/.28)%2, cx=at(182,o.mid);
+    for(const i of [0,6,12]){ box(cx+i,Y+17,f?2:1,1,P.roof); box(cx+i,Y+18,f?1:2,1,P.roof); }
+    const mx=at(98,o.mid), my=Y+22, B=Math.floor(T/.22)%2?[[0,-2],[0,-1],[-2,0],[-1,0],[1,0],[2,0],[0,1],[0,2]]:[[-2,-2],[2,-2],[-1,-1],[1,-1],[-1,1],[1,1],[-2,2],[2,2]];
+    B.forEach(b=>box(mx+b[0],my+b[1],1,1,P.pole)); box(mx,my,1,1,P.pole);
+    tile(t+'-near',o.near,Y);
+    const fx=at(238,o.near); box(fx,Y+33,2,1,'#ffd21f'); box(fx,Y+34,f?2:3,1,'#ffd21f'); box(fx,Y+35,f?3:2,1,'#ffd21f');
+    // 冒険者。ときどき跳ねる
+    const j=T%6.5, up=j>5.8?Math.sin((j-5.8)/.7*Math.PI)*9:0, h=spr.hero;
+    if(h){ const w=h.width/2, n=up?0:Math.floor(T/STEP)%2; g.drawImage(h,Math.round(n*w),0,Math.floor(w),h.height,Math.round(50*k),Math.round((UH-34/6-12-up)*k),Math.floor(w),h.height); }
   }
   const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)');
-  let raf=0, vis=true, base=performance.now()-4000, stop=0;
+  let raf=0, vis=true, base=performance.now(), stop=0;
   const now=()=>(performance.now()-base)/1000;
-  function loop(){ raf=0; if(!vis||document.hidden) return; frame(now()); raf=requestAnimationFrame(loop); }
-  function draw(){ // 止まった絵を描くか、動かすか
-    if(still&&still.matches){ cancelAnimationFrame(raf); raf=0; frame(5.63); return; }
+  function loop(){ raf=0; if(!vis||document.hidden||!ready) return; frame(now()); raf=requestAnimationFrame(loop); }
+  function draw(){
+    if(!ready) return;
+    if(still&&still.matches){ cancelAnimationFrame(raf); raf=0; frame(0); return; }
     if(vis&&!document.hidden){ if(stop){base+=performance.now()-stop; stop=0;} if(!raf) raf=requestAnimationFrame(loop); }
     else { if(!stop) stop=performance.now(); cancelAnimationFrame(raf); raf=0; }
   }
-  size(); draw();
-  if(window.ResizeObserver) new ResizeObserver(()=>{size(); if(raf===0||still&&still.matches) draw(); else frame(now());}).observe(cv); else addEventListener('resize',()=>{size();draw();});
+  function setup(){
+    const r=cv.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1), w=Math.max(1,Math.round(r.width*d)), hh=Math.max(1,Math.round(r.height*d)), t=now0(), nk=w/UW;
+    if(cv.width===w&&cv.height===hh&&t===theme&&ready) return;
+    k=nk;
+    bake(t).then(()=>{ if(t!==now0()||k!==nk) return; if(cv.width!==w||cv.height!==hh){cv.width=w; cv.height=hh;} theme=t; ready=true; g.imageSmoothingEnabled=false; frame(still&&still.matches?0:stop?(stop-base)/1000:now()); draw(); }).catch(()=>{});
+  }
+  setup();
+  if(window.ResizeObserver) new ResizeObserver(setup).observe(cv); else addEventListener('resize',setup);
   if(window.IntersectionObserver) new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting; draw();}).observe(cv);
   document.addEventListener('visibilitychange',draw);
   if(still&&still.addEventListener) still.addEventListener('change',draw);
-  new MutationObserver(()=>{if(!raf) draw();}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  new MutationObserver(setup).observe(root,{attributes:true,attributeFilter:['data-theme']});
   window.__banner=frame; // 確認用
 })();

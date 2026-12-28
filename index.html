@@ -103,6 +103,7 @@ section{padding:40px 0}
 /* 記事カード風のグリッド */
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px 24px}
 .item{display:flex;flex-direction:column;min-width:0}
+.item h3 .nb{display:inline-block}
 .item .thumb{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--soft);border:1px solid var(--edge)}
 .item .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .item .thumb .kind{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;line-height:1;padding:5px 8px;border-radius:4px;background:rgba(8,19,26,.75);color:#fff}
@@ -255,7 +256,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       </a>
       <a class="item" href="https://gamepricechecker.github.io/" id="priceLink">
         <div class="thumb"><img src="thumbs/gamepricechecker.jpg" alt="" loading="lazy"></div>
-        <h3 data-en="GAME PRICE CHECKER">GAME PRICE CHECKER</h3>
+        <h3 data-en="GAME PRICE CHECKER &lt;span class='nb'&gt;-Game price comparison-&lt;/span&gt;">GAME PRICE CHECKER <span class="nb">-ゲーム価格比較サイト-</span></h3>
         <p data-en="Compares game prices in Japan across Steam, Switch, PlayStation, Xbox and more, and lists games that are free right now.">Steam・Switch・PlayStation・Xbox などの価格を比べて、一番安いストアがわかるゲーム価格比較サイトです。無料配布中のゲームも見られます。</p>
       </a>
       <a class="item" href="https://taikocharteditor.github.io/" id="taikoEdLink">

@@ -32,6 +32,7 @@ async function check(){
     if(lower) w.low=best.p;
     changed=true;
     const n=w.news;
+    if(state.en){const free=p=>p?'¥'+p.toLocaleString('en-US'):'Free'; await self.registration.showNotification((start?'On sale: ':'New lowest price: ')+w.title,{body:free(n.p)+' at '+n.s+(start?' (-'+n.off+'%, regular '+free(n.from)+')'+(n.best?' Lowest price so far':''):' (lowest so far was '+free(was)+')'),icon:'icon-192.png',tag:'low-'+w.k}); continue;}
     await self.registration.showNotification((start?'セール開始: ':'最低価格を更新: ')+w.title,{body:n.s+'で'+yen(n.p)+(start?'（-'+n.off+'%、通常 '+yen(n.from)+'）'+(n.best?' これまでの最低価格です':''):'（これまでの最低 '+yen(was)+'）'),icon:'icon-192.png',tag:'low-'+w.k});
   }
   if(changed) await box.put(KEY,new Response(JSON.stringify(state)));

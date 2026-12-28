@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gamepricechecker/catalog-*.json gamepricechecker/ps-edition.json gamepricechecker/ov-prices.json gamepricechecker/adult.json gamepricechecker/low gamepricechecker/info gamepricechecker/history gamepricechecker/img
+          git add gamepricechecker/catalog-*.json gamepricechecker/ps-edition.json gamepricechecker/ov-prices.json gamepricechecker/adult.json gamepricechecker/names-en.json gamepricechecker/low gamepricechecker/info gamepricechecker/info-en gamepricechecker/history gamepricechecker/img
           if git diff --cached --quiet; then
             echo "変更なし"
           else

@@ -8,7 +8,7 @@
 # 通常価格も 0 のものは、もともと無料のゲーム。Epic と itch.io だけはドル価格（小数）で、ページ側で円に換算する
 # 発売日 = エポックからの日数。Switch は評価が公開されておらず、発売日も一覧の「新しい順」の位置から推定する。Steam だけ、最後に英語の題名が付く（日本語と違うとき）
 import base64, html, json, os, re, sys, threading, time, urllib.parse
-from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_items, steam_item, steam_query, steam_names, STEAM_DATA, NOW, DAY, CS, \
+from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_items, steam_item, steam_query, steam_names, STEAM_DATA, brief, NOW, DAY, CS, \
     norm, same, ps_parse, genres, XB_SALE, ns_info, ps_page, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
 
 INFO = {}            # 今回わかった説明
@@ -346,7 +346,11 @@ def pc_full():
         rank.setdefault(x['appid'], len(rank))
     for n, x in enumerate(steam_query(12, coming_soon_only=True, limit=3000)):       # 予約中のものは、人気順のあいだに混ぜる
         rank.setdefault(x['appid'], n * 8 + 40)
-    en = {x['appid']: x['name'] for x in steam_query(2, lang='english', released_only=True) if x.get('name')}
+    en, en_d = {}, {}
+    for x in steam_query(2, {'include_basic_info': True}, 'english', released_only=True):
+        if x.get('name'):
+            en[x['appid']] = x['name']
+            en_d[x['appid']] = brief((x.get('basic_info') or {}).get('short_description'), 300)
     if len(en) < 100000:
         raise RuntimeError(f'Steam の英語の題名が {len(en)} 本しか読めない')
     other = {}           # ほかのストアにある題名 → 通常価格（円）。0 = 比べられない
@@ -374,6 +378,12 @@ def pc_full():
                 STEAM_REST[app] = x['p']
     items.sort(key=lambda i: (rank.get(i[0], 10 ** 6), -i[10]))
     save('pc', items)
+    texts = {f'{n:02d}': {} for n in range(SHARDS)}      # 英語表示で使う、英語の説明（info-en/）
+    for i in items:
+        if en_d.get(i[0]):
+            texts[shard(f'a{i[0]}')][f'a{i[0]}'] = en_d[i[0]]
+    for n, d in texts.items():
+        save_rows(f'info-en/{n}.json', d)
     rest.sort()
     with open(os.path.join(DIR, 'catalog-st.json'), 'w', encoding='utf-8') as fp:
         rows = ',\n'.join(json.dumps(i, ensure_ascii=False, separators=(',', ':')) for i in rest)
@@ -701,6 +711,22 @@ def xb_full():
     save('xb', keep_missing(rows, old, 0 if len(rows) < len(old) * .9 else 1))
 
 
+def xb_names():
+    """names-en.json = {Xbox の番号: 英語の題名（日本語と違うものだけ。"" = 同じ・見つからない）}。英語表示で使う。まだ調べていない作品だけ調べる"""
+    names, items = load_json('names-en.json', {}), load('xb')['items']
+    todo = [i for i in items if i[0] not in names]
+    for part in chunks(todo, 20):
+        d = get('https://displaycatalog.mp.microsoft.com/v7.0/products?' + urllib.parse.urlencode(
+            {'bigIds': ','.join(i[0] for i in part), 'market': 'JP', 'languages': 'en-US', 'fieldsTemplate': 'Browse'}), .4)
+        got = {p['ProductId'].upper(): (p.get('LocalizedProperties') or [{}])[0].get('ProductTitle') or '' for p in d.get('Products', [])}
+        for i in part:
+            t = got.get(i[0].upper(), '')
+            names[i[0]] = t if t and norm(t) != norm(i[1]) else ''
+    live = {i[0] for i in items}
+    save_rows('names-en.json', {k: v for k, v in names.items() if k in live})
+    print('xb: 英語の題名', len(todo), '本を調べた /', sum(map(bool, names.values())), '本', flush=True)
+
+
 # ---------- 説明・価格の記録 ----------
 def shard(key):
     n = 0
@@ -808,6 +834,11 @@ def main():
         t.start()
     for t in ts:
         t.join()
+    if mode in ('full', 'prices') or set(mode.split(',')) & {'xb', 'xben'}:
+        try:
+            xb_names()
+        except Exception as e:
+            print('xb: 英語の題名を読めなかった:', repr(e)[:200], file=sys.stderr)
     if jobs and len(failed) == len(jobs):
         sys.exit('すべて失敗')
     save_adult()

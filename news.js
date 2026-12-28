@@ -4,7 +4,7 @@ window.SITE_NEWS=[
  {
   "d": "2026/12/28",
   "t": "「GAME PRICE CHECKER」を公開しました。Steam・Switch・PlayStation・Xbox などのゲームの価格を比べられます。無料配布中のゲームも見られます",
-  "en": "Released GAME PRICE CHECKER, a site for comparing game prices in Japan across Steam, Switch, PlayStation, Xbox and more (Japanese only)"
+  "en": "Released GAME PRICE CHECKER, a site for comparing game prices in Japan across Steam, Switch, PlayStation, Xbox and more"
  },
  {
   "d": "2026/12/26",

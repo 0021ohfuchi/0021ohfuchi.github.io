@@ -1,9 +1,18 @@
-import json,time,urllib.request
-from fetch_game_deals import get,UA
+import time,urllib.request,urllib.error,json,urllib.parse
+from fetch_game_deals import UA
 print('## start')
-S=[s for s in get('https://www.cheapshark.com/api/1.0/stores',1.5) if s['isActive']]; print([(s['storeID'],s['storeName']) for s in S])
-def cnt(q):
-    r=urllib.request.urlopen(urllib.request.Request('https://www.cheapshark.com/api/1.0/deals?pageSize=1&'+q,headers={'User-Agent':UA})); time.sleep(1.5); return r.headers.get('X-Total-Page-Count'),{k:v for k,v in r.headers.items() if 'imit' in k.lower()}
-for s in S: print(s['storeName'],cnt('storeID='+s['storeID']),cnt('storeID='+s['storeID']+'&onSale=1')[0])
-for q in ('storeID=15&lowerPrice=0&upperPrice=5','storeID=15&lowerPrice=5&upperPrice=10','storeID=15&lowerPrice=50'): print(q,cnt(q))
-d=get('https://www.cheapshark.com/api/1.0/deals?storeID=15&pageSize=60&pageNumber=20&sortBy=Title&lowerPrice=0&upperPrice=5',1.5); print(len(d),[(x['title'],x['steamAppID'],x['salePrice']) for x in d][:30])
+def q(u):
+    try:
+        r=urllib.request.urlopen(urllib.request.Request('https://www.cheapshark.com/api/1.0/'+u,headers={'User-Agent':UA}),timeout=60); b=r.read(); return 200,len(b),dict(r.headers)
+    except urllib.error.HTTPError as e: return e.code,e.read()[:300],dict(e.headers)
+a=q('stores'); print(a[0],a[2])
+pc=[i[0] for i in json.load(open('pcids.json'))]
+t=time.time()
+for n in range(140):
+    r=q('deals?'+urllib.parse.urlencode({'steamAppID':','.join(map(str,pc[n*60%4700:n*60%4700+60])),'storeID':1,'pageSize':60}))
+    if r[0]!=200: print(n,round(time.time()-t),r); break
+    time.sleep(1.5)
+else: print('140 ok',round(time.time()-t))
+for w in (30,60,60,120,300):
+    time.sleep(w); r=q('stores'); print('after',w,r[0],r[2].get('Retry-After'))
+    if r[0]==200: break

@@ -45,9 +45,9 @@
     B.forEach(b=>box(mx+b[0],my+b[1],1,1,P.pole)); box(mx,my,1,1,P.pole);
     tile(t+'-near',o.near,Y);
     const fx=at(238,o.near); box(fx,Y+33,2,1,'#ffd21f'); box(fx,Y+34,f?2:3,1,'#ffd21f'); box(fx,Y+35,f?3:2,1,'#ffd21f');
-    // 冒険者。ときどき跳ねる
-    const j=T%6.5, up=j>5.8?Math.sin((j-5.8)/.7*Math.PI)*9:0, h=spr.hero;
-    if(h){ const w=h.width/2, n=up?0:Math.floor(T/STEP)%2; g.drawImage(h,Math.round(n*w),0,Math.floor(w),h.height,Math.round(50*k),Math.round((UH-34/6-12-up)*k),Math.floor(w),h.height); }
+    // 冒険者
+    const h=spr.hero;
+    if(h){ const w=h.width/2, n=Math.floor(T/STEP)%2; g.drawImage(h,Math.round(n*w),0,Math.floor(w),h.height,Math.round(50*k),Math.round((UH-34/6-12)*k),Math.floor(w),h.height); }
   }
   const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)');
   let raf=0, vis=true, base=performance.now(), stop=0;

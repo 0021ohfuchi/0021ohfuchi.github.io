@@ -329,7 +329,7 @@ def pc_items(ids):
     for app, x in steam_items(ids).items():
         if x.get('adult'):
             ADULT.add(app)
-        if x['type'] != 0 or x.get('adult') or 'p' not in x:
+        if x['type'] != 0 or 'p' not in x:
             continue
         img = (x.get('img') or '').split('?')[0]
         out.append([app, x['ja'], x['p'], x['n'], x.get('e', 0), img[len(PC_IMG):] if img.startswith(PC_IMG) else '', 0, x['gn'], x['day'], *x['rv']])
@@ -420,7 +420,7 @@ def ep_full():
         s = steam.get(app)
         if s and s['adult']:
             ADULT.add(app)
-        if s and (s['type'] != 0 or s['adult']):
+        if s and s['type'] != 0:
             continue
         one = bool(s) and norm(en.get(app)) == norm(t)      # デラックス版などは、Steam の通常版の番号が付いていることがある
         if not one and not ep_game(t, heads, often):
@@ -515,7 +515,7 @@ def ov_full():
     rows, day = [], day_of(NOW)
     for g, (t, a, *deals) in found.items():
         i = steam.get(a) or {}
-        if not (g in ep or (a in pc or i and i['type'] == 0 and not i['adult']) and (main.get(a) == g or WHOLE.search(t) and not ADDON.search(t))):
+        if not (g in ep or (a in pc or i and i['type'] == 0) and (main.get(a) == g or WHOLE.search(t) and not ADDON.search(t))):
             continue
         one = bool(a) and main.get(a) == g and (g not in ep or ep[g][6] == a)
         key = f'a{a}' if one else f'g{g}'
@@ -566,7 +566,7 @@ def cs_full():
 
 
 def adult_scan():
-    apps = sorted({v[1] for v in load_json('ov-prices.json', {}).values() if v[1]} - {i[0] for i in load('pc')['items']})
+    apps = sorted({v[1] for v in load_json('ov-prices.json', {}).values() if v[1]} | {i[6] for i in load('ep')['items'] if i[6]})
     ADULT.update(a for a, x in steam_items(apps).items() if x['adult'])
 
 

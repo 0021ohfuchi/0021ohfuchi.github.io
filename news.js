@@ -2,6 +2,11 @@
 // en: 英語で見たときに出す文（無ければ日本語の t を出す）
 window.SITE_NEWS=[
  {
+  "d": "2026/12/28",
+  "t": "「GAME PRICE CHECKER」を公開しました。Steam・Switch・PlayStation・Xbox などのゲームの価格を比べられます。無料配布中のゲームも見られます",
+  "en": "Released GAME PRICE CHECKER, a site for comparing game prices in Japan across Steam, Switch, PlayStation, Xbox and more (Japanese only)"
+ },
+ {
   "d": "2026/12/26",
   "t": "「録画トラックカッター」を公開しました。録画した動画のカットと、音声トラックの移動・削除・合成・音量調整ができます",
   "en": "Released Recording Track Cutter, a tool for cutting recorded videos and editing their audio tracks"

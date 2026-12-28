@@ -1,5 +1,5 @@
 # 「ゲーム最安チェッカー」（/game-deals/）の検索に使う、セール中でないものも含めた全作品の一覧を作る。
-# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作）・catalog-xb.json（Xbox）・catalog-gog.json（GOG）・catalog-ep.json（Epic Games）・catalog-it.json（itch.io の人気作）に書く。
+# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作）・catalog-xb.json（Xbox）・catalog-gog.json（GOG）・catalog-ep.json（Epic Games）・catalog-it.json（itch.io の人気作）・catalog-ov.json（海外ストア）に書く。
 # 作品の説明は info/、価格の記録は history/ に、64個に分けて書く（ページでは開いた作品の分だけ読み込む）。
 # GitHub Actions（.github/workflows/game-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
 #   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
@@ -393,7 +393,7 @@ def ep_full():
     found = {}
     for a, b in zip(EP_RANGE, EP_RANGE[1:]):
         for n in range(50):
-            r = get(CS + f'deals?storeID=25&pageSize=60&pageNumber={n}&lowerPrice={a}&upperPrice={b}', 1.5)
+            r = shark(f'deals?storeID=25&pageSize=60&pageNumber={n}&lowerPrice={a}&upperPrice={b}')
             found.update({x['gameID']: x for x in r if float(x['normalPrice']) > 0})
             if len(r) < 60:
                 break
@@ -429,6 +429,133 @@ def ep_full():
             INFO[f'a{app}'] = s['d']
     print('ep: 全', len(found), '件のうち、ゲーム', len(items), '本', flush=True)
     save('ep', items)
+
+
+# ---------- 海外ストア（Fanatical・GreenManGaming など） ----------
+SHARK_MAX = 320      # CheapShark に1回の実行で聞く回数。多すぎると止められるので、残りのストアは次の日に回す
+asked = 0
+
+
+def shark(path):
+    global asked
+    asked += 1
+    return get(CS + path, 2.4)
+
+
+def ov_full():
+    """CheapShark にある海外ストアの価格。評価の数が多い順に、ストアごとに3000本まで。前に調べたのが古いストアから順に調べる
+    ov-prices.json  … 番号 → [題名, Steam の番号, ストア, 価格, 通常価格, ストア, …]（集めたままの記録。ドル）
+    catalog-ov.json … [番号, Steam の番号, 題名, 画像, ジャンル, 発売日, Steam の円価格, 通常価格, ストア, 価格, 通常価格, ストア, …]。
+                      題名から Steam の通常価格までは、ほかの一覧に無い作品だけ（あれば空か 0）
+    low/NN.json     … 作品 → [番号, 0, 0, ストア, 記録を始めてからの最安, その日(0 = 記録の最初から), …]"""
+    names = {s['storeID']: s['storeName'] for s in shark('stores') if s['isActive']}
+    over = [i for i, n in names.items() if n not in ('Steam', 'GOG', 'Epic Games Store')]
+    seen = load_json('catalog-ov.json', {}).get('seen', {})
+    found = load_json('ov-prices.json', {})
+    for s in sorted(over, key=lambda s: seen.get(s, 0)):
+        if asked + 50 > SHARK_MAX:
+            print('ov:', names[s], 'は次回', flush=True)
+            continue
+        new = {}
+        try:
+            for n in range(50):
+                r = shark(f'deals?storeID={s}&steamRating=1&sortBy=Reviews&pageSize=60&pageNumber={n}')
+                for x in r:
+                    p, full = float(x['salePrice']), float(x['normalPrice'])
+                    if p > 0 and full > 0:
+                        new.setdefault(x['gameID'], [x['title'], int(x['steamAppID'] or 0), p, max(p, full)])
+                if len(r) < 60:
+                    break
+        except Exception as e:      # 途中で止められたら、読めた分だけ入れ替えて、残りのストアは次回に
+            print('ov:', names[s], '途中まで:', repr(e)[:100], file=sys.stderr, flush=True)
+            asked_out = True
+        else:
+            asked_out = False
+            for v in found.values():        # 最後まで読めたストアは、前の価格を消してから入れる
+                for n in range(2, len(v), 3):
+                    if v[n] == int(s):
+                        del v[n:n + 3]
+                        break
+            seen[s] = NOW
+        for g, (t, a, p, full) in new.items():
+            v = found.setdefault(g, [t, a])
+            for n in range(2, len(v), 3):
+                if v[n] == int(s):
+                    v[n + 1:n + 3] = [p, full]
+                    break
+            else:
+                v += [int(s), p, full]
+        print('ov:', names[s], len(new), '本', flush=True)
+        if asked_out:
+            break
+    found = {g: v for g, v in found.items() if len(v) > 2}
+    if len(found) < 1000:
+        raise RuntimeError(f'海外ストアの価格が {len(found)} 本しか読めない')
+    save_rows('ov-prices.json', found)
+
+    pc = {i[0]: i for i in load('pc')['items'] if i[3]}
+    ep = {str(i[0]): i for i in load('ep')['items']}
+    ep_app = {i[6] for i in ep.values() if i[6]}
+    more = sorted({v[1] for v in found.values() if v[1] and v[1] not in pc})
+    steam, en = steam_items(more), steam_names(more)
+    title = {**{a: {same(i[1]), same(i[11]) if len(i) > 11 else ''} for a, i in pc.items()}, **{a: {same(t)} for a, t in en.items()}}
+    main = {}                       # Steam の番号ごとの、通常版にあたる番号
+    rank = lambda g: (same(found[g][0]) not in title.get(found[g][1], ()), len(found[g][0]))
+    for g, v in found.items():
+        if v[1] and (v[1] not in main or rank(g) < rank(main[v[1]])):
+            main[v[1]] = g
+    low = {k: v for d in shards('low').values() for k, v in d.items()}
+    rows, day = [], day_of(NOW)
+    for g, (t, a, *deals) in found.items():
+        i = steam.get(a) or {}
+        if not (g in ep or (a in pc or i and i['type'] == 0 and not i['adult']) and (main.get(a) == g or WHOLE.search(t) and not ADDON.search(t))):
+            continue
+        one = bool(a) and main.get(a) == g and (g not in ep or ep[g][6] == a)
+        key = f'a{a}' if one else f'g{g}'
+        old = (low.get(key) or [0, 0, 0])[3:]
+        was = {old[n]: old[n + 1:n + 3] for n in range(0, len(old), 3)}
+        for n in range(0, len(deals), 3):
+            k, p = deals[n], deals[n + 1]
+            if k not in was:
+                was[k] = [p, 0]
+            elif p < was[k][0]:
+                was[k] = [p, day]
+        low[key] = [int(g), 0, 0, *(v for k in sorted(was) for v in (k, *was[k]))]
+        if g in ep or one and (a in pc or a in ep_app):
+            rows.append([int(g), a if one else 0, '', '', 0, 0, 0, 0, *deals])
+        else:
+            img = (i.get('img') or '').split('?')[0]
+            rows.append([int(g), a if one else 0, i.get('ja') if one and i.get('ja') else t, img[len(PC_IMG):] if img.startswith(PC_IMG) else '',
+                         i.get('gn') or (pc[a][7] if a in pc else 0), i.get('day', 0) if one else 0,
+                         i.get('p') or 0 if one else 0, i.get('n') or 0 if one else 0, *deals])
+    for i in ep.values():           # Epic の最安も同じところに
+        key = f'a{i[6]}' if i[6] else f'g{i[0]}'
+        v = low.setdefault(key, [i[0], 0, 0])
+        n = next((n for n in range(3, len(v), 3) if v[n] == 25), None)
+        if n is None:
+            v += [25, i[2], 0]
+        elif i[2] < v[n + 1]:
+            v[n + 1:n + 3] = [i[2], day]
+    os.makedirs(os.path.join(DIR, 'low'), exist_ok=True)
+    box = {f'{n:02d}': {} for n in range(SHARDS)}
+    for k, v in low.items():
+        box[shard(k)][k] = v
+    for n, d in box.items():
+        save_rows(f'low/{n}.json', d)
+    with open(os.path.join(DIR, 'catalog-ov.json'), 'w', encoding='utf-8') as fp:
+        fp.write('{"at":%d,"seen":%s,"stores":%s,"items":[\n%s\n]}\n' % (NOW, json.dumps(seen, separators=(',', ':')), json.dumps(names, separators=(',', ':')),
+                 ',\n'.join(json.dumps(i, ensure_ascii=False, separators=(',', ':')) for i in rows)))
+    print('ov:', len(rows), '本', {names[s]: sum(int(s) in i[8::3] for i in rows) for s in over}, flush=True)
+
+
+def cs_full():
+    """CheapShark に聞きすぎないよう、Epic は1日おきに。Epic を調べる日は、海外ストアを減らす"""
+    if NOW - load('ep')['at'] > 1.5 * DAY:
+        try:
+            ep_full()
+        except Exception as e:
+            print('ep: 失敗（前回のまま）:', repr(e)[:300], file=sys.stderr, flush=True)
+    ov_full()
 
 
 # ---------- itch.io ----------
@@ -604,13 +731,15 @@ def main():
     if mode == 'info':            # 説明だけ
         jobs = []
     elif mode != 'prices':
-        jobs = [('ns', ns_full), ('ps', ps_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_full), ('ep', ep_full), ('it', it_full)]
+        jobs = [('ns', ns_full), ('ps', ps_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_full), ('cs', cs_full), ('it', it_full)]
+        if 'ov' in mode.split(','):      # 海外ストアだけ
+            jobs.append(('ov', ov_full))
         if 'psfix' in mode:       # PlayStation の版の確認だけ
             jobs.append(('psfix', ps_fix))
-        if mode != 'full':        # ns / ps / pc / gog / xb / ep / it / psfix …  そのストアだけ作り直す（gog,pc のように並べてもよい）
+        if mode != 'full':        # ns / ps / pc / gog / xb / it / cs（Epic と海外ストア） / ov / psfix …  そのストアだけ作り直す（gog,pc のように並べてもよい）
             jobs = [j for j in jobs if j[0] in mode.split(',')]
     else:
-        jobs = [('ns', ns_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_sale), ('ps', ps_full), ('ep', ep_full), ('it', it_full)]
+        jobs = [('ns', ns_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_sale), ('ps', ps_full), ('cs', cs_full), ('it', it_full)]
     print('集めるもの:', [j[0] for j in jobs], flush=True)
     ts = [threading.Thread(target=run, args=j) for j in jobs]
     for t in ts:

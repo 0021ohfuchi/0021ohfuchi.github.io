@@ -646,6 +646,7 @@ def merge_games(lists, prev):
             for k in names:
                 by.setdefault(k, g)
     old = {i: g for g in prev for i in ids_of(g)}
+    price = {o['u']: o['p'] for g in prev for o in g['offers'] if o.get('y') and not o.get('pk')}      # 商品ごとの、前回の価格
     for g in out:
         g['offers'].sort(key=lambda o: o['p'])
         # 前回より円の最安値が下がった機種があれば印を付ける（3日間）
@@ -654,7 +655,8 @@ def merge_games(lists, prev):
             continue
         for h in ('PC', 'NS', 'PS', 'XB'):
             a, b = yen_low(was['offers'], h), yen_low(g['offers'], h)
-            if a and b and b < a:
+            # 同じ商品が安くなったときだけ。別の版（Switch 版など）が加わって最安が下がった場合は含めない
+            if a and b and b < a and any(o['p'] == b < price.get(o['u'], 0) for o in g['offers'] if o.get('y') and plat(o) == h):
                 g['drop'] = {'h': h, 'from': a, 'at': NOW}
         d = was.get('drop')
         if d and 'drop' not in g and NOW - d['at'] < 3 * DAY and yen_low(was['offers'], d['h']) == yen_low(g['offers'], d['h']):

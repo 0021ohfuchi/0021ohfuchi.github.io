@@ -7,10 +7,11 @@
 # 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル, 発売日, 評価(%), 評価の数]。発売日 -1 は発売前。並びは各ストアの人気順。
 # 通常価格も 0 のものは、もともと無料のゲーム。Epic と itch.io だけはドル価格（小数）で、ページ側で円に換算する
 # 発売日 = エポックからの日数。Switch は評価が公開されておらず、発売日も一覧の「新しい順」の位置から推定する。Steam だけ、最後に英語の題名が付く（日本語と違うとき）
-import base64, html, json, os, re, sys, threading, time, urllib.parse
+import base64, html, json, os, re, sys, threading, time, urllib.error, urllib.parse
 from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_search, steam_items, steam_names, NOW, DAY, CS, \
     norm, same, ps_parse, genres, XB_SALE, ns_info, ps_page, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
 
+MODE = sys.argv[1] if len(sys.argv) > 1 else 'full'
 INFO = {}            # 今回わかった説明
 RESET = set()        # 価格を通常版のものに直した作品。別の版の価格で付けた記録を捨てる
 SHARDS = 64
@@ -393,7 +394,7 @@ def ep_full():
     found = {}
     for a, b in zip(EP_RANGE, EP_RANGE[1:]):
         for n in range(50):
-            r = get(CS + f'deals?storeID=25&pageSize=60&pageNumber={n}&lowerPrice={a}&upperPrice={b}', 1.5)
+            r = shark(f'deals?storeID=25&pageSize=60&pageNumber={n}&lowerPrice={a}&upperPrice={b}')
             found.update({x['gameID']: x for x in r if float(x['normalPrice']) > 0})
             if len(r) < 60:
                 break
@@ -432,29 +433,45 @@ def ep_full():
 
 
 # ---------- 海外ストア（Fanatical・GreenManGaming など） ----------
+def shark(path):
+    """CheapShark は続けて聞くと止められるので、間を空ける。止められたら長めに待って、もう一度"""
+    for wait in (60, 120, 300, 600, 0):
+        try:
+            return get(CS + path, 2.6)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or not wait:
+                raise
+            print('CheapShark: 混んでいるので', wait, '秒待つ', flush=True)
+            time.sleep(wait)
+
+
 def ov_full():
     """CheapShark にある海外ストアの価格を、作品ごとにまとめて調べる。
     catalog-ov.json … [CheapShark の番号, Steam の番号, 題名, 画像, ジャンル, 発売日, Steam の円価格, 通常価格, ストア, 価格, 通常価格, ストア, …]（ドル）。
                       題名から Steam の通常価格までは、ほかの一覧に無い作品だけ（あれば空か 0）
     low/NN.json     … 作品 → [CheapShark の番号, PC 版の過去最安, その日時, ストア, 記録を始めてからの最安, その日(0 = 記録の最初から), …]"""
-    names = {s['storeID']: s['storeName'] for s in get(CS + 'stores', 1.5) if s['isActive']}
+    names = {s['storeID']: s['storeName'] for s in shark('stores') if s['isActive']}
     over = [i for i, n in names.items() if n not in ('Steam', 'GOG', 'Epic Games Store')]
     pc = {i[0]: i for i in load('pc')['items'] if i[3]}
     ep = {str(i[0]): i for i in load('ep')['items']}
     ep_app = {i[6] for i in ep.values() if i[6]}
     found = {}                      # 番号 → [題名, Steam の番号]
-    for part in chunks(list(pc), 60):
-        for x in get(CS + 'deals?' + urllib.parse.urlencode({'steamAppID': ','.join(map(str, part)), 'storeID': 1, 'pageSize': 60}), 1.5):
+    if MODE == 'prices':            # 毎日の更新では、前に見つけた作品の価格だけを調べ直す（週1回の full で新しい作品を探す）
+        found = load_json('ov-ids.json', {})
+    look = not found
+    for part in chunks(list(pc), 60) if look else ():
+        for x in shark('deals?' + urllib.parse.urlencode({'steamAppID': ','.join(map(str, part)), 'storeID': 1, 'pageSize': 60})):
             found[x['gameID']] = [x['title'], int(x['steamAppID'] or 0)]
     print('ov: Steam の一覧から', len(found), flush=True)
-    for s in over:                  # 評価のある作品（追加コンテンツはほとんど入らない）を、評価の数の多い順に
-        for n in range(50):
-            r = get(CS + f'deals?storeID={s}&steamRating=1&sortBy=Reviews&pageSize=60&pageNumber={n}', 1.5)
+    for s in over if look else ():  # 評価のある作品（追加コンテンツはほとんど入らない）を、評価の数の多い順に
+        for n in range(35):
+            r = shark(f'deals?storeID={s}&steamRating=1&sortBy=Reviews&pageSize=60&pageNumber={n}')
             for x in r:
                 found.setdefault(x['gameID'], [x['title'], int(x['steamAppID'] or 0)])
             if len(r) < 60:
                 break
         print('ov:', names[s], 'まで', len(found), flush=True)
+    save_rows('ov-ids.json', found)
     more = sorted({a for _, a in found.values() if a and a not in pc})
     steam, en = steam_items(more), steam_names(more)
     title = {**{a: {same(i[1]), same(i[11]) if len(i) > 11 else ''} for a, i in pc.items()}, **{a: {same(t)} for a, t in en.items()}}
@@ -471,7 +488,7 @@ def ov_full():
     low = {k: v for d in shards('low').values() for k, v in d.items()}
     rows, new, day = [], {}, day_of(NOW)
     for part in chunks(ids, 25):
-        r = get(CS + 'games?ids=' + ','.join(part), 1.5)
+        r = shark('games?ids=' + ','.join(part))
         for g, x in (r.items() if isinstance(r, dict) else ()):
             t, a = found.get(g) or [x['info']['title'], int(x['info'].get('steamAppID') or 0)]
             one = bool(a) and main.get(a, g) == g and (g not in ep or ep[g][6] == a)
@@ -687,7 +704,7 @@ def pc_full():
 
 
 def main():
-    mode = sys.argv[1] if len(sys.argv) > 1 else 'full'
+    mode = MODE
     failed = []
 
     def run(name, fn):

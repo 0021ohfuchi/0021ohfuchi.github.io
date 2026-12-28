@@ -81,7 +81,7 @@ header .wrap{position:relative;z-index:2}
 .turning #orb{opacity:0}
 #help{margin:2px 0 0 8px;padding:2px 10px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);font-size:12px;font-weight:700;cursor:pointer}
 html.wait body{visibility:hidden}
-#lang{margin:2px 0 0 6px;padding:2px 10px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);font-size:12px;font-weight:700;cursor:pointer}
+#lang{margin:2px 0 0 6px;padding:2px 7px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);font-size:12px;font-weight:700;cursor:pointer}
 dialog ul{margin:0 0 12px;padding-left:1.3em}
 dialog li{margin:0 0 6px;line-height:1.6}
 dialog h4{margin:14px 0 6px;font-size:14px}
@@ -240,7 +240,7 @@ footer p{margin:0 0 8px}
       <path fill="var(--tag-ink)" d="M322 8h12v4h-12zM318 12h4v4h-4zM334 12h4v4h-4zM318 16h4v4h-4zM318 20h4v4h-4zM318 24h4v4h-4zM318 28h4v4h-4zM334 28h4v4h-4zM322 32h12v4h-12zM342 8h4v4h-4zM358 8h4v4h-4zM342 12h4v4h-4zM358 12h4v4h-4zM342 16h4v4h-4zM358 16h4v4h-4zM342 20h20v4h-20zM342 24h4v4h-4zM358 24h4v4h-4zM342 28h4v4h-4zM358 28h4v4h-4zM342 32h4v4h-4zM358 32h4v4h-4zM366 8h20v4h-20zM366 12h4v4h-4zM366 16h4v4h-4zM366 20h16v4h-16zM366 24h4v4h-4zM366 28h4v4h-4zM366 32h20v4h-20zM394 8h12v4h-12zM390 12h4v4h-4zM406 12h4v4h-4zM390 16h4v4h-4zM390 20h4v4h-4zM390 24h4v4h-4zM390 28h4v4h-4zM406 28h4v4h-4zM394 32h12v4h-12zM414 8h4v4h-4zM430 8h4v4h-4zM414 12h4v4h-4zM426 12h4v4h-4zM414 16h4v4h-4zM422 16h4v4h-4zM414 20h8v4h-8zM414 24h4v4h-4zM422 24h4v4h-4zM414 28h4v4h-4zM426 28h4v4h-4zM414 32h4v4h-4zM430 32h4v4h-4zM438 8h20v4h-20zM438 12h4v4h-4zM438 16h4v4h-4zM438 20h16v4h-16zM438 24h4v4h-4zM438 28h4v4h-4zM438 32h20v4h-20zM462 8h16v4h-16zM462 12h4v4h-4zM478 12h4v4h-4zM462 16h4v4h-4zM478 16h4v4h-4zM462 20h16v4h-16zM462 24h4v4h-4zM470 24h4v4h-4zM462 28h4v4h-4zM474 28h4v4h-4zM462 32h4v4h-4zM478 32h4v4h-4z"/></g>
     </svg></h1>
     <p class="sub">ゲーム価格比較サイト</p>
-    <p id="updated">読み込み中…</p><button id="help" type="button">サイトについて</button><button id="lang" type="button" data-raw lang="en">English</button>
+    <p id="updated">読み込み中…</p><button id="help" type="button">サイトについて</button><button id="lang" type="button" data-raw>EN</button>
   </div>
   <form id="form" role="search">
     <input id="q" type="search" placeholder="検索" aria-label="ゲーム名" autocomplete="off">
@@ -1115,7 +1115,7 @@ footer p{margin:0 0 8px}
   };
   // 切り替えた瞬間に絵が抜けないよう、もう一方の絵も先に読んでおく
   addEventListener('load',()=>setTimeout(()=>(themeNow()==='dark'?['sun','day','field-day','clouds']:['moon','night','field-night','stars']).forEach(n=>{new Image().src='bg/'+n+'.svg';}),1500));
-  $('lang').textContent=EN?'日本語':'English'; $('lang').lang=EN?'ja':'en';
+  $('lang').textContent=EN?'JA':'EN'; $('lang').setAttribute('aria-label',EN?'Switch to Japanese':'英語で表示する'); $('lang').title=$('lang').getAttribute('aria-label');
   $('lang').onclick=()=>{try{localStorage.setItem('home.lang',EN?'ja':'en');}catch(e){} location.replace(location.pathname+(EN?'?lang=ja':'?lang=en')+location.hash);};
   $('help').onclick=()=>{$('about').showModal(); $('about').scrollTop=0;};
   $('aboutX').onclick=()=>$('about').close();
@@ -1131,7 +1131,7 @@ footer p{margin:0 0 8px}
       if(em) data=JSON.parse(em);
       else{const r=await fetch('data.json',{cache:'no-cache'}); if(!r.ok) throw new Error(r.status); data=await r.json();}
       const age=(now()-data.updated)/3600, u=$('updated');
-      u.textContent=date(data.updated,true)+' 更新'+(age>12?'（'+Math.floor(age)+'時間前。自動更新が止まっている可能性があります）':'');
+      u.textContent=date(data.updated,true).replace(' JST','')+' 更新'+(age>12?'（'+Math.floor(age)+'時間前。自動更新が止まっている可能性があります）':'');
       u.classList.toggle('old',age>12);
     }catch(e){$('updated').textContent='データを読み込めませんでした。時間をおいて開き直してください。';}
     // 使っている API のクレジット（各社の利用条件）

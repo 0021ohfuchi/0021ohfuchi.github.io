@@ -1,5 +1,5 @@
 # 「ゲーム最安チェッカー」（/game-deals/）の検索に使う、セール中でないものも含めた全作品の一覧を作る。
-# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作）・catalog-xb.json（Xbox）・catalog-gog.json（GOG）・catalog-ep.json（Epic Games）・catalog-it.json（itch.io の人気作）・catalog-ov.json（海外ストア）に書く。
+# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作と、ほかのストアにもある作品）・catalog-st.json（Steam の残り全部）・catalog-xb.json（Xbox）・catalog-gog.json（GOG）・catalog-ep.json（Epic Games）・catalog-it.json（itch.io の人気作）・catalog-ov.json（海外ストア）に書く。
 # 作品の説明は info/、価格の記録は history/ に、64個に分けて書く（ページでは開いた作品の分だけ読み込む）。
 # GitHub Actions（.github/workflows/game-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
 #   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
@@ -8,7 +8,7 @@
 # 通常価格も 0 のものは、もともと無料のゲーム。Epic と itch.io だけはドル価格（小数）で、ページ側で円に換算する
 # 発売日 = エポックからの日数。Switch は評価が公開されておらず、発売日も一覧の「新しい順」の位置から推定する。Steam だけ、最後に英語の題名が付く（日本語と違うとき）
 import base64, html, json, os, re, sys, threading, time, urllib.parse
-from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_search, steam_items, steam_names, NOW, DAY, CS, \
+from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_items, steam_item, steam_query, steam_names, STEAM_DATA, NOW, DAY, CS, \
     norm, same, ps_parse, genres, XB_SALE, ns_info, ps_page, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
 
 INFO = {}            # 今回わかった説明
@@ -16,8 +16,6 @@ ADULT = set()        # 今回見つけた、Steam で成人向けの印が付い
 RESET = set()        # 価格を通常版のものに直した作品。別の版の価格で付けた記録を捨てる
 SHARDS = 64
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals')
-STEAM_N = 5000       # Steam は人気順にこの本数まで
-STEAM_FREE = 1500    # Steam の、もともと無料のゲームはこの本数まで
 PS_ED = int(os.environ.get('PS_ED') or 600)     # PlayStation の、版ごとの価格を確かめるために開くページの数（1回の実行で）
 XB_CLICKS = 760      # Xbox の一覧で「もっと表示する」を押す回数の上限（1回25件）
 INFO_N = {'ns': int(os.environ.get('INFO_NS') or 400), 'ps': int(os.environ.get('INFO_PS') or 200)}   # 説明とジャンルを調べる本数（1回の実行で、人気順）
@@ -324,17 +322,65 @@ def ps_fix():
 
 
 # ---------- PC（Steam） ----------
-def pc_items(ids):
-    out = []
-    for app, x in steam_items(ids).items():
-        if x.get('adult'):
-            ADULT.add(app)
-        if x['type'] != 0 or 'p' not in x:
-            continue
-        img = (x.get('img') or '').split('?')[0]
-        out.append([app, x['ja'], x['p'], x['n'], x.get('e', 0), img[len(PC_IMG):] if img.startswith(PC_IMG) else '', 0, x['gn'], x['day'], *x['rv']])
-        INFO[f'a{app}'] = x['d']
-    return out
+STEAM_REST = {}      # catalog-st.json に入れた作品 {番号: 価格}
+
+
+def pc_full():
+    """Steam のゲームを全部（14万本ほど）。よく遊ばれているもの・ほかのストアにもあるものは catalog-pc.json、
+    残りは catalog-st.json（検索したときだけ読む）に入れる。残りの1作品 = [番号, 題名, 価格, 通常価格, セール終了, ジャンル, 発売日, 評価(%), 評価の数, 印(1 = 成人向け / 2 = 画像の場所が img/st-NNN.json にある), 英語の題名(違うとき)]"""
+    found = {}
+    for kind in ({'released_only': True}, {'coming_soon_only': True}):
+        for x in steam_query(2, STEAM_DATA, **kind) if 'released_only' in kind else steam_query(12, STEAM_DATA, limit=8000, **kind):
+            it = steam_item(x)
+            if it and it['type'] == 0 and 'p' in it and (it['n'] or 'released_only' in kind):      # 発売前のものは、予約の価格があるものだけ
+                found.setdefault(x['appid'], it)
+        print('pc:', *kind, len(found), '本', flush=True)
+    if len(found) < 100000:
+        raise RuntimeError(f'Steam の一覧が {len(found)} 本しか読めない')
+    apps = {v[1] for v in load_json('ov-prices.json', {}).values()} | {i[6] for i in load('ep')['items']}
+    more = sorted(({i[0] for i in load('pc')['items']} | apps) - set(found) - {0})      # 一覧に出てこないが、前に見つけたもの・ほかのストアの記録にあるもの
+    found.update({a: x for a, x in steam_items(more).items() if x['type'] == 0 and 'p' in x})
+    print('pc: 一覧に無いもの', len(more), '→', len(found), '本', flush=True)
+    rank = {}
+    for x in steam_query(12, released_only=True, limit=60000):
+        rank.setdefault(x['appid'], len(rank))
+    for n, x in enumerate(steam_query(12, coming_soon_only=True, limit=3000)):       # 予約中のものは、人気順のあいだに混ぜる
+        rank.setdefault(x['appid'], n * 8 + 40)
+    en = {x['appid']: x['name'] for x in steam_query(2, lang='english', released_only=True) if x.get('name')}
+    if len(en) < 100000:
+        raise RuntimeError(f'Steam の英語の題名が {len(en)} 本しか読めない')
+    other = {}           # ほかのストアにある題名 → 通常価格（円）。0 = 比べられない
+    for s in ('ns', 'ps', 'xb', 'gog', 'ep', 'it'):
+        for i in load(s)['items']:
+            for t in {i[1], i[11] if s == 'ep' and len(i) > 11 and i[11] else i[1]} if i[3] else ():
+                other.setdefault(same(t), []).append(0 if s in ('ep', 'it') else i[3])
+    items, rest, img = [], [], {}
+    for app, x in found.items():
+        jp, cnt, free, r = bool(re.search(r'[ぁ-んァ-ヶ]', x['ja'] + x['d'])), x['rv'][1], not x['n'], rank.get(app, 10 ** 6)      # jp = 日本語で紹介されている
+        name = en.get(app) if en.get(app) and norm(en[app]) != norm(x['ja']) else None
+        # 同じ題名の作品がほかのストアにある（知られていない作品は、価格が大きく違えば別のゲームとみなす）
+        twin = not free and any(cnt >= 100 or not n or n <= x['n'] * 3 and x['n'] <= n * 3 for t in {x['ja'], name or x['ja']} for n in other.get(same(t), ()))
+        path = (x.get('img') or '').split('?')[0]
+        path = path[len(PC_IMG):] if path.startswith(PC_IMG) else ''
+        if (cnt >= 1000 or jp and cnt >= 100 or r < 3000) if free else (cnt >= 200 or jp and cnt >= 30 or r < 8000 or twin or app in apps):
+            items.append([app, x['ja'], x['p'], x['n'], x.get('e', 0), path, int(x['adult']), x['gn'], x['day'], *x['rv']] + ([name] if name else []))
+            INFO[f'a{app}'] = x['d']
+        else:
+            far = bool(path) and path != f'{app}/header.jpg'
+            if far:
+                img.setdefault(app // 10 % 500, {})[app] = path
+            rest.append([app, x['ja'], x['p'], x['n'], x.get('e', 0), x['gn'], x['day'], *x['rv'], int(x['adult']) + 2 * far] + ([name] if name else []))
+            if x['n']:
+                STEAM_REST[app] = x['p']
+    items.sort(key=lambda i: (rank.get(i[0], 10 ** 6), -i[10]))
+    save('pc', items)
+    rest.sort()
+    with open(os.path.join(DIR, 'catalog-st.json'), 'w', encoding='utf-8') as fp:
+        rows = ',\n'.join(json.dumps(i, ensure_ascii=False, separators=(',', ':')) for i in rest)
+        fp.write(f'{{"at":{NOW},"items":[\n{rows}\n]}}\n')
+    for n in range(500):
+        save_rows(f'img/st-{n:03d}.json', img.get(n, {}))
+    print('pc: 検索用の残り', len(rest), '本 / 成人向けの印', sum(i[6] for i in items), '+', sum(i[9] & 1 for i in rest), '本', flush=True)
 
 
 # ---------- GOG ----------
@@ -682,6 +728,8 @@ def add_history(names):
                 record(hist[shard(k)], k, i[2])
             elif k not in hist[shard(k)]:       # まだ記録の無い作品は、一覧を作ったときの価格から始める
                 hist[shard(k)][k] = [d['at'] // 3600, i[2]]
+    for app, p in STEAM_REST.items():
+        record(hist[shard(f'a{app}')], f'a{app}', p)
     for n, d in hist.items():
         save_rows(f'history/{n}.json', d)
 
@@ -727,17 +775,6 @@ def add_info():
         info[shard(k)][k] = v[1]
     for n, d in info.items():
         save_rows(f'info/{n}.json', d)
-
-
-def pc_full():
-    top = steam_search({'filter': 'topsellers'}, STEAM_N)
-    items = pc_items(list(dict.fromkeys(top + steam_search({'filter': 'topsellers', 'maxprice': 'free'}, STEAM_FREE) + steam_search({'maxprice': 'free'}, STEAM_FREE))))
-    en = {i[0]: i[11] for i in load('pc')['items'] if len(i) > 11}
-    try:
-        en.update(steam_names([i[0] for i in items if i[0] not in en]))
-    except Exception as e:
-        print('pc: 英語の題名を読めなかった:', repr(e)[:150], file=sys.stderr)
-    save('pc', [i + [en[i[0]]] if en.get(i[0]) and norm(en[i[0]]) != norm(i[1]) else i for i in items])
 
 
 def main():

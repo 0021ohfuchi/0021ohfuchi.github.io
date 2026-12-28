@@ -241,38 +241,61 @@ def steam_names(ids):
     return out
 
 
+STEAM_DATA = {'include_assets': True, 'include_basic_info': True, 'include_tag_count': 12,
+              'include_release': True, 'include_reviews': True, 'include_ratings': True}      # ratings = 成人向けなどの印
+
+
+def steam_item(x):
+    """Steam の応答1件 → 題名・種類・価格など。買えず見られない作品は None"""
+    if x.get('success') != 1 or not x.get('visible'):
+        return None
+    it = {'ja': x['name'], 'type': x.get('type', 0), 'adult': bool({3, 4} & set(x.get('content_descriptorids') or []))}
+    it['gn'] = steam_genres(x.get('tagids') or [])
+    it['d'] = brief((x.get('basic_info') or {}).get('short_description'))
+    it['day'] = day_of((x.get('release') or {}).get('steam_release_date'))
+    v = (x.get('reviews') or {}).get('summary_filtered') or {}
+    it['rv'] = [v.get('percent_positive') or 0, v.get('review_count') or 0]
+    a = x.get('assets') or {}
+    if a.get('asset_url_format') and a.get('header'):
+        it['img'] = 'https://shared.fastly.steamstatic.com/store_item_assets/' + \
+            a['asset_url_format'].replace('${FILENAME}', a['header'])
+    b = x.get('best_purchase_option')
+    if b and b.get('final_price_in_cents') is not None:
+        it['p'] = round(int(b['final_price_in_cents']) / 100)
+        it['n'] = round(int(b.get('original_price_in_cents') or b['final_price_in_cents']) / 100)
+        ends = [e['discount_end_date'] for e in b.get('active_discounts') or [] if e.get('discount_end_date')]
+        if ends:
+            it['e'] = min(ends)
+    elif x.get('is_free'):      # もともと無料（通常価格も 0）
+        it['p'] = it['n'] = 0
+    return it
+
+
 def steam_items(ids):
     out = {}
     for part in chunks(ids, 50):
-        q = {'ids': [{'appid': i} for i in part], 'context': {'language': 'japanese', 'country_code': 'JP'},
-             'data_request': {'include_assets': True, 'include_basic_info': True, 'include_tag_count': 12,
-                              'include_release': True, 'include_reviews': True, 'include_ratings': True}}      # ratings = 成人向けなどの印
+        q = {'ids': [{'appid': i} for i in part], 'context': {'language': 'japanese', 'country_code': 'JP'}, 'data_request': STEAM_DATA}
         d = get('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?' +
                 urllib.parse.urlencode({'input_json': json.dumps(q)}), 1)
         for x in d['response'].get('store_items', []):
-            if x.get('success') != 1 or not x.get('visible'):
-                continue
-            it = {'ja': x['name'], 'type': x.get('type', 0), 'adult': bool({3, 4} & set(x.get('content_descriptorids') or []))}
-            it['gn'] = steam_genres(x.get('tagids') or [])
-            it['d'] = brief((x.get('basic_info') or {}).get('short_description'))
-            it['day'] = day_of((x.get('release') or {}).get('steam_release_date'))
-            v = (x.get('reviews') or {}).get('summary_filtered') or {}
-            it['rv'] = [v.get('percent_positive') or 0, v.get('review_count') or 0]
-            a = x.get('assets') or {}
-            if a.get('asset_url_format') and a.get('header'):
-                it['img'] = 'https://shared.fastly.steamstatic.com/store_item_assets/' + \
-                    a['asset_url_format'].replace('${FILENAME}', a['header'])
-            b = x.get('best_purchase_option')
-            if b and b.get('final_price_in_cents') is not None:
-                it['p'] = round(int(b['final_price_in_cents']) / 100)
-                it['n'] = round(int(b.get('original_price_in_cents') or b['final_price_in_cents']) / 100)
-                ends = [e['discount_end_date'] for e in b.get('active_discounts') or [] if e.get('discount_end_date')]
-                if ends:
-                    it['e'] = min(ends)
-            elif x.get('is_free'):      # もともと無料（通常価格も 0）
-                it['p'] = it['n'] = 0
-            out[x['appid']] = it
+            it = steam_item(x)
+            if it:
+                out[x['appid']] = it
     return out
+
+
+def steam_query(sort, data=None, lang='japanese', limit=10 ** 6, **filters):
+    """Steam のゲームを、1回に1000本ずつ全部たどる。sort 2 = 番号順（途中で順番が変わらず、もれが出ない） / 12 = 日本での人気順"""
+    start = 0
+    while start < limit:
+        q = {'query': {'start': start, 'count': 1000, 'sort': sort, 'filters': {'type_filters': {'include_games': True}, **filters}},
+             'context': {'language': lang, 'country_code': 'JP'}, 'data_request': data or {}}
+        r = get('https://api.steampowered.com/IStoreQueryService/Query/v1/?' + urllib.parse.urlencode({'input_json': json.dumps(q)}), 1)['response']
+        n = len(r.get('ids') or [])
+        if not n:
+            break
+        yield from r.get('store_items') or []
+        start += n
 
 
 # ---------- GOG ----------

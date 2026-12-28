@@ -142,7 +142,7 @@ s{color:var(--sub)}
 .star{position:absolute;top:8px;right:50px;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer;font-size:24px;line-height:1;color:var(--sub)}
 .star[aria-pressed="true"]{color:#d99000}
 
-.panel{grid-column:1/-1;position:relative;padding:16px;border:2px solid var(--ink);border-top:6px solid var(--tag);border-radius:4px;background:var(--bg);min-width:0;scroll-margin-top:60px}
+.panel{grid-column:1/-1;position:relative;padding:14px;border:5px solid var(--tag);border-radius:4px;background:var(--bg);min-width:0;scroll-margin-top:60px}
 .panel h3{margin:0 86px 0 0;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
 .panel h4{margin:22px 0 6px;font-size:14px}
 .close{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:none;font-size:22px;line-height:1;color:var(--sub);cursor:pointer}
@@ -256,7 +256,7 @@ footer p{margin:0 0 8px}
     <li><b>もともと無料のゲームを探す</b><br>「すべて」で「無料ゲームを表示」にチェックを入れると、いつでも無料で遊べるゲームも並びます。ゲーム内で課金があるものも含みます。</li>
     <li><b>成人向けを隠す</b><br>性的な内容が中心の作品は、最初は隠しています。18歳以上の人は「成人向けも表示」で出せます。題名などから自動で見分けているので、もれや、まちがって隠れるものがあります。暴力表現などで18歳以上対象の作品は隠しません。</li>
     <li><b>略称で検索する</b><br>「スマブラ」「あつ森」「FF7」のような呼び方でも探せます。</li>
-    <li><b>最低価格の更新を知る</b><br>ゲームを押して開き、☆を押すとウィッシュリストに入ります。これまでの最低価格を下回ったときにお知らせします。</li>
+    <li><b>セールになったら知る</b><br>ゲームを押して開き、☆を押すとウィッシュリストに入ります。セールが始まったときと、これまでの最低価格を下回ったときにお知らせします。</li>
     <li><b>見た目を変える</b><br>カードの大きさは大・中・小から選べます。右上の太陽や月を押すと、昼と夜が入れ替わります。</li>
     <li><b>お楽しみ</b><br>いちばん上のドット絵を押すと、何かが起こります。</li>
   </ul>
@@ -388,7 +388,7 @@ footer p{margin:0 0 8px}
     it:i=>({id:{it:i[0]},o:{s:'itch.io',u:'https://'+i[0].replace('/','.itch.io/')},q:''}),
     pc:i=>({id:{app:i[0]},o:{s:'Steam',u:'https://store.steampowered.com/app/'+i[0]+'/'},q:''})};
   // 成人向け（性的な内容が中心の作品）の見分け。GOG の印と、Steam で印の付いた作品の一覧（adult.json）、印の無いゲーム機などは題名の言葉で
-  const ADULT=/hentai|\bsex(?:y|ual)?\b|セクシー|erotic|nsfw|lewd|\bporn|\bnud(?:e|ity)\b|\becchi\b|waifu|\bpant(?:y|ies)\b|\bboobs?\b|\bmilfs?\b|(?<![ピヒカ])エロ(?!イカ|ル|ー)|えっち|エッチ(?!ング)|淫|巨乳|爆乳|おっぱい|パンティ|ヌード(?!ル)|限界凸|\bsuccub(?:us|i)\b|サキュバス|凌辱|\bbdsm\b|strip poker|\bstripper|お色気|水着美女|ノー・モザイク|seduction|\b(?:anime|kawaii|bad|good|real|photo|hidden|puzzle|sugoi|yabai|cat) ?girls? ?\d*(?::| - )|dark fantasy girls|アニメ ガールズ|naughty (?:hands|school)|custom order maid|美少女撮影中/i, FINE=/sexy brutale|^postal\b|chaos;?child|neptunia|ネプテューヌ|^class of '09/i;      // FINE = 印や言葉があっても隠さない作品
+  const ADULT=/hentai|\bsex(?:y|ual)?\b|セクシー|erotic|nsfw|lewd|\bporn|\bnud(?:e|ity)\b|\becchi\b|waifu|\bpant(?:y|ies)\b|\bboobs?\b|\bmilfs?\b|(?<![ピヒカ])エロ(?!イカ|ル|ー)|えっち|エッチ(?!ング)|淫|巨乳|爆乳|おっぱい|パンティ|ヌード(?!ル)|限界凸|\bsuccub(?:us|i)\b|サキュバス|凌辱|\bbdsm\b|strip poker|\bstripper|お色気|水着美女|ノー・モザイク|seduction|\b(?:anime|kawaii|bad|good|real|photo|hidden|puzzle|sugoi|yabai|cat) ?girls? ?\d*(?::| - )|dark fantasy girls|アニメ ガールズ|naughty (?:hands|school)|custom order maid|美少女撮影中/i, FINE=/sexy brutale|^fear & hunger|^postal\b|chaos;?child|neptunia|ネプテューヌ|^class of '09/i;      // FINE = 印や言葉があっても隠さない作品
   let adultApps=new Set(), adultNames=new Set();
   const isAdult=g=>{
     if(g.ad==null){const t=[g.title,g.en,g.ja].filter(Boolean); g.ad=!t.some(x=>FINE.test(x))&&!!(g.nsfw||g.app&&adultApps.has(g.app)||t.some(x=>ADULT.test(x)||adultNames.size&&adultNames.has(tkey(x))));}
@@ -453,9 +453,10 @@ footer p{margin:0 0 8px}
         if(g) learn(g,k,i,n);
         const same=g&&g.offers.some(x=>plat(x)===plat(o)&&x.s===o.s&&(!x.hw||!o.hw||x.hw===o.hw));
         if(same&&(k==='gog'||usd)) return;
+        if(g&&!same&&k==='pc'&&i[6]) g.nsfw=1;
         if(same&&k==='ps'&&!g.at) return;                   // PlayStation はセール一覧と番号の付け方が違うだけで、同じ商品
         if(g&&(!same||k==='ns'||k==='xb')){g.offers.push(o); g.offers.sort((a,b)=>a.p-b.p); if(!g.img&&i[5]) g.img=picOf(k,i[5],m.q); return;}
-        const w=Object.assign({title:k==='ns'?plain(i[1]).trim():i[1],offers:[o],at:c.at,rank:n,gn:i[7]||0},m.id,k==='ep'&&i[6]?{app:i[6]}:{},gratis?{gratis:1,demo:DEMO.test(i[1])}:{},k==='gog'&&i[6]?{nsfw:1}:{},i[5]?{img:picOf(k,i[5],m.q)}:at>=3000?{im:[k,at,m.q]}:{});
+        const w=Object.assign({title:k==='ns'?plain(i[1]).trim():i[1],offers:[o],at:c.at,rank:n,gn:i[7]||0},m.id,k==='ep'&&i[6]?{app:i[6]}:{},gratis?{gratis:1,demo:DEMO.test(i[1])}:{},(k==='gog'||k==='pc')&&i[6]?{nsfw:1}:{},i[5]?{img:picOf(k,i[5],m.q)}:at>=3000?{im:[k,at,m.q]}:{});
         learn(w,k,i,n); if(en){w.en=en; if(!by.has(tkey(en)+z)) by.set(tkey(en)+z,w);} if(!by.has(tk)) by.set(tk,w); if(w.app) byApp.set(w.app,w); cat.push(w);
       });});
       data.games.forEach((g,n)=>{if(!g.rk) g.rk={x:n+300}; if(g.rate&&!(g.rv||{}).pc) (g.rv=g.rv||{}).pc=[g.rate,g.revs];});
@@ -463,6 +464,17 @@ footer p{margin:0 0 8px}
       cat.sort((a,b)=>a.rank-b.rank);
       cat.forEach(g=>{g.k=skey(g.title+(g.en?' '+g.en:''));});
     }));
+  }
+
+  // Steam の残りの作品（あまり知られていないもの、約11万本）は大きいので、検索したときと、ウィッシュリストに入っているときだけ読む
+  let restWait=null;
+  function loadRest(){
+    return restWait||(restWait=getJSON('catalog-st.json').then(c=>c.items.map(i=>({i,at:c.at,k:skey(i[1]+(i[10]?' '+i[10]:''))}))).catch(e=>{restWait=null; throw e;}));
+  }
+  function restGame({i,at,k}){
+    const over=i[4]&&i[4]<now(), m=CAT.pc(i), gratis=!i[2]&&!i[3];
+    return Object.assign({title:i[1],app:i[0],k,at,rest:1,rank:1e6,gn:i[5]||0,rk:{pc:1e5-Math.min(i[8],9e4)},dy:i[6]?{pc:i[6]}:{},rv:i[8]?{pc:[i[7],i[8]]}:{},
+      offers:[Object.assign({},m.o,{p:over?i[3]:i[2],n:i[3],y:1,at},i[4]&&!over?{e:i[4]}:{})]},i[10]?{en:i[10]}:{},gratis?{gratis:1,demo:DEMO.test(i[1])}:{},i[9]&1?{nsfw:1}:{},i[9]&2?{im:['st',i[0],'']}:{img:IMG.pc+i[0]+'/header.jpg'});
   }
 
   // 海外ストアの一覧は大きいので、「海外ストアも含める」のときだけ読む
@@ -491,10 +503,10 @@ footer p{margin:0 0 8px}
   function lateImages(){
     items.forEach(x=>{
       const g=x.g; if(!g||g.img||!g.im) return;
-      const [k,n,q]=g.im;
-      getJSON('img/'+k+'-'+String(Math.floor(n/500)).padStart(2,'0')+'.json').then(a=>{
-        g.im=null; if(!a[n%500]) return;
-        g.img=picOf(k,a[n%500],q);
+      const [k,n,q]=g.im, st=k==='st', at=st?n:n%500;
+      getJSON('img/'+k+'-'+(st?String(Math.floor(n/10)%500).padStart(3,'0'):String(Math.floor(n/500)).padStart(2,'0'))+'.json').then(a=>{
+        g.im=null; if(!a[at]) return;
+        g.img=picOf(st?'pc':k,a[at],q);
         const c=[...main.querySelectorAll('.card')].find(c=>c.dataset.k===x.k);
         if(c&&!c.querySelector('img')) c.querySelector('.pic').insertAdjacentHTML('beforeend','<img src="'+url(g.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">');
       }).catch(()=>{});
@@ -529,7 +541,7 @@ footer p{margin:0 0 8px}
       const b=best(g), d=off(b), w=x.w;
       h='<span class="price">'+yen(b)+'</span>'+(isAdult(g)?'<span class="tag">18+</span> ':'')+(d?'<span class="tag off">-'+d+'%</span> ':'')+
         '<span class="meta">'+esc(storeOf(b))+(b.pk?'（'+PK[b.pk]+'）':'')+(b.e&&b.e>now()?' <span class="nb">'+date(b.e,false)+'まで</span>':'')+'</span>'+
-        (w&&w.low!=null?(w.news&&now()-w.news.at<14*86400?'<span class="tag hot">最低価格を更新</span>':'')+'<span class="meta">これまでの最低 '+(w.low?'¥'+num(w.low):'無料')+'</span>':'');
+        (w&&w.low!=null?(w.news&&now()-w.news.at<14*86400&&(!w.news.sale||w.sale)?'<span class="tag hot">'+(w.news.sale?'セール開始':'最低価格を更新')+'</span>':'')+'<span class="meta">これまでの最低 '+(w.low?'¥'+num(w.low):'無料')+'</span>':'');
       if(store&&new Set(shownOffers(g).map(storeOf)).size>1){const c=cheapest(g.offers); h+='<span class="meta low">'+(c===b||c.p>=b.p&&(c.y||!b.y)?'ここが最安':'最安 <b class="nb">'+esc(storeOf(c).replace(' Store',''))+'</b> <span class="nb">'+yen(c)+'</span>')+'</span>';}
       const so=sorts[tab], rr=so==='rel'&&release(g);
       if(rr) h+='<span class="meta">'+dayText(rr)+'</span>';
@@ -818,11 +830,12 @@ footer p{margin:0 0 8px}
     }else if(tab==='watch'){
       const v=watch.map(w=>({g:byKey(w.k)||w.g,w})).filter(x=>x.g&&x.g.offers&&x.g.offers.length).map(x=>Object.assign(x,{k:key(x.g)}));
       h=notifyBox()+(v.length?toolbar(v,abroadBox()+usedBox())+list(v)
-        :'<p class="empty">気になるゲームを開いて ☆ を押すと、ここに並びます。<br>最低価格を更新したときにお知らせします。</p>');
+        :'<p class="empty">気になるゲームを開いて ☆ を押すと、ここに並びます。<br>セールになったときにお知らせします。</p>');
     }else{
       if(busy) h='<p class="empty">価格を調べています…</p>';
       const hits=(found||[]).map(gi), v=hits.filter(okAge), hid=hits.length-v.length;
       if(!busy&&v.length) h='<p class="note">「'+esc(query)+'」で'+v.length+'件見つかりました</p>'+toolbar(v,abroadBox()+usedBox()+adultBox())+list(v);
+      if(!busy&&found.more) h+='<p class="note">Steamのほかの作品も調べています…</p>';
       if(!busy&&hid) h+=(v.length?'':toolbar(v,adultBox()))+'<p class="note">成人向けの'+num(hid)+'件を隠しています。</p>';
       if(!busy&&found&&found.msg) h+='<p class="empty">'+esc(found.msg)+'</p>';
       const q=encodeURIComponent(query), a=(s,u)=>!store||store===s?'<a class="btn" target="_blank" rel="noopener" href="'+u+'">'+s+'で探す</a>':'';
@@ -857,14 +870,21 @@ footer p{margin:0 0 8px}
     const me=++seq; if(!sk(q)) return;
     query=q; found=null; busy=true; shown=40; tab='search'; openKey=null; render();
     const match=finderOf(q);
-    const pick=()=>{
-      const hit=(L,f)=>L.map(g=>[f(g),g]).filter(x=>x[0]);
+    const whole=sk(q), pick=()=>{
+      const hit=(L,f)=>L.map(g=>{const v=f(g); return [v&&[g.title,g.en,g.ja].some(t=>t&&sk(t)===whole)?v+.5:v,g];})      // 題名がそのままのものは前に
+        .filter(x=>x[0]);
       // 正式名で一致したものを先に、その中ではセール中・人気順
       return hit(data.games,g=>Math.max(match(skey(g.title)),match(skey(g.ja)))).concat(hit(cat,g=>g.ov&&!abroad?0:match(g.k))).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
     };
     await loadCatalog(); if(me!==seq) return;
-    found=pick(); busy=!found.length; render();
-    let msg='';
+    found=pick(); found.more=1; busy=!found.length; render();
+    let msg='', restFail=false;
+    try{      // Steam の残りの作品からも探して、後ろに足す
+      const rows=await loadRest(); if(me!==seq) return;
+      const hits=rows.map(x=>[match(x.k),x]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||b[1].i[8]-a[1].i[8]).slice(0,3000);
+      found=found.concat(hits.filter(x=>!byKey('a'+x[1].i[0])).map(x=>restGame(x[1])));
+    }catch(e){if(me!==seq) return; restFail=true; found=found.slice();}
+    busy=!found.length; render();
     const en=english(q);
     if(/[a-z0-9]/i.test(en)&&!/[^\x00-\xff]/.test(en)) try{
       const r=await api('games?limit=15&title='+encodeURIComponent(en.normalize('NFKD').replace(/[\u0300-\u036f]/g,'')));
@@ -888,12 +908,14 @@ footer p{margin:0 0 8px}
       msg='海外ストアの価格には接続できませんでした。少し待ってからもう一度試してください。';
     }
     if(!found.length&&!msg) msg='見つかりませんでした。別の呼び方や、題名の一部でも試してください。';
-    if(catFail) msg=(msg?msg+' ':'')+'作品一覧の一部を読み込めなかったため、出ていない作品があります。';
+    if(catFail||restFail) msg=(msg?msg+' ':'')+'作品一覧の一部を読み込めなかったため、出ていない作品があります。';
     found.msg=msg; busy=false; render();
   }
   async function refreshWatch(){
     await loadCatalog();
     watch.forEach(w=>{const g=byKey(w.k); if(g) w.g=g;});      // 一覧から外れたときのために控えておく
+    const far=watch.filter(w=>w.k[0]==='a'&&!byKey(w.k)).map(w=>+w.k.slice(1));
+    if(far.length) try{(await loadRest()).forEach(x=>{if(far.includes(x.i[0])) cat.push(restGame(x));}); watch.forEach(w=>{const g=byKey(w.k); if(g) w.g=g;});}catch(e){}
     const old=watch.filter(w=>!byKey(w.k)&&w.g&&w.g.id).map(w=>w.g.id);
     for(let i=0;i<old.length;i+=25){
       try{(await details(old.slice(i,i+25))).forEach(g=>{const w=watch.find(w=>keys(g).includes(w.k)); if(w){w.g=g; fresh.add(w.k);}});}catch(e){break;}
@@ -902,50 +924,67 @@ footer p{margin:0 0 8px}
     if(tab==='watch') render();
   }
 
-  // ---------- 最低価格の更新のお知らせ ----------
-  // w.low = ウィッシュリストしてから（と、このサイトの記録）の最低価格。いまの価格がそれを下回ったら知らせる。対象は日本円の新品・ダウンロード版だけ
-  const lowNow=g=>g.offers.filter(o=>o.y&&!o.pk).reduce((a,o)=>!a||o.p<a.p?o:a,null);
+  // ---------- セールと最低価格のお知らせ ----------
+  // w.sale = いまのセール価格（0 = セールなし）。0 から変わったら知らせる
+  // w.low = ウィッシュリストしてから（と、このサイトの記録）の最低価格。セール中でも、それを下回ったら知らせる。対象は日本円の新品・ダウンロード版だけ
+  const minOf=os=>os.reduce((a,o)=>!a||o.p<a.p?o:a,null), jpOf=g=>g.offers.filter(o=>o.y&&!o.pk);
+  const lowNow=g=>minOf(jpOf(g)), saleNow=g=>minOf(jpOf(g).filter(o=>off(o)>0&&!(o.e&&o.e<now()))), saleP=o=>o?o.p||.1:0;      // .1 = セールで無料
   const STATE='game-deals-state', stateUrl=new URL('state.json',location.href).href, canPush='Notification' in window&&'serviceWorker' in navigator;
   let push=!!load('deals.notify',false), auto=false, synced=false;   // synced: sw.js が見つけた分を取り込み終えた（それまでは state.json を上書きしない）
   const pushOn=()=>push&&canPush&&Notification.permission==='granted';
   async function startLow(w){
+    if(w.sale==null) w.sale=saleP(saleNow(w.g));
     const o=lowNow(w.g), v=o?[o.p]:[];
     try{(await history(w.g)).forEach(s=>{if(!'WK'.includes(s.c)) s.pts.forEach(p=>{if(p[1]>=0) v.push(p[1]);});});}catch(e){}
     if(v.length&&w.low==null) w.low=Math.min(...v);
   }
+  const yenOf=p=>p?'¥'+num(p):'無料', nameOf=w=>w.g.ja||w.g.title;
+  const newsText=n=>n.s+'で'+yenOf(n.p)+(n.sale?'（-'+n.off+'%、通常 '+yenOf(n.from)+'）'+(n.best?' これまでの最低価格です':''):'（これまでの最低 '+yenOf(n.from)+'）');
   async function checkLow(){
     const news=[];
     try{      // 閉じている間に sw.js が見つけた分を取り込む
       const r=await (await caches.open(STATE)).match(stateUrl), st=r?await r.json():{items:[]};
-      st.items.forEach(s=>{const w=watch.find(w=>w.k===s.k); if(w&&s.news&&w.low!=null&&s.low<w.low){w.low=s.low; w.news=s.news; w.seen=0; news.push([w,1]);}});
+      st.items.forEach(s=>{
+        const w=watch.find(w=>w.k===s.k); if(!w) return;
+        if(s.sale!=null) w.sale=s.sale;
+        if(s.low!=null&&w.low!=null&&s.low<w.low) w.low=s.low;
+        if(s.news&&(!w.news||s.news.at>w.news.at)){w.news=s.news; w.seen=0; news.push([w,1]);}
+      });
     }catch(e){}
     synced=true;
     for(const w of watch){
       if(!w.g||!w.g.offers) continue;
       if(w.low==null){await startLow(w); continue;}
-      const o=byKey(w.k)?lowNow(w.g):null;
-      if(o&&o.p<w.low){w.news={p:o.p,from:w.low,s:storeOf(o),at:Math.floor(now())}; w.low=o.p; w.seen=0; news.push([w,0]);}
+      const g=byKey(w.k); if(!g) continue;
+      const o=lowNow(g), d=saleNow(g), at=Math.floor(now()), lower=o&&o.p<w.low;
+      if(d&&w.sale===0) w.news={p:d.p,from:d.n,s:storeOf(d),at,sale:1,off:off(d),best:d.p<=w.low?1:0};
+      else if(lower) w.news={p:o.p,from:w.low,s:storeOf(o),at};
+      if(d&&w.sale===0||lower){w.seen=0; news.push([w,0]);}
+      if(lower) w.low=o.p;
+      w.sale=saleP(d);
     }
     saveWatch();
-    const unseen=watch.filter(w=>w.news&&!w.seen), title=w=>w.g.ja||w.g.title, yenOf=p=>p?'¥'+num(p):'無料';
+    const unseen=watch.filter(w=>w.news&&!w.seen);
     if(unseen.length&&tab!=='watch'){
-      $('news').innerHTML='<p><strong>最低価格を更新しました</strong><br>'+unseen.slice(0,3).map(w=>esc(title(w))+' '+yenOf(w.news.from)+' → <strong>'+yenOf(w.news.p)+'</strong>（'+esc(w.news.s)+'）').join('<br>')+(unseen.length>3?'<br>ほか'+(unseen.length-3)+'本':'')+'</p><button class="btn main" data-news="1">ウィッシュリストを開く</button><button class="btn" data-news="">閉じる</button>';
+      $('news').innerHTML='<p><strong>'+(unseen.every(w=>w.news.sale)?'ウィッシュリストのゲームがセールになりました':'ウィッシュリストのゲームが安くなりました')+'</strong><br>'+unseen.slice(0,3).map(w=>esc(nameOf(w))+' <strong>'+yenOf(w.news.p)+'</strong>'+(w.news.sale?' <span class="tag off">-'+w.news.off+'%</span>':' 最低価格を更新')+'（'+esc(w.news.s)+'）').join('<br>')+(unseen.length>3?'<br>ほか'+(unseen.length-3)+'本':'')+'</p><button class="btn main" data-news="1">ウィッシュリストを開く</button><button class="btn" data-news="">閉じる</button>';
       $('news').hidden=false;
     }
     if(pushOn()&&news.some(n=>!n[1])) try{
       const reg=await navigator.serviceWorker.ready;
-      for(const [w,done] of news) if(!done) await reg.showNotification('最低価格を更新: '+title(w),{body:w.news.s+'で'+yenOf(w.news.p)+'（これまでの最低 '+yenOf(w.news.from)+'）',icon:'icon-192.png',tag:'low-'+w.k});
+      for(const [w,done] of news) if(!done) await reg.showNotification((w.news.sale?'セール開始: ':'最低価格を更新: ')+nameOf(w),{body:newsText(w.news),icon:'icon-192.png',tag:'low-'+w.k});
     }catch(e){}
     badge();
   }
+  // sw.js に渡す、ストアごとの通常価格（版が複数あるときは安いほう）
+  const normals=g=>{const n={}; jpOf(g).forEach(o=>{const c={NS:'N',PS:'P',XB:'X'}[o.h]||{Steam:'S',GOG:'G'}[o.s]; if(c&&o.n&&(n[c]==null||o.n<n[c])) n[c]=o.n;}); return n;};
   function saveWatch(){
     save('deals.watch',watch);
-    if(push&&synced&&'caches' in window) caches.open(STATE).then(c=>c.put(stateUrl,new Response(JSON.stringify({on:pushOn(),items:watch.filter(w=>w.low!=null&&w.g).map(w=>({k:w.k,title:w.g.ja||w.g.title,low:w.low,ids:ids(w.g).concat(w.g.id?['g'+w.g.id]:[])}))})))).catch(()=>{});
+    if(push&&synced&&'caches' in window) caches.open(STATE).then(c=>c.put(stateUrl,new Response(JSON.stringify({on:pushOn(),items:watch.filter(w=>w.low!=null&&w.g).map(w=>({k:w.k,title:nameOf(w),low:w.low,sale:w.sale==null?null:w.sale,n:normals(w.g),ids:ids(w.g).concat(w.g.id?['g'+w.g.id]:[])}))})))).catch(()=>{});
   }
   function badge(){
     const b=document.querySelector('nav [data-tab="watch"]'), on=watch.some(w=>w.news&&!w.seen);
     b.querySelectorAll('i').forEach(i=>i.remove());
-    if(on) b.querySelector('small').insertAdjacentHTML('beforebegin','<i title="最低価格の更新あり"></i>');
+    if(on) b.querySelector('small').insertAdjacentHTML('beforebegin','<i title="新しいセールあり"></i>');
   }
   async function setupPush(){
     if(!pushOn()) return;
@@ -963,9 +1002,9 @@ footer p{margin:0 0 8px}
   function notifyBox(){
     const b=(t,v)=>'<br><button class="btn'+(v?' main':'')+'" data-push="'+(v?1:'')+'">'+t+'</button>', add='ホーム画面に追加すると、AndroidのChromeなどでは、閉じている間も1日1回ほど確認してお知らせします。';
     let t;
-    if(!canPush) t='ウィッシュリストのゲームが最低価格を更新すると、ここを開いたときにお知らせします。iPhoneでは、ホーム画面に追加すると端末の通知も使えます。';
-    else if(Notification.permission==='denied') t='最低価格の更新は、ここを開いたときにお知らせします。端末の通知を使うには、ブラウザの設定でこのサイトの通知を許可してください。';
-    else if(!pushOn()) t='ウィッシュリストのゲームが最低価格を更新したら、端末の通知でお知らせします。'+b('通知をオンにする',1);
+    if(!canPush) t='ウィッシュリストのゲームがセールになると、ここを開いたときにお知らせします。iPhoneでは、ホーム画面に追加すると端末の通知も使えます。';
+    else if(Notification.permission==='denied') t='セールの開始は、ここを開いたときにお知らせします。端末の通知を使うには、ブラウザの設定でこのサイトの通知を許可してください。';
+    else if(!pushOn()) t='ウィッシュリストのゲームがセールになったら、端末の通知でお知らせします。'+b('通知をオンにする',1);
     else t='<strong>通知はオンです。</strong>'+(auto?'閉じている間も、1日1回ほど自動で確認します。':'いまは、このページを開いたときに確認します。'+add)+b('通知をオフにする',0);
     return '<div class="box">'+t+'</div>';
   }
@@ -990,7 +1029,7 @@ footer p{margin:0 0 8px}
     const op=e.target.closest('.open'); if(op){toggle(op.closest('.card').dataset.k); return;}
     const b=e.target.closest('[data-star]'); if(!b) return;
     const k=b.dataset.star, g=byKey(k)||{}, i=watch.findIndex(w=>w.k===k||keys(g).includes(w.k)||(w.g&&keys(w.g).includes(k)));
-    if(i>=0) watch.splice(i,1); else{ if(g.offers){const w={k,g}; watch.push(w); startLow(w).then(()=>{saveWatch(); if(tab==='watch') render();});}}
+    if(i>=0) watch.splice(i,1); else{ if(g.offers){const w={k,g}; if(g.rest&&!cat.includes(g)) cat.push(g); watch.push(w); startLow(w).then(()=>{saveWatch(); if(tab==='watch') render();});}}
     saveWatch();
     if(tab==='watch') render();
     else{const on=i<0; b.setAttribute('aria-pressed',on); b.textContent=on?'★':'☆'; $('nWatch').textContent=watch.length||'';}

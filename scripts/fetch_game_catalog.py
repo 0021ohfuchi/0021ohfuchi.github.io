@@ -1,19 +1,23 @@
 # 「ゲーム最安チェッカー」（/game-deals/）の検索に使う、セール中でないものも含めた全作品の一覧を作る。
-# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作）・catalog-xb.json（Xbox）・catalog-gog.json（GOG）に書く。
+# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作）・catalog-xb.json（Xbox）・catalog-gog.json（GOG）・catalog-ep.json（Epic Games）・catalog-it.json（itch.io の人気作）に書く。
 # 作品の説明は info/、価格の記録は history/ に、64個に分けて書く（ページでは開いた作品の分だけ読み込む）。
 # GitHub Actions（.github/workflows/game-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
 #   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
 #   prices … 毎日の更新。Xbox はセール中のものだけを調べ直し、ほかは一覧ごと作り直す
 # 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル, 発売日, 評価(%), 評価の数]。発売日 -1 は発売前。並びは各ストアの人気順。
+# 通常価格も 0 のものは、もともと無料のゲーム。Epic と itch.io だけはドル価格（小数）で、ページ側で円に換算する
 # 発売日 = エポックからの日数。Switch は評価が公開されておらず、発売日も一覧の「新しい順」の位置から推定する。Steam だけ、最後に英語の題名が付く（日本語と違うとき）
-import base64, json, os, re, sys, threading, time, urllib.parse
-from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_search, steam_items, steam_names, NOW, \
-    norm, genres, XB_SALE, ns_info, ps_page, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
+import base64, html, json, os, re, sys, threading, time, urllib.parse
+from fetch_game_deals import get, chunks, iso, day_of, snap_links, ps_price, steam_search, steam_items, steam_names, NOW, DAY, CS, \
+    norm, same, ps_parse, genres, XB_SALE, ns_info, ps_page, fill_info, record, load_json, save_rows, xbox_browse, xbox_item
 
 INFO = {}            # 今回わかった説明
+RESET = set()        # 価格を通常版のものに直した作品。別の版の価格で付けた記録を捨てる
 SHARDS = 64
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals')
 STEAM_N = 5000       # Steam は人気順にこの本数まで
+STEAM_FREE = 1500    # Steam の、もともと無料のゲームはこの本数まで
+PS_ED = int(os.environ.get('PS_ED') or 600)     # PlayStation の、版ごとの価格を確かめるために開くページの数（1回の実行で）
 XB_CLICKS = 760      # Xbox の一覧で「もっと表示する」を押す回数の上限（1回25件）
 INFO_N = {'ns': int(os.environ.get('INFO_NS') or 400), 'ps': int(os.environ.get('INFO_PS') or 200)}   # 説明とジャンルを調べる本数（1回の実行で、人気順）
 IMG_N = 3000         # 一覧のファイルに画像を入れる本数。それより後ろの作品の画像は img/ に500本ずつ分けて、表示するときに読む
@@ -233,6 +237,89 @@ def ps_full():
                  'main a[href*="/concept/"]', r'結果([\d,]+)件', 24, page)
     print('画像', sum(1 for i in items if i[5]), '本')
     save('ps', keep_missing(items, load('ps')['items'], rate))
+    ps_fix()
+
+
+def ps_standard(h):
+    """作品ページから、通常版の [価格, 通常価格, セール終了, 商品 ID]。見つからなければ None"""
+    cache = {}
+    for m in re.findall(r'<script[^>]*type="application/json"[^>]*>(.*?)</script>', h, re.S):
+        try:
+            for k, v in (json.loads(m).get('cache') or {}).items():
+                if isinstance(v, dict):
+                    cache.setdefault(k, {}).update(v)
+        except (ValueError, AttributeError):
+            pass
+    std = lambda p: p.get('storeDisplayClassification') == 'FULL_GAME' and (p.get('edition') or {}).get('type') != 'PREMIUM'
+    first = next(((v.get('defaultProduct') or {}).get('__ref', '')[8:] for k, v in cache.items() if k.startswith('Concept:') and v.get('defaultProduct')), '')
+    found = {}
+    for k, v in cache.items():
+        pr = v.get('price') or {}
+        m = re.match(r'GameCTA:[^:]*:[^:]*:([\w-]+?_00-\w{16})', k)
+        # PlayStation Plus の加入者だけの価格（ゲームカタログ・体験・追加割引）は除く
+        if not m or pr.get('serviceBranding') != ['NONE'] or pr.get('currencyCode') != 'JPY' or pr.get('isTiedToSubscription') or not pr.get('basePriceValue'):
+            continue
+        p = cache.get('Product:' + m[1]) or {}
+        if p.get('topCategory') == 'GAME':
+            e = int(pr['endTime']) // 1000 if pr.get('endTime') and pr['discountedValue'] < pr['basePriceValue'] else 0
+            found[m[1]] = (not std(p), m[1] != first and std(cache.get('Product:' + first) or {}), pr['basePriceValue'], pr['discountedValue'], e, m[1])
+    if not found:
+        return None
+    _, _, n, p, e, i = min(found.values())
+    return [p, n, e, i]
+
+
+def ps_fix():
+    """一覧に出る価格は、作品ページで最初に選ばれている版のもの（デラックス版のことがある）なので、通常版の価格に直す。
+    ps-edition.json = {作品: [一覧の通常価格, 調べた日, 価格, 通常価格, セール終了, 商品 ID]}"""
+    d, known, today = load('ps'), load_json('ps-edition.json', {}), NOW // DAY
+    other = {}
+    for s in ('xb', 'ns', 'pc', 'gog'):
+        for i in load(s)['items']:
+            for t in {i[1], i[11] if len(i) > 11 and i[11] else i[1]} if i[3] else ():
+                k = same(t)
+                other[k] = min(other.get(k, 9e9), i[3])
+    todo = []
+    for rank, i in enumerate(d['items']):
+        k = known.get(str(i[0]))
+        if not i[3] or len(i) > 11 and i[11]:        # もともと無料のもの・すでに直したもの
+            continue
+        if k and k[0] == i[3]:
+            if k[3] != i[3]:
+                todo.append((0, rank, i))            # 版が違うとわかっている … セールが変わるので毎回見る
+            elif today - k[1] > 45 and rank < 1000:
+                todo.append((3, rank, i))
+        elif i[3] > other.get(same(i[1]), 9e9) * 1.02:
+            todo.append((1, rank, i))                # ほかのストアより高い … 別の版の疑い
+        else:
+            todo.append((2, rank, i))
+    todo.sort(key=lambda t: t[:2])
+    n = bad = fixed = 0
+    for kind, _, i in todo:
+        k = was = known.get(str(i[0]))
+        if n < PS_ED and bad < 5:
+            n += 1
+            try:
+                h = get(f'https://store.playstation.com/ja-jp/concept/{i[0]}', .6, text=True)
+                r = ps_standard(h)
+                known[str(i[0])] = k = [i[3], today, *(r or [i[2], i[3], 0, ''])]
+                v = ps_parse(h)                      # 同じページから、発売日や評価もわかる
+                i[7], i[8:11] = v[0] or i[7], v[2:5]
+                INFO[f'c{i[0]}'] = v[1]
+                bad = 0
+            except Exception as e:
+                bad += 1
+                print('ps 版:', i[0], repr(e)[:120], file=sys.stderr)
+        if k and k[0] == i[3] and k[3] != i[3]:
+            fixed += 1
+            if not was or was[3] != k[3]:
+                RESET.add(f'c{i[0]}')
+            over = k[4] and k[4] < NOW
+            i[2:5] = [k[3] if over else k[2], k[3], 0 if over else k[4]]
+            i[11:] = [k[5]]
+    print('ps: 版を調べた数', n, '/ 残り', max(0, len(todo) - n), '/ 通常版に直した数', fixed, flush=True)
+    save_rows('ps-edition.json', known)
+    write('ps', d['items'], d['at'])
 
 
 # ---------- PC（Steam） ----------
@@ -277,6 +364,109 @@ def gog_full():
     if len(items) < 3000:
         raise RuntimeError(f'GOG の一覧が {len(items)} 本しか読めない')
     save('gog', items)
+
+
+# ---------- Epic Games ----------
+EP_RANGE = (0, 1, 2, 3, 4, 5, 7, 10, 13, 17, 25, 35, 50)      # 1回の検索で3000件までしか見られないので、価格で分ける
+ADDON = re.compile(r'\b(?:soundtrack|ost|music|artbook|art book|season (?:pass|\d+)|(?:year|battle|season|expansion|friends?) ?\d* pass|expansions?|dlc|skins?|upgrade|add-?ons?|costumes?|outfits?|attire|'
+                   r'coins?|credits|currency|points|gems|crystals|krystals|platinum|gold bars|ranks|cosmetics?|packs?|wallpapers?|kit|card backs?|characters?|material|modding|mod tool|tier|emotes?|vehicles?|toricoins|creators|offer|accessory|items?|colorful)\b|points_|\(\d+ bonus|^\d{3,}\b', re.I)
+WHOLE = re.compile(r'\b(?:edition|collection|complete|goty|game of the year|trilogy|remaster(?:ed)?|deluxe|ultimate|premium|bundle)\b', re.I)
+
+
+def ep_game(t, heads, often):
+    # Steam の番号が無い商品は題名だけが頼りなので、追加コンテンツらしいものを除く
+    if re.search(r'\b(?:cosmetic|skin|costume|outfit|upgrade|music|event bundle|radio bundle|premium account|subscription|seasonal box|cubes|army set)\b', t, re.I):
+        return False
+    if WHOLE.search(t) and not re.search(r'\bpacks?\b', t, re.I):
+        return True
+    if ADDON.search(t):
+        return False
+    for m in re.finditer(r'\s*[:–-]\s+|\s{2,}', t):      # 「本編の題名: 追加分の名前」
+        h = norm(t[:m.start()])
+        if h in heads or often.get(h, 0) >= 3:
+            return False
+    return True
+
+
+def ep_full():
+    """Epic のゲームを全部。公式の一覧は機械では読めないので CheapShark から。日本円の価格はわからず、ドル価格"""
+    found = {}
+    for a, b in zip(EP_RANGE, EP_RANGE[1:]):
+        for n in range(50):
+            r = get(CS + f'deals?storeID=25&pageSize=60&pageNumber={n}&lowerPrice={a}&upperPrice={b}', 1.5)
+            found.update({x['gameID']: x for x in r if float(x['normalPrice']) > 0})
+            if len(r) < 60:
+                break
+    if len(found) < 3000:
+        raise RuntimeError(f'Epic の一覧が {len(found)} 件しか読めない')
+    apps = sorted({int(x['steamAppID']) for x in found.values() if x.get('steamAppID')})
+    steam, en = steam_items(apps), steam_names(apps)
+    heads = {norm(x['title']) for x in found.values()}
+    for c in ('pc', 'gog', 'xb', 'ps', 'ns'):
+        for i in load(c)['items']:
+            heads |= {norm(i[1]), norm(i[11]) if len(i) > 11 and c == 'pc' else ''}
+    heads.discard('')
+    often = {}
+    for x in found.values():
+        for h in {norm(x['title'][:m.start()]) for m in re.finditer(r'\s*[:–-]\s+', x['title'])}:
+            often[h] = often.get(h, 0) + 1
+    items = []
+    for x in sorted(found.values(), key=lambda x: (-int(x['steamRatingCount'] or 0), -(x['releaseDate'] or 0))):
+        t, app = x['title'], int(x['steamAppID'] or 0)
+        s = steam.get(app)
+        if s and (s['type'] != 0 or s['adult']):
+            continue
+        one = bool(s) and norm(en.get(app)) == norm(t)      # デラックス版などは、Steam の通常版の番号が付いていることがある
+        if not one and not ep_game(t, heads, often):
+            continue
+        n = float(x['normalPrice'])
+        p = float(x['salePrice']) or n                      # 期間限定の無料は「無料配布中」に出す
+        img = (s or {}).get('img', '').split('?')[0] or x.get('thumb') or ''
+        title = s['ja'] if one else t
+        items.append([int(x['gameID']), title, p, n, 0, img[len(PC_IMG):] if img.startswith(PC_IMG) else img, app if one else 0,
+                      s['gn'] if s else 0, s['day'] if one else day_of(x['releaseDate']), 0, 0, t if norm(t) != norm(title) else '', x['dealID']])
+        if one:
+            INFO[f'a{app}'] = s['d']
+    print('ep: 全', len(found), '件のうち、ゲーム', len(items), '本', flush=True)
+    save('ep', items)
+
+
+# ---------- itch.io ----------
+IT_IMG = 'https://img.itch.zone/'
+IT_NG = re.compile(r'nsfw|18\+|\badults?\b|hentai|erotic|lewd|\bsex|naughty|porn|nude|\bkink|fetish|smut|spicy', re.I)
+
+
+def it_full():
+    """itch.io の人気作（有料の売れ筋・セール中・無料）。日本円の価格は無く、ドル価格"""
+    items = {}
+    for kind, pages in (('top-sellers', 60), ('on-sale', 40), ('free', 20)):
+        for n in range(1, pages + 1):
+            d = get(f'https://itch.io/games/{kind}?format=json&page={n}', 1)
+            for c in re.split(r'<div [^>]*class="game_cell [^>]*>', d['content'])[1:]:
+                a = re.search(r'href="https://([\w-]+)\.itch\.io/([\w-]+)"', c)
+                v = re.search(r'<div [^>]*class="price_value"[^>]*>\$([\d,.]+)<', c)
+                name = re.search(r'<a [^>]*class="title game_link"[^>]*>([^<]*)</a>', c)
+                text = re.search(r'<div [^>]*class="game_text"[^>]*>([^<]*)', c)
+                if not a or not name or (kind != 'free' and not v) or (kind == 'free' and 'price_value' in c):
+                    continue
+                title, text = html.unescape(name[1]).strip(), html.unescape(text[1]) if text else ''
+                if IT_NG.search(title + ' ' + text) or re.search(r'\bDLC\b', title):
+                    continue
+                p = float(v[1].replace(',', '')) if v else 0
+                cut = re.search(r'<div [^>]*class="sale_tag"[^>]*>-(\d+)%', c)
+                off = int(cut[1]) if cut else 0
+                img = re.search(r'data-lazy_src="https://img\.itch\.zone/([^"]+)"', c)
+                g = re.search(r'<div [^>]*class="game_genre"[^>]*>([^<]*)', c)
+                g = g[1].lower() if g else ''
+                gn = sum(b for w, b in GOG_GENRES if re.search(w, g)) or (2048 if 'interactive fiction' in g else 1 << 14 if g else 0)
+                i = f'{a[1]}/{a[2]}'
+                items.setdefault(i, [i, title, p, round(p / (1 - off / 100), 2) if 0 < off < 100 else p, 0, img[1] if img else '', 0, gn, 0, 0, 0])
+                INFO['i' + i] = text
+            if not d.get('num_items'):
+                break
+    if len(items) < 500:
+        raise RuntimeError(f'itch.io の一覧が {len(items)} 本しか読めない')
+    save('it', list(items.values()))
 
 
 # ---------- Xbox ----------
@@ -336,7 +526,9 @@ def add_history(names):
         d = load(name)
         for i in d['items']:
             k = f'{PRE[name]}{i[0]}'
-            if name in names:
+            if k in RESET:
+                hist[shard(k)].pop(k, None)
+            if name in names or name == 'ps' and 'psfix' in names:
                 record(hist[shard(k)], k, i[2])
             elif k not in hist[shard(k)]:       # まだ記録の無い作品は、一覧を作ったときの価格から始める
                 hist[shard(k)][k] = [d['at'] // 3600, i[2]]
@@ -388,7 +580,8 @@ def add_info():
 
 
 def pc_full():
-    items = pc_items(steam_search({'filter': 'topsellers'}, STEAM_N))
+    top = steam_search({'filter': 'topsellers'}, STEAM_N)
+    items = pc_items(list(dict.fromkeys(top + steam_search({'filter': 'topsellers', 'maxprice': 'free'}, STEAM_FREE) + steam_search({'maxprice': 'free'}, STEAM_FREE))))
     en = {i[0]: i[11] for i in load('pc')['items'] if len(i) > 11}
     try:
         en.update(steam_names([i[0] for i in items if i[0] not in en]))
@@ -411,11 +604,13 @@ def main():
     if mode == 'info':            # 説明だけ
         jobs = []
     elif mode != 'prices':
-        jobs = [('ns', ns_full), ('ps', ps_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_full)]
-        if mode != 'full':        # ns / ps / pc / gog / xb …  そのストアだけ作り直す（gog,pc のように並べてもよい）
+        jobs = [('ns', ns_full), ('ps', ps_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_full), ('ep', ep_full), ('it', it_full)]
+        if 'psfix' in mode:       # PlayStation の版の確認だけ
+            jobs.append(('psfix', ps_fix))
+        if mode != 'full':        # ns / ps / pc / gog / xb / ep / it / psfix …  そのストアだけ作り直す（gog,pc のように並べてもよい）
             jobs = [j for j in jobs if j[0] in mode.split(',')]
     else:
-        jobs = [('ns', ns_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_sale), ('ps', ps_full)]
+        jobs = [('ns', ns_full), ('pc', pc_full), ('gog', gog_full), ('xb', xb_sale), ('ps', ps_full), ('ep', ep_full), ('it', it_full)]
     print('集めるもの:', [j[0] for j in jobs], flush=True)
     ts = [threading.Thread(target=run, args=j) for j in jobs]
     for t in ts:

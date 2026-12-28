@@ -130,7 +130,10 @@ def ns_info(i):
 
 def ps_page(path):
     """[ジャンル, 説明, 発売日, 評価(%), 評価の数]。path は concept/番号 か product/ID"""
-    h = get('https://store.playstation.com/ja-jp/' + path, .7, text=True)
+    return ps_parse(get('https://store.playstation.com/ja-jp/' + path, .7, text=True))
+
+
+def ps_parse(h):
     d = ''
     for m in re.findall(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', h, re.S):
         try:
@@ -256,6 +259,8 @@ def steam_items(ids):
                 ends = [e['discount_end_date'] for e in b.get('active_discounts') or [] if e.get('discount_end_date')]
                 if ends:
                     it['e'] = min(ends)
+            elif x.get('is_free'):      # もともと無料（通常価格も 0）
+                it['p'] = it['n'] = 0
             out[x['appid']] = it
     return out
 

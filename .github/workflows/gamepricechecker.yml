@@ -1,5 +1,5 @@
-# ゲームの価格と無料配布を集めて game-deals/data.json を更新する（/game-deals/ に表示される）
-name: ゲーム最安チェッカーの更新
+# ゲームの価格と無料配布を集めて gamepricechecker/data.json を更新する（/gamepricechecker/ に表示される）
+name: GAME PRICE CHECKERの更新
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: game-deals
+  group: gamepricechecker
   cancel-in-progress: false
 
 jobs:
@@ -39,7 +39,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add game-deals/data.json game-deals/info-deals.json game-deals/history-deals.json
+          git add gamepricechecker/data.json gamepricechecker/info-deals.json gamepricechecker/history-deals.json
           if git diff --cached --quiet; then
             echo "変更なし"
           else

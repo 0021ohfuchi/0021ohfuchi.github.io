@@ -1,5 +1,5 @@
-# 「ゲーム最安チェッカー」（/game-deals/）のデータを集めて game-deals/data.json に書く。
-# GitHub Actions（.github/workflows/game-deals.yml）が定期的に実行する。API キーは要らない。
+# 「GAME PRICE CHECKER」（/gamepricechecker/）のデータを集めて gamepricechecker/data.json に書く。
+# GitHub Actions（.github/workflows/gamepricechecker.yml）が定期的に実行する。API キーは要らない。
 #
 # 取得元
 #   Steam      … 日本のセール売れ筋、日本円の価格、日本語の名前、期間限定の無料
@@ -17,15 +17,15 @@
 #     Amazon は自動での価格収集を規約で禁じ、公式 API にも販売実績が要るため、ページから検索リンクだけを出す。
 # Nintendo と PlayStation の一覧は画面を開かないと中身が出ないので、Playwright（Chromium）で開いて読む。
 # ほかに書き出すファイル
-#   game-deals/info-deals.json    … 作品ごとの [ジャンル, 説明, 最後に見た日]。一度調べた作品はもう一度開かない
-#   game-deals/history-deals.json … ストアごとの価格の記録（変わったときだけ書き足す）。価格グラフに使う
+#   gamepricechecker/info-deals.json    … 作品ごとの [ジャンル, 説明, 最後に見た日]。一度調べた作品はもう一度開かない
+#   gamepricechecker/history-deals.json … ストアごとの価格の記録（変わったときだけ書き足す）。価格グラフに使う
 # どれかが取れなくても、その部分だけ前回の内容を残して先へ進む。
 import gzip, html, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request, urllib.error
 from datetime import datetime, timezone
 
-DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals')
+DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gamepricechecker')
 OUT = os.path.join(DIR, 'data.json')
-UA = '0021ohfuchi-game-deals/1.0 (+https://0021ohfuchi.github.io/game-deals/)'
+UA = '0021ohfuchi-gamepricechecker/1.0 (+https://0021ohfuchi.github.io/gamepricechecker/)'
 STEAM_TOP = 150     # Steam の売れ筋から見る本数
 NS_PAGES = 10       # Nintendo Store のセール一覧（人気順）を見るページ数（1ページ18本）
 PS_PAGES = 8        # PlayStation Store のセール一覧を見るページ数（1ページ24件、追加コンテンツは除く）

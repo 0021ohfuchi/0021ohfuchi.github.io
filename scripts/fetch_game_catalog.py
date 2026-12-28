@@ -1,7 +1,7 @@
-# 「ゲーム最安チェッカー」（/game-deals/）の検索に使う、セール中でないものも含めた全作品の一覧を作る。
-# game-deals/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作と、ほかのストアにもある作品）・catalog-st.json（Steam の残り全部）・catalog-xb.json（Xbox）・catalog-gog.json（GOG）・catalog-ep.json（Epic Games）・catalog-it.json（itch.io の人気作）・catalog-ov.json（海外ストア）に書く。
+# 「GAME PRICE CHECKER」（/gamepricechecker/）の検索に使う、セール中でないものも含めた全作品の一覧を作る。
+# gamepricechecker/catalog-ns.json（Switch）・catalog-ps.json（PlayStation）・catalog-pc.json（Steam の人気作と、ほかのストアにもある作品）・catalog-st.json（Steam の残り全部）・catalog-xb.json（Xbox）・catalog-gog.json（GOG）・catalog-ep.json（Epic Games）・catalog-it.json（itch.io の人気作）・catalog-ov.json（海外ストア）に書く。
 # 作品の説明は info/、価格の記録は history/ に、64個に分けて書く（ページでは開いた作品の分だけ読み込む）。
-# GitHub Actions（.github/workflows/game-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
+# GitHub Actions（.github/workflows/gamepricechecker-catalog.yml）が、毎週1回は full、ほかの日は prices で実行する。
 #   full   … 各ストアの全ページを開いて、作品の一覧と価格を作り直す（1時間ほど）
 #   prices … 毎日の更新。Xbox はセール中のものだけを調べ直し、ほかは一覧ごと作り直す
 # 1作品 = [id, 題名, 価格, 通常価格, セール終了(無ければ0), 画像, 機種, ジャンル, 発売日, 評価(%), 評価の数]。発売日 -1 は発売前。並びは各ストアの人気順。
@@ -15,7 +15,7 @@ INFO = {}            # 今回わかった説明
 ADULT = set()        # 今回見つけた、Steam で成人向けの印が付いた作品の番号
 RESET = set()        # 価格を通常版のものに直した作品。別の版の価格で付けた記録を捨てる
 SHARDS = 64
-DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game-deals')
+DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gamepricechecker')
 PS_ED = int(os.environ.get('PS_ED') or 600)     # PlayStation の、版ごとの価格を確かめるために開くページの数（1回の実行で）
 XB_CLICKS = 760      # Xbox の一覧で「もっと表示する」を押す回数の上限（1回25件）
 INFO_N = {'ns': int(os.environ.get('INFO_NS') or 400), 'ps': int(os.environ.get('INFO_PS') or 200)}   # 説明とジャンルを調べる本数（1回の実行で、人気順）

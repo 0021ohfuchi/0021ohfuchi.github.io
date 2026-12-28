@@ -1,5 +1,5 @@
-# ゲーム最安チェッカー（/game-deals/）の検索用に、全作品の一覧 game-deals/catalog-*.json と、説明（info/）・価格の記録（history/）・画像（img/）を更新する
-name: ゲーム最安チェッカーの作品一覧
+# GAME PRICE CHECKER（/gamepricechecker/）の検索用に、全作品の一覧 gamepricechecker/catalog-*.json と、説明（info/）・価格の記録（history/）・画像（img/）を更新する
+name: GAME PRICE CHECKERの作品一覧
 
 on:
   schedule:
@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: game-catalog
+  group: gamepricechecker-catalog
   cancel-in-progress: false
 
 jobs:
@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add game-deals/catalog-*.json game-deals/ps-edition.json game-deals/ov-prices.json game-deals/adult.json game-deals/low game-deals/info game-deals/history game-deals/img
+          git add gamepricechecker/catalog-*.json gamepricechecker/ps-edition.json gamepricechecker/ov-prices.json gamepricechecker/adult.json gamepricechecker/low gamepricechecker/info gamepricechecker/history gamepricechecker/img
           if git diff --cached --quiet; then
             echo "変更なし"
           else

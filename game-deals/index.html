@@ -101,7 +101,7 @@ main>.empty{padding:32px 12px}
 .tools .f.on select{border-color:var(--tag);box-shadow:0 0 0 1px var(--tag);font-weight:700}
 .tools .c{display:flex;align-items:center;gap:6px;min-height:36px;margin-right:8px;cursor:pointer}
 @media (max-width:480px){nav .wrap{padding:0 6px}nav button{font-size:13px}}
-@media (max-width:360px){nav button{font-size:11px}}
+@media (max-width:360px){nav button{font-size:11px}}@media (max-width:340px){nav .wrap{padding:0 2px}nav button{font-size:10px;padding-inline:0}}
 .tools input{width:18px;height:18px;accent-color:var(--deal)}
 @media (max-width:520px){.tools .f,.size{flex-basis:calc(50% - 4px)}}
 
@@ -684,13 +684,13 @@ footer p{margin:0 0 8px}
   function toolbar(all,checks){
     const opt=(v,t,on)=>'<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(t)+'</option>', cnt={};
     // ストアの件数は商品の数（同じゲームの Switch 版と Switch 2 版は、カードは1枚でも2と数える）。「セール中」では、そのストアでセール中のものだけ
-    all.filter(inGenre).forEach(x=>(x.f?[x.f]:shownOffers(x.g)).forEach(o=>{if(tab!=='deals'||off(o)>0){const s=storeOf(o); cnt[s]=(cnt[s]||0)+1;}}));
+    all.filter(inGenre).forEach(x=>(x.f?[x.f]:shownOffers(x.g)).forEach(o=>{if((tab!=='deals'||off(o)>0)&&(abroad||x.f||near(o)||o.pk)){const s=storeOf(o); cnt[s]=(cnt[s]||0)+1;}}));
     const st=STORES.concat(Object.keys(cnt).filter(s=>!STORES.includes(s)).sort((a,b)=>cnt[b]-cnt[a])).filter(s=>cnt[s]||s===store);
     if(store&&!st.includes(store)) st.push(store);
     const inS=all.filter(inStore), gs=GENRES.map((n,i)=>[i,n,inS.filter(x=>gnOf(x)>>i&1).length]).filter(x=>x[2]||String(x[0])===genre), so=sorts[tab];
     return '<div class="tools"><label class="f'+(genre!==''?' on':'')+'">ジャンル<select id="genre">'+opt('','すべて',genre==='')+gs.map(x=>opt(x[0],x[1]+'（'+num(x[2])+'）',String(x[0])===genre)).join('')+'</select></label>'+
       '<label class="f'+(store?' on':'')+'">ストア<select id="store">'+opt('','すべて',!store)+st.map(s=>opt(s,s+'（'+num(cnt[s]||0)+'）',s===store)).join('')+'</select></label>'+
-      '<label class="f">並び順<select id="sort">'+SORTS[tab].concat(BY).map(o=>opt(o[0],o[1],o[0]===so)).join('')+'</select></label>'+sizeBox()+(checks||'')+'</div>'+(store&&tab!=='free'&&cnt[store]?'<p class="note">'+esc(store)+'の'+num(cnt[store])+'商品を、同じゲームは1枚にまとめて'+num(inS.filter(inGenre).length)+'本表示しています</p>':'')+(so==='rel'?'<p class="note">'+(all.some(x=>release(x.g))?'':cat.length?'発売日のデータを集めているところです。そろうまでは順番が変わりません。':'')+'発売日が新しい順です。発売前の作品は最後に並びます。Switchの発売日は推定です。</p>':so==='pop'?'<p class="note">'+(KEY[store]?esc(store)+'の人気順です。':'各ストアの人気ランキングを合わせた順です。')+'</p>':'');
+      '<label class="f">並び順<select id="sort">'+SORTS[tab].concat(BY).map(o=>opt(o[0],o[1],o[0]===so)).join('')+'</select></label>'+sizeBox()+(checks||'')+'</div>'+(store&&tab!=='free'&&cnt[store]?'<p class="note">'+esc(store)+'の'+num(cnt[store])+'商品を、同じゲームは1枚にまとめて'+num(inS.filter(inGenre).length)+'本表示しています</p>':'')+(so==='rel'?'<p class="note">'+(all.some(x=>release(x.g))?'':cat.length?'発売日のデータを集めているところです。そろうまでは順番が変わりません。':'')+'発売日が新しい順です。発売前の作品は最後に並びます。Switchの発売日は推定です。</p>':so==='pop'?'<p class="note">'+(store==='Epic Games'?'Epic Gamesは人気順を公開していないので、同じゲームのSteamでの評価の件数が多い順です。':KEY[store]?esc(store)+'の人気順です。':'各ストアの人気ランキングを合わせた順です。')+'</p>':'');
   }
   // 下まで来たら続きを足す。開いている作品や見ている位置はそのまま
   let feed=[];

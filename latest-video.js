@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "PvLLhH2jozs",
+  "title": "【太鼓の達人】メカデス。 全良【キーボードプレイ】#shorts",
+  "desc": "★×7 483コンボ ジャンル：ナムコオリジナル / BPM：160 / 初出日：2003/10/30",
+  "title_en": "[Taiko no Tatsujin] Mecha DESU. [Keyboard Play] #shorts",
+  "desc_en": "★×7 483 combo Genre: NAMCO Original / BPM: 160 / First appearance: 2003/10/30",
+  "date": "2026/12/30",
+  "short": true
+ },
+ {
   "id": "-dJnR7EGgcI",
   "title": "【太鼓の達人】DADDY MULK / 「ニンジャウォーリアーズ」より 全良【キーボードプレイ】",
   "desc": "★×8 777コンボ The Drum Master!でプレイ 恋文2000と共に元祖777コンボの★×10として登場した曲 ACではAC12を最後に未収録、CSでも新規プレイはCS5またはVバージョンのみとプレイ環境が限られています ゴーゴー終盤の16分音符ラッシュ+12分音符複合が最大の難所で、CS5で最初期にプレ",
@@ -88,15 +97,6 @@ window.LATEST_VIDEOS=[
   "title_en": "[Taiko no Tatsujin] XY&Z [Keyboard Play] #shorts",
   "desc_en": "★×9 550 combo Genre: Anime / BPM: 254 / First appearance: 2016/1/28",
   "date": "2026/12/20",
-  "short": true
- },
- {
-  "id": "TYG6kllo_1o",
-  "title": "【太鼓の達人】Dimensional Restoration (裏) 全良【キーボードプレイ】#shorts",
-  "desc": "★×10 1082コンボ ジャンル：ナムコオリジナル / BPM：160 / 初出日：2026/12/17",
-  "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) [Keyboard Play] #shorts",
-  "desc_en": "★×10 1082 combo Genre: NAMCO Original / BPM: 160 / First appearance: 2026/12/17",
-  "date": "2026/12/18",
   "short": true
  },
  {

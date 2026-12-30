@@ -28,6 +28,9 @@ button,.btn{font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;c
 </style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5531363308706727"
      crossorigin="anonymous"></script>
 <script defer src="/analytics.js"></script>
+<!-- 予約アフィリエイト(NAINS AFFILIATE、旧バリューコマース)の LinkSwitch。手順は README.md
+提携が済んだら、このコメントを、管理画面で「コードを選択」してコピーした広告コードにそっくり置きかえ、下の AD_ON を true にする。
+仮の値: vc_pid = "YOUR_VC_PID" (本物のIDではない) -->
 </head><body>
 <style>
 #win{background:var(--sky);position:relative}
@@ -78,6 +81,7 @@ button,.btn{font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;c
 .spot .c{font-weight:700;color:var(--hotink)}.spot .w{font-size:14px;color:var(--sub);margin-top:4px}
 .spot .f{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:8px}
 .spot .f>*{flex:1 1 auto;min-height:44px;font-size:14px;padding:8px 10px;background:var(--opt)}
+.spot .f .ad{flex-basis:100%;background:var(--sun)}.ad small{font-size:12px;line-height:1.4;border:1px solid;border-radius:4px;padding:0 5px;white-space:nowrap}#adnote{font-size:14px;padding-top:14px}
 .spot .pw{position:relative}.tag{position:absolute;left:10px;top:10px;background:var(--sun);font-size:13px;font-weight:700;border-radius:8px;padding:2px 10px}.tag.d{background:var(--teal);color:#fff}
 .spot .cr{font-size:13px;color:var(--sub);line-height:1.4;margin-top:6px;overflow-wrap:anywhere}.spot .cr a{color:inherit}
 .wait{min-height:320px;border-radius:14px;background:var(--opt);display:grid;place-items:center;text-align:center;padding:16px;font-weight:700;color:var(--sub);animation:pulse 1.4s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.55}}
@@ -98,6 +102,7 @@ button,.btn{font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;c
 <p id="msg" role="status"></p>
 </div></div>
 <div id="area" class="wrap"><p>行き先</p><div id="seg" role="group" aria-label="行き先を選ぶ"><button type="button" data-a="0">国内</button><button type="button" data-a="1">国外</button><button type="button" data-a="2">どちらも</button></div><p>見たいもの</p><div id="gen" role="group" aria-label="見たいものを選ぶ"><button type="button" data-g="0">おまかせ</button><button type="button" data-g="1">旅先</button><button type="button" data-g="2">テーマパーク・遊び</button></div></div>
+<p id="adnote" class="wrap" hidden>「広告」と付いたリンクはアフィリエイト広告です。リンク先で予約されると、運営者が報酬を受け取ることがあります。診断の結果や並び順には影響しません。</p>
 <div id="tiers"></div>
 <div id="card" class="wrap"><img id="img" alt="診断結果の画像"><div><h2>結果の画像</h2><p>InstagramやXの投稿に添えられます。スマホでは画像を長押ししても保存できます。</p><button type="button" id="dl" hidden>画像を保存</button> <button type="button" id="again">もう一度診断する</button></div></div>
 <p id="note" class="wrap">「発見」はWikipediaからその場で探した場所です。閉館や通行止めの場所が混ざることがあります。費用は、各地域の中心都市(札幌・仙台・東京・名古屋・大阪・広島・福岡・那覇)から出発する1人あたりの目安です(交通費・宿泊費・食事・入園料・体験の概算)。時期や予約のタイミングで大きく変わります。営業日、料金、道路や交通の状況は、出かける前に公式サイトで確認してください。国外は外務省の<a href="https://www.anzen.mofa.go.jp/" target="_blank" rel="noopener">海外安全ホームページ</a>もあわせて確認を。</p>
@@ -582,10 +587,22 @@ function result(focus){
  $('bars').innerHTML=Object.keys(AX).map(x=>`<div class="${x===R.key?'m':''}"><span>${AX[x]}</span><b style="width:${Math.max(4,Math.min(100,R.p[x]*100))}%"></b></div>`).join('');
  discover(st.w||[]);st.w=null;
  if(focus){scrollTo(0,0);$('type').focus({preventScroll:true})}}
+// 予約リンク(アフィリエイト広告)。false の間は出さない。?ad=preview を付けて開くと、見た目だけ確かめられる(報酬の対象にならない、ふつうのリンク)
+const AD_ON=false;
+const AD=AD_ON||new URLSearchParams(location.search).get('ad')==='preview';
+// 都道府県コードの順。じゃらんnetとアソビューのURLは、どちらもこの番号を使う
+const PREF='北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
+// 国内だけ、1か所に1つ。泊まりなら宿(じゃらんnet)、日帰りなら体験(アソビュー)。都道府県がわからない場所には出さない
+function book(o){
+ if(!AD)return'';
+ const m=PREF.map((p,i)=>[o.s.pref.indexOf(p),i]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0])[0];if(!m)return'';
+ const p=PREF[m[1]],no=String(m[1]+1).padStart(2,'0');
+ return`<a class="btn ad" href="${o.nt?`https://www.jalan.net/${no}0000/`:`https://www.asoview.com/location/prf${no}0000/`}" target="_blank" rel="sponsored noopener"><small>広告</small>${p}の${o.nt?'宿をじゃらんで探す':'体験をアソビューで探す'}</a>`}
+$('adnote').hidden=!AD;
 function paint(){
  const t=TYPES[R.key][R.quiet],T=R.T;
  $('area').hidden=st.shared;for(const b of $('seg').children)b.setAttribute('aria-pressed',+b.dataset.a===st.a[2]);for(const b of $('gen').children)b.setAttribute('aria-pressed',+b.dataset.g===st.g);
- const card=o=>{const s=o.s,w=!!s.w;return`<article class="spot"><div class="pw"><img src="${w?esc(s.img):pic(s.id)}" alt="${esc(s.name)}の写真" loading="lazy" width="720" height="480"><span class="tag${w?' d':''}">${w?'発見':'定番'}</span></div><div class="b"><h3>${esc(s.name)}${s.name===s.pref?'':`<small>${esc(s.pref)}</small>`}</h3><p class="c">${stay(o.nt)} ${yen(o.cost)}</p><p>${esc(s.text)}</p>${w?`<p class="w">${o.ax?`合うところ: ${o.ax==='p'?'テーマパーク・遊び':AX[o.ax]}`:''}</p><p class="cr">写真: <a href="${esc(s.creditUrl)}" target="_blank" rel="noopener">${esc(s.credit)}</a> / 説明: <a href="https://ja.wikipedia.org/?curid=${s.w}" target="_blank" rel="noopener">Wikipedia</a></p>`:o.why.length?`<p class="w">合うところ: ${o.why.join('、')}</p>`:''}<div class="f"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+' '+(w?s.pref.replace('周辺',''):s.pref))}" target="_blank" rel="noopener">地図で見る</a></div></div></article>`};
+ const card=o=>{const s=o.s,w=!!s.w;return`<article class="spot"><div class="pw"><img src="${w?esc(s.img):pic(s.id)}" alt="${esc(s.name)}の写真" loading="lazy" width="720" height="480"><span class="tag${w?' d':''}">${w?'発見':'定番'}</span></div><div class="b"><h3>${esc(s.name)}${s.name===s.pref?'':`<small>${esc(s.pref)}</small>`}</h3><p class="c">${stay(o.nt)} ${yen(o.cost)}</p><p>${esc(s.text)}</p>${w?`<p class="w">${o.ax?`合うところ: ${o.ax==='p'?'テーマパーク・遊び':AX[o.ax]}`:''}</p><p class="cr">写真: <a href="${esc(s.creditUrl)}" target="_blank" rel="noopener">${esc(s.credit)}</a> / 説明: <a href="https://ja.wikipedia.org/?curid=${s.w}" target="_blank" rel="noopener">Wikipedia</a></p>`:o.why.length?`<p class="w">合うところ: ${o.why.join('、')}</p>`:''}<div class="f"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+' '+(w?s.pref.replace('周辺',''):s.pref))}" target="_blank" rel="noopener">地図で見る</a>${book(o)}</div></div></article>`};
  $('tiers').innerHTML=R.tiers.map((_,i)=>{const g=view(i),d=D[i]||{state:'load',show:[]};return`<section class="tier"><div class="wrap"><h2>${T[i][0]}</h2><p class="lead">${T[i][1]}</p><div class="row">${g.map(card).join('')}${d.state==='load'?'<div class="wait">ネットで探しています</div>'.repeat(Math.max(0,need()-d.show.length)):g.length?'':'<p class="none">この予算で紹介できる場所が見つかりませんでした。</p>'}</div>${d.state!=='load'&&d.bad?'<p class="ng">いまはネットから探せないので、定番の場所を出しています。</p>':''}${st.shared||d.state==='load'?'':`<button type="button" class="more" data-more="${i}">ほかの場所を探す</button>`}</div></section>`}).join('');
  const G=R.tiers.map((_,i)=>view(i));
  const url=base()+'#'+code(st.a,packW()),txt=`${st.shared?'この人':'わたし'}の旅タイプは「${t[0]}」\n\n${G.map((g,i)=>g.length?`${T[i][0]}: ${g.slice(0,2).map(o=>o.s.name).join('、')}`:'').filter(Boolean).join('\n')}\n\n#旅さき診断`;

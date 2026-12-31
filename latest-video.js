@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "wQ_s7H_K74s",
+  "title": "【太鼓の達人ドンダフルフェスティバル】UNDEAD /「〈物語〉シリーズ オフ＆モンスターシーズン」より 【キーボード打鍵音付き】",
+  "desc": "★×8 450コンボ 2026年12月31日に追加された楽曲 今年最後の動画投稿です ノリノリな曲で譜面もめちゃくちゃ叩きやすく、とにかく楽しい！ 来年も太鼓の達人を楽しみつつ、色々な動画をアップしていくつもりです 今年も一年ありがとうございました🙇",
+  "title_en": "[Taiko no Tatsujin: Rhythm Festival] UNDEAD [Keyboard Sound]",
+  "desc_en": "★×8 450 combo A song added on December 31, 2026 This is my last video upload of the year It’s an upbeat song with a chart that’s simple to play—it’s just fun! I",
+  "date": "2026/12/31",
+  "short": false
+ },
+ {
   "id": "PvLLhH2jozs",
   "title": "【太鼓の達人】メカデス。 全良【キーボードプレイ】#shorts",
   "desc": "★×7 483コンボ ジャンル：ナムコオリジナル / BPM：160 / 初出日：2003/10/30",
@@ -98,14 +107,5 @@ window.LATEST_VIDEOS=[
   "desc_en": "★×9 550 combo Genre: Anime / BPM: 254 / First appearance: 2016/1/28",
   "date": "2026/12/20",
   "short": true
- },
- {
-  "id": "BDR7BsxJafc",
-  "title": "【太鼓の達人】Dimensional Restoration (裏) 全良【キーボードプレイ】",
-  "desc": "★×10 1082コンボ 2026年12月17日に追加された楽曲 ※1.5倍速オプション使用 前回のプレイ動画↓ https://youtu.be/Q-w3w_EJslo 初見プレイ動画↓ https://youtu.be/-R-5pLKdujk 配信直後は無理でしたが、初日になんとか全良達成！ 最初はこれは無理…と思",
-  "title_en": "[Taiko no Tatsujin] Dimensional Restoration (Ura) [Keyboard Play]",
-  "desc_en": "★×10 1082 combo *Using 1.5x speed option Previous playthrough video↓ https://youtu.be/Q-w3w_EJslo First-play video↓ https://youtu.be/-R-5pLKdujk I couldn’t pull",
-  "date": "2026/12/17",
-  "short": false
  }
 ];

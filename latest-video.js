@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "WZWXCFNAqoc",
+  "title": "【太鼓の達人WiiUば〜じょん！】曙光 〜Dawn〜 (裏譜面)",
+  "desc": "★×8 614コンボ 今年1発目の投稿はこの曲！ 元旦に合うのはこの曲と鳳凰天舞無限崩れの2曲と勝手に思ってます CSで新規プレイ出来るのはこのWiiUば〜じょんのみと、季曲シリーズの中では少し影が薄いイメージ(なぜドンダフルフェスティバルに収録されない…) 曲、譜面含めてとても好きな曲なのでまたCSにも収録されてほし",
+  "title_en": "[Taiko no Tatsujin WiiU1] SHOKOU ~Dawn~ (Ura) [WiiU Version!]",
+  "desc_en": "★×8 614 combo My first post of the year is this song! I’ve decided on my own that the only songs that really fit New Year’s Day is this one Since this Wii U ver",
+  "date": "2026/12/31",
+  "short": false
+ },
+ {
   "id": "wQ_s7H_K74s",
   "title": "【太鼓の達人ドンダフルフェスティバル】UNDEAD /「〈物語〉シリーズ オフ＆モンスターシーズン」より 【キーボード打鍵音付き】",
   "desc": "★×8 450コンボ 2026年12月31日に追加された楽曲 今年最後の動画投稿です ノリノリな曲で譜面もめちゃくちゃ叩きやすく、とにかく楽しい！ 来年も太鼓の達人を楽しみつつ、色々な動画をアップしていくつもりです 今年も一年ありがとうございました🙇",
@@ -79,15 +88,6 @@ window.LATEST_VIDEOS=[
   "title_en": "[Taiko no Tatsujin] Bakuretsu Aishiteru [Keyboard Play]",
   "desc_en": "★×7 338 combo",
   "date": "2026/12/23",
-  "short": false
- },
- {
-  "id": "9b3b8YCZ-Y0",
-  "title": "【太鼓の達人】旋風ノ舞【天】 (裏/DP譜面)【キーボードプレイ】",
-  "desc": "★×10 599コンボ 1P：ELECOM VK720AL 2P：Haute42 B16 2P側はキーボードが使えない仕様のため、キーボード型のコントローラーでプレイ どちらの譜面も表譜面よりコンボ数は少ないものの、長複合中に表にはない🔵🔵🔵🔴がでてくるので、個人的には裏の方がムズいです",
-  "title_en": "[Taiko no Tatsujin] SENPU NO MAI【TEN】(Ura/DP) [Keyboard Play]",
-  "desc_en": "★×10 599 combo",
-  "date": "2026/12/22",
   "short": false
  },
  {

@@ -3,7 +3,7 @@ window.LATEST_VIDEOS=[
  {
   "id": "WZWXCFNAqoc",
   "title": "【太鼓の達人WiiUば〜じょん！】曙光 〜Dawn〜 (裏譜面)",
-  "desc": "★×8 614コンボ 今年1発目の投稿はこの曲！ 元旦に合うのはこの曲と鳳凰天舞無限崩れの2曲と勝手に思ってます CSで新規プレイ出来るのはこのWiiUば〜じょんのみと、季曲シリーズの中では少し影が薄いイメージ(なぜドンダフルフェスティバルに収録されない…) 曲、譜面含めてとても好きな曲なのでまたCSにも収録されてほし",
+  "desc": "★×8 614コンボ 今年1発目の投稿はこの曲！ 元旦に合うのはこの曲と鳳凰天舞無限崩れの2曲と勝手に思ってます CSで新規プレイ出来るのはこのWiiUば〜じょんのみと、季曲シリーズの中では少し影が薄いイメージ(なぜドンダフルフェスティバルに収録されない…) その上、このWiiUば〜じょんでプレイするには太鼓カウンター",
   "title_en": "[Taiko no Tatsujin WiiU1] SHOKOU ~Dawn~ (Ura) [WiiU Version!]",
   "desc_en": "★×8 614 combo My first post of the year is this song! I’ve decided on my own that the only songs that really fit New Year’s Day is this one Since this Wii U ver",
   "date": "2026/12/31",

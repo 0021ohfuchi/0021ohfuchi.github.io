@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "mj8m0kQtDzw",
+  "title": "【太鼓の達人】ドルアーガの塔メドレー 全良【キーボードプレイ】#shorts",
+  "desc": "★×8 682コンボ ジャンル：ゲームミュージック / BPM：188 / 初出日：2004/12/9",
+  "title_en": "[Taiko no Tatsujin] The Tower of Druaga Medley [Keyboard Play] #shorts",
+  "desc_en": "★×8 682 combo Genre: Game Music / BPM: 188 / First appearance: 2004/12/9",
+  "date": "2027/01/01",
+  "short": true
+ },
+ {
   "id": "WZWXCFNAqoc",
   "title": "【太鼓の達人WiiUば〜じょん！】曙光 〜Dawn〜 (裏譜面)",
   "desc": "★×8 614コンボ 今年1発目の投稿はこの曲！ 元旦に合うのはこの曲と鳳凰天舞無限崩れの2曲と勝手に思ってます CSで新規プレイ出来るのはこのWiiUば〜じょんのみと、季曲シリーズの中では少し影が薄いイメージ(なぜドンダフルフェスティバルに収録されない…) その上、このWiiUば〜じょんでプレイするには太鼓カウンター",
@@ -97,15 +106,6 @@ window.LATEST_VIDEOS=[
   "title_en": "[Taiko no Tatsujin] EZ DO DANCE [Keyboard Play] #shorts",
   "desc_en": "★×8 543 combo Genre: Pop / BPM: 140 / First appearance: 2007/7/26",
   "date": "2026/12/22",
-  "short": true
- },
- {
-  "id": "gRA0FLh2so0",
-  "title": "【太鼓の達人】XY&Z 全良【キーボードプレイ】#shorts",
-  "desc": "★×9 550コンボ ジャンル：アニメ / BPM：254 / 初出日：2016/1/28",
-  "title_en": "[Taiko no Tatsujin] XY&Z [Keyboard Play] #shorts",
-  "desc_en": "★×9 550 combo Genre: Anime / BPM: 254 / First appearance: 2016/1/28",
-  "date": "2026/12/20",
   "short": true
  }
 ];

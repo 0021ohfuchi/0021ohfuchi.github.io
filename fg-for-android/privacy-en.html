@@ -2,16 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Frame Generation for Android Privacy Policy</title>
 <style>body{margin:0;background:#F3F7FC;color:#1B2440;font:16px/1.8 system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:32px 20px 64px}h1{font-size:1.5rem;line-height:1.4}h2{font-size:1.1rem;margin-top:2em}a{color:#0F7FCB;overflow-wrap:anywhere}</style></head>
-<body><main><p><a href="privacy.html">日本語</a></p><h1>Frame Generation for Android Privacy Policy</h1><p>Effective January 1, 2027</p>
+<body><main><p><a href="privacy.html">日本語</a></p><h1>Frame Generation for Android Privacy Policy</h1><p>Effective January 1, 2027 / Revised January 2, 2027</p>
 <p>Frame Generation for Android (&quot;the app&quot;) adds in-between frames to games and videos so that they look smoother.</p>
+<p>Sections 1 to 8 describe the Google Play version. The beta version is basically the same; section 9 lists what it does in addition or differently.</p>
 <h2>1. Information sent to the developer</h2>
 <p>The app does not send your information to the developer&#x27;s servers or to advertising or analytics services. In the version distributed on Google Play, a Google component included for purchases communicates with Google (see section 6).</p>
 <h2>2. Screen images</h2>
 <p>The images of the app you choose in the permission screen are used only on your device to create frames. They are not stored or sent anywhere. Audio is not captured.</p>
 <h2>3. Accessibility service (AccessibilityService API)</h2>
-<p>Used to show frames and a control button over other apps and to pause or adjust the display. The app checks, on the spot, the type, position and size of open windows and the app&#x27;s name (package name). It does not read text on the screen or what you type. If the screen drops to 60Hz during video playback, the app automatically taps only its own button. This information is not stored or sent anywhere.</p>
+<p>Used to show frames and a control button over other apps and to pause or adjust the display. The app checks, on the spot, the type, position and size of open windows. It does not read text on the screen or what you type. This information is not stored or sent anywhere.</p>
 <h2>4. Device status</h2>
-<p>When measurements are turned on, the app reads and shows CPU, GPU and memory usage, temperature and power draw. Refresh rate unlock and CPU/GPU measurement are used only if you allow them through wireless debugging, and connect only to your own device. The refresh rate setting is changed only while the app is running and is restored when it stops.</p>
+<p>When measurements are turned on, the app reads and shows CPU, GPU and memory usage, temperature and power draw, as far as the device makes them available. Refresh rate unlock is used only if you allow it through wireless debugging. The connection is made only to your own device, only to grant the permission to change that setting, and is closed right afterwards. The refresh rate setting is changed only while the app is running and is restored when it stops.</p>
 <h2>5. Diagnostic information</h2>
 <p>To help investigate problems, the app temporarily keeps its version, the Hz values the screen supports, frame counts, processing times and similar data on the device. It does not reach the developer unless you copy and send it. It does not include screen contents.</p>
 <h2>6. In-app purchases</h2>
@@ -20,4 +21,13 @@
 <p>Settings and the purchase status are stored only on the device and are removed when you uninstall the app.</p>
 <h2>8. Changes and contact</h2>
 <p>Changes will be announced on this page and in the app. For questions, please use the developer contact shown on the app&#x27;s Google Play page.</p>
+<h2>9. Beta version only</h2>
+<p>The beta version, distributed outside Google Play with "Beta" in its name, also does the following. The Google Play version does not.</p>
+<ul>
+<li><b>Checking app names:</b> Through the accessibility service, the app also checks the name (package name) of the app being shown, for example to tell whether it is a game. This is not stored or sent anywhere.</li>
+<li><b>Automatic taps:</b> If the screen drops to 60Hz during playback of videos and similar content, the app automatically taps only its own button.</li>
+<li><b>CPU/GPU measurement:</b> If you allow it through wireless debugging, that connection is also used to start a small measuring program on your device. It reads CPU and GPU usage, the GPU clock and temperatures, and overwrites a temporary file on the device. GPU usage includes a number identifying each app and how long it used the GPU. Nothing is sent outside the device.</li>
+<li><b>When measurement ends:</b> After the app has not been running for a while (up to about 30 minutes), the program stops by itself and deletes the results file. The last results may remain in some cases, such as after a restart. The program file itself stays on the device even after you uninstall the app.</li>
+</ul>
+<p>The beta version has no in-app purchases.</p>
 </main></body></html>

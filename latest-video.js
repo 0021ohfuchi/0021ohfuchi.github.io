@@ -1,6 +1,15 @@
 // 自動生成: scripts/fetch_youtube.py（YouTube の最新動画。新しいものが先頭。short: ショートかどうか）
 window.LATEST_VIDEOS=[
  {
+  "id": "HTgUJ3XAPoA",
+  "title": "【太鼓の達人】この譜面、なんの曲？ 曲当てクイズ #1",
+  "desc": "おに譜面とヒントだけで曲名を当てるクイズです！ 20秒以内に分かりましたか？ ▼ブラウザで遊べる「太鼓の達人 曲当てクイズ」 https://taikoquiz.github.io/ BGM：ハイテンション☆暗記SHOW!（WADIVE RECORD） 譜面データの出典：太鼓の達人 譜面とか Wiki このコンテンツは",
+  "title_en": "[Taiko no Tatsujin] Guess the Song from the Chart! Quiz #1 #shorts",
+  "desc_en": "Can you guess the song from its Oni chart and hints in 20 seconds? ▼Play the full quiz in your browser https://taikoquiz.github.io/ ▼Answer (spoiler!) The song ",
+  "date": "2027/01/02",
+  "short": true
+ },
+ {
   "id": "mj8m0kQtDzw",
   "title": "【太鼓の達人】ドルアーガの塔メドレー 全良【キーボードプレイ】#shorts",
   "desc": "★×8 682コンボ ジャンル：ゲームミュージック / BPM：188 / 初出日：2004/12/9",
@@ -98,14 +107,5 @@ window.LATEST_VIDEOS=[
   "desc_en": "★×7 338 combo",
   "date": "2026/12/23",
   "short": false
- },
- {
-  "id": "cAsNMf_yzJI",
-  "title": "【太鼓の達人】EZ DO DANCE 全良【キーボードプレイ】#shorts",
-  "desc": "★×8 543コンボ ジャンル：ポップス / BPM：140 / 初出日：2007/7/26",
-  "title_en": "[Taiko no Tatsujin] EZ DO DANCE [Keyboard Play] #shorts",
-  "desc_en": "★×8 543 combo Genre: Pop / BPM: 140 / First appearance: 2007/7/26",
-  "date": "2026/12/22",
-  "short": true
  }
 ];
